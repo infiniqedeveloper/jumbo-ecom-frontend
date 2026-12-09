@@ -170,11 +170,19 @@ function UploadedFileCard({
   );
 }
 
+export interface ExistingUploadItem {
+  id: string;
+  src: string;
+  fileName: string;
+}
+
 interface IProps {
   value?: File | string | null;
   files?: File[];
+  existingItems?: ExistingUploadItem[];
   onChange?: (file: File | string | null) => void;
   onFilesChange?: (files: File[]) => void;
+  onRemoveExisting?: (id: string) => void;
   onBlur?: () => void;
   onError?: (message: string) => void;
   name?: string;
@@ -194,8 +202,10 @@ const fileActionClassName =
 export default function FileUpload({
   value,
   files = [],
+  existingItems = [],
   onChange,
   onFilesChange,
+  onRemoveExisting,
   onBlur,
   onError,
   name,
@@ -384,8 +394,20 @@ export default function FileUpload({
         </div>
       </div>
 
-      {multiple && files.length ? (
+      {multiple && (existingItems.length > 0 || files.length > 0) ? (
         <div className="grid w-full min-w-0 grid-cols-3 gap-2 sm:grid-cols-4">
+          {existingItems.map((item) => (
+            <DocumentItem
+              key={item.id}
+              src={item.src}
+              fileName={item.fileName}
+              alt={item.fileName}
+              showView={false}
+              onRemove={() => onRemoveExisting?.(item.id)}
+              disabled={isDisabled}
+              className="aspect-square h-auto w-full sm:h-auto sm:w-full"
+            />
+          ))}
           {files.map((file, index) => (
             <UploadedFileCard
               key={`${file.name}-${file.size}-${file.lastModified}`}

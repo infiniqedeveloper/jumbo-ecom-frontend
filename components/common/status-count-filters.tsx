@@ -51,7 +51,7 @@ export default function StatusCountFilters<T extends string>({
             onClick={() => onChange(option.value)}
           >
             <span className="truncate">{option.label}</span>
-            {typeof option.count === "number" ? (
+            {typeof option.count === "number" && option.count > 0 ? (
               <CountBadge
                 count={option.count}
                 size="sm"

@@ -14,6 +14,7 @@ import type { Category } from "@/types/categories";
 import CategoryCell from "./category-cell";
 import CategoryRowActions from "./category-row-actions";
 import CategoryStatusCell from "./category-status-cell";
+import NewCategoryButton from "./new-category-button";
 
 const columnHelper = createDataTableColumnHelper<Category>();
 
@@ -31,6 +32,7 @@ interface IProps {
   onResetFilters: () => void;
   onEditCategory: (category: Category) => void;
   onDeleteCategory: (category: Category) => void;
+  onAddCategory: () => void;
 }
 
 export default function CategoriesTable({
@@ -47,6 +49,7 @@ export default function CategoriesTable({
   onResetFilters,
   onEditCategory,
   onDeleteCategory,
+  onAddCategory,
 }: IProps) {
   const columns = useMemo(
     () =>
@@ -102,6 +105,9 @@ export default function CategoriesTable({
             emptyTitle="No categories yet"
             filteredTitle="No categories match"
             filteredDescription="Try a different search or status."
+            action={
+              <NewCategoryButton isLabelVisible onClick={onAddCategory} />
+            }
             onResetFilters={onResetFilters}
           />
         }

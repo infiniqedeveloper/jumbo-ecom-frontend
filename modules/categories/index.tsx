@@ -122,6 +122,7 @@ export default function Categories() {
         onResetFilters={handleResetFilters}
         onEditCategory={(category) => openModal("form", category)}
         onDeleteCategory={(category) => openModal("delete", category)}
+        onAddCategory={() => openModal("form")}
       />
       {isOpen("form") ? (
         <CategorySheet setOpen={setOpen} category={modal.data} />
