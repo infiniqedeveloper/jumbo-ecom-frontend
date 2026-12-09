@@ -1,5 +1,6 @@
 "use client";
 
+import CountBadge from "@/components/common/count-badge";
 import { cn } from "@/lib/utils";
 
 export interface StatusCountFilterOption<T extends string = string> {
@@ -51,16 +52,15 @@ export default function StatusCountFilters<T extends string>({
           >
             <span className="truncate">{option.label}</span>
             {typeof option.count === "number" ? (
-              <span
+              <CountBadge
+                count={option.count}
+                size="sm"
+                padWithZero={false}
                 className={cn(
-                  "shrink-0 rounded-md px-1.5 text-[10px] leading-4 font-semibold",
-                  selected
-                    ? "bg-white/20 text-white"
-                    : "bg-background text-foreground",
+                  "size-3.5 text-[8px]",
+                  selected && "bg-white text-brand-primary",
                 )}
-              >
-                {option.count}
-              </span>
+              />
             ) : null}
           </button>
         );

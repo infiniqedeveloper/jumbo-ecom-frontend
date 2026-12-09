@@ -11,6 +11,7 @@ import CategoriesHeader from "@/modules/categories/components/categories-header"
 import CategoriesTable from "@/modules/categories/components/categories-table";
 import CategoriesToolbar from "@/modules/categories/components/categories-toolbar";
 import CategorySheet from "@/modules/categories/components/category-sheet";
+import ConfirmDeleteCategoryDialog from "@/modules/categories/components/confirm-delete-category-dialog";
 import { toCategoryIsActive } from "@/modules/categories/helpers/category-list-params";
 import { useCategories } from "@/modules/categories/hooks/use-categories";
 import { useAuth } from "@/providers/auth-provider";
@@ -58,7 +59,10 @@ export default function Categories() {
     isAuthenticated,
   );
   const hasActiveFilters = Boolean(search.trim()) || status !== "all";
-  const { modal, openModal, setOpen, isOpen } = useModal<"form", Category>();
+  const { modal, openModal, setOpen, isOpen } = useModal<
+    "form" | "delete",
+    Category
+  >();
 
   const handleSortingChange: OnChangeFn<SortingState> = useCallback(
     (updater) => {
@@ -89,6 +93,12 @@ export default function Categories() {
     updateListing("currentPage", 1);
   }, [updateListing]);
 
+  const handleCategoryDeleted = useCallback(() => {
+    if (categories.length === 1 && currentPage > 1) {
+      updateListing("currentPage", currentPage - 1);
+    }
+  }, [categories.length, currentPage, updateListing]);
+
   return (
     <div className="flex min-h-full flex-col gap-4 px-4 py-5 sm:px-6">
       <CategoriesHeader onAddCategory={() => openModal("form")} />
@@ -111,9 +121,17 @@ export default function Categories() {
         hasActiveFilters={hasActiveFilters}
         onResetFilters={handleResetFilters}
         onEditCategory={(category) => openModal("form", category)}
+        onDeleteCategory={(category) => openModal("delete", category)}
       />
       {isOpen("form") ? (
         <CategorySheet setOpen={setOpen} category={modal.data} />
+      ) : null}
+      {isOpen("delete") && modal.data ? (
+        <ConfirmDeleteCategoryDialog
+          category={modal.data}
+          setOpen={setOpen}
+          onDeleted={handleCategoryDeleted}
+        />
       ) : null}
     </div>
   );

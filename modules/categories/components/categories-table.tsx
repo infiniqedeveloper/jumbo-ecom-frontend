@@ -30,6 +30,7 @@ interface IProps {
   hasActiveFilters: boolean;
   onResetFilters: () => void;
   onEditCategory: (category: Category) => void;
+  onDeleteCategory: (category: Category) => void;
 }
 
 export default function CategoriesTable({
@@ -45,6 +46,7 @@ export default function CategoriesTable({
   hasActiveFilters,
   onResetFilters,
   onEditCategory,
+  onDeleteCategory,
 }: IProps) {
   const columns = useMemo(
     () =>
@@ -77,11 +79,12 @@ export default function CategoriesTable({
             <CategoryRowActions
               categoryName={row.original.name}
               onEdit={() => onEditCategory(row.original)}
+              onDelete={() => onDeleteCategory(row.original)}
             />
           ),
         }),
       ]),
-    [onEditCategory],
+    [onDeleteCategory, onEditCategory],
   );
 
   return (

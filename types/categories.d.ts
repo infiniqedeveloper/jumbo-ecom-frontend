@@ -48,6 +48,19 @@ export interface CreateCategoryRequest {
   description?: string | null;
 }
 
+export interface CategoryStatistics {
+  total: number;
+  active: number;
+  inactive: number;
+}
+
+export interface CategoryStatisticsResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: CategoryStatistics;
+}
+
 export interface CategoryMutationResponse {
   statusCode: number;
   status: boolean;

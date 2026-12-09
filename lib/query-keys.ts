@@ -11,5 +11,6 @@ export const queryKeys = Object.freeze({
     all: [["categories"]] as QueryKey[],
     list: (params: GetCategoriesParams) =>
       ["categories", "list", params] as const,
+    statistics: () => ["categories", "statistics"] as const,
   },
 });

@@ -3755,6 +3755,91 @@ window.onload = function() {
           ]
         }
       },
+      "/categories/statistics": {
+        "get": {
+          "description": "Returns total, active, and inactive category counts among non-deleted categories.",
+          "operationId": "CategoryController_getStatistics",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category statistics fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryStatisticsResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get category statistics",
+          "tags": [
+            "Categories"
+          ]
+        }
+      },
       "/categories/{id}": {
         "get": {
           "description": "Includes associated `images` for the category.",
@@ -5145,6 +5230,91 @@ window.onload = function() {
             }
           ],
           "summary": "List brands",
+          "tags": [
+            "Brands"
+          ]
+        }
+      },
+      "/brands/statistics": {
+        "get": {
+          "description": "Returns total, active, and inactive brand counts among non-deleted brands.",
+          "operationId": "BrandController_getStatistics",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand statistics fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandStatisticsResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get brand statistics",
           "tags": [
             "Brands"
           ]
@@ -6551,6 +6721,91 @@ window.onload = function() {
             }
           ],
           "summary": "List units",
+          "tags": [
+            "Units"
+          ]
+        }
+      },
+      "/units/statistics": {
+        "get": {
+          "description": "Returns total, active, and inactive unit counts among non-deleted units.",
+          "operationId": "UnitController_getStatistics",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Unit statistics fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UnitStatisticsResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get unit statistics",
           "tags": [
             "Units"
           ]
@@ -10887,6 +11142,31 @@ window.onload = function() {
             "updatedAt"
           ]
         },
+        "CategoryStatisticsResponseDto": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "number",
+              "example": 12,
+              "description": "Total non-deleted categories."
+            },
+            "active": {
+              "type": "number",
+              "example": 10,
+              "description": "Active non-deleted categories."
+            },
+            "inactive": {
+              "type": "number",
+              "example": 2,
+              "description": "Inactive non-deleted categories."
+            }
+          },
+          "required": [
+            "total",
+            "active",
+            "inactive"
+          ]
+        },
         "CreateCategoryDto": {
           "type": "object",
           "properties": {
@@ -11061,6 +11341,31 @@ window.onload = function() {
             "updatedAt"
           ]
         },
+        "BrandStatisticsResponseDto": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "number",
+              "example": 12,
+              "description": "Total non-deleted brands."
+            },
+            "active": {
+              "type": "number",
+              "example": 10,
+              "description": "Active non-deleted brands."
+            },
+            "inactive": {
+              "type": "number",
+              "example": 2,
+              "description": "Inactive non-deleted brands."
+            }
+          },
+          "required": [
+            "total",
+            "active",
+            "inactive"
+          ]
+        },
         "CreateBrandDto": {
           "type": "object",
           "properties": {
@@ -11179,6 +11484,31 @@ window.onload = function() {
             "updatedBy",
             "createdAt",
             "updatedAt"
+          ]
+        },
+        "UnitStatisticsResponseDto": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "number",
+              "example": 12,
+              "description": "Total non-deleted units."
+            },
+            "active": {
+              "type": "number",
+              "example": 10,
+              "description": "Active non-deleted units."
+            },
+            "inactive": {
+              "type": "number",
+              "example": 2,
+              "description": "Inactive non-deleted units."
+            }
+          },
+          "required": [
+            "total",
+            "active",
+            "inactive"
           ]
         },
         "CreateUnitDto": {

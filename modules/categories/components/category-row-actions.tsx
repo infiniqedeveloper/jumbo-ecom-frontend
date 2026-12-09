@@ -1,15 +1,20 @@
 "use client";
 
-import { MoreVertical, Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
 import ActionButton from "@/components/common/action-button";
 
 interface IProps {
   categoryName: string;
   onEdit: () => void;
+  onDelete: () => void;
 }
 
-export default function CategoryRowActions({ categoryName, onEdit }: IProps) {
+export default function CategoryRowActions({
+  categoryName,
+  onEdit,
+  onDelete,
+}: IProps) {
   return (
     <div
       className="flex w-full items-center justify-end"
@@ -32,13 +37,17 @@ export default function CategoryRowActions({ categoryName, onEdit }: IProps) {
         iconClassName="size-3.5"
       />
       <ActionButton
-        icon={MoreVertical}
+        icon={Trash2}
         shape="rounded"
         variant="ghost"
         size="sm"
-        tooltip={`More actions for ${categoryName}`}
-        aria-label={`More actions for ${categoryName}`}
-        className="size-7 text-foreground"
+        tooltip={`Delete ${categoryName}`}
+        aria-label={`Delete ${categoryName}`}
+        onClick={(event) => {
+          event.stopPropagation();
+          onDelete();
+        }}
+        className="size-7 cursor-pointer text-destructive hover:bg-destructive/10"
         iconClassName="size-3.5"
       />
     </div>

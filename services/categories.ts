@@ -4,6 +4,7 @@ import type {
   CategoryImagesResponse,
   CategoryListResponse,
   CategoryMutationResponse,
+  CategoryStatisticsResponse,
   CreateCategoryRequest,
   GetCategoriesParams,
 } from "@/types/categories";
@@ -18,6 +19,17 @@ export const getCategories = async (
     params,
     signal,
   });
+
+  return response.data;
+};
+
+export const getCategoryStatistics = async (
+  signal?: AbortSignal,
+): Promise<CategoryStatisticsResponse> => {
+  const response = await axiosAuth.get<CategoryStatisticsResponse>(
+    "/categories/statistics",
+    { signal },
+  );
 
   return response.data;
 };
@@ -40,6 +52,18 @@ export const updateCategory = async (
   const response = await axiosAuth.put<CategoryMutationResponse>(
     `/categories/${categoryId}`,
     payload,
+  );
+
+  return response.data;
+};
+
+export const deleteCategory = async ({
+  id,
+}: {
+  id: string;
+}): Promise<CategoryMutationResponse> => {
+  const response = await axiosAuth.delete<CategoryMutationResponse>(
+    `/categories/${id}`,
   );
 
   return response.data;
