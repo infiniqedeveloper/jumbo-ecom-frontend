@@ -1,0 +1,59 @@
+---
+description: App Router pages use the Loading component in loading.tsx instead of a Suspense fallback
+alwaysApply: true
+---
+
+# Page loading
+
+Use the `Loading` component in `loading.tsx` in place of `Suspense`. Do not wrap `app/**/page.tsx` in `Suspense`, and do not pass a skeleton as a page `fallback`.
+
+## Placement
+
+| Item | Path | Export |
+|---|---|---|
+| Protected loading | `app/(protected)/loading.tsx` | `Loading` |
+| Auth loading | `app/(auth)/loading.tsx` | `Loading` |
+| Page | `app/(protected)/<feature>/page.tsx` or `app/(auth)/<feature>/page.tsx` | `<Feature>Page` |
+| Screen | `modules/<feature>/index.tsx` (or named auth file) | `<Feature>` |
+
+Protected `Loading` renders `DashboardSkeleton` from `modules/dashboard/components/dashboard-skeleton.tsx` with `shouldLayoutExclude`, because the dashboard layout already provides the header and sidebar.
+
+Auth `Loading` renders `AuthSkeleton` from `modules/auth/components/auth-skeleton.tsx`.
+
+## Page
+
+```tsx
+import Users from "@/modules/users";
+
+export default function UsersPage() {
+  return <Users />;
+}
+```
+
+## Protected loading
+
+```tsx
+import DashboardSkeleton from "@/modules/dashboard/components/dashboard-skeleton";
+
+export default function Loading() {
+  return <DashboardSkeleton shouldLayoutExclude />;
+}
+```
+
+## Auth loading
+
+```tsx
+import AuthSkeleton from "@/modules/auth/components/auth-skeleton";
+
+export default function Loading() {
+  return <AuthSkeleton />;
+}
+```
+
+## Incorrect
+
+```tsx
+<Suspense fallback={<DashboardSkeleton />}>
+  <Users />
+</Suspense>
+```

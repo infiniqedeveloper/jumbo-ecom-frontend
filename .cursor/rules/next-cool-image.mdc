@@ -1,0 +1,39 @@
+---
+description: Force CoolImage for all displayed images — never raw next/image or img
+alwaysApply: true
+---
+
+# CoolImage — Always On
+
+Whenever an image is displayed in the UI, use `CoolImage` from
+`@/components/common/cool-image`. Do not use `next/image` `Image`, raw `<img>`,
+or other image wrappers in app, modules, or components (except inside
+`cool-image.tsx` itself).
+
+## Allowed
+
+```tsx
+import CoolImage from "@/components/common/cool-image";
+
+<CoolImage src={user.image} alt={user.fullName} className="size-10" />
+```
+
+```ts
+// components/common/cool-image.tsx only
+import Image from "next/image";
+```
+
+## Forbidden
+
+```tsx
+// ❌ anywhere except components/common/cool-image.tsx
+import Image from "next/image";
+<img src={...} alt={...} />
+```
+
+## Hard rules
+
+- Avatars, thumbnails, logos in feature UI, tables, cards, and dialogs → `CoolImage`
+- Pass meaningful `alt` (used for initials fallback when src fails or is empty)
+- Do not reimplement image loading, error, or initials fallback outside `CoolImage`
+- Prefer documenting image usage with `CoolImage` in the same change — not a follow-up

@@ -1,0 +1,59 @@
+---
+description: Fetch small lists without a limit and large dropdowns with the existing infinite-scroll selects
+alwaysApply: true
+---
+
+# List fetching — Always On
+
+Do not pass a fixed `limit` to load a whole list in one request. `limit: 100`,
+`limit: 900`, `limit: 1000`, and any other cap used as "get all" are forbidden.
+
+## Small lists (about 10–12 options)
+
+Call the API with no `limit`. Types, frequencies, and similar short catalogs
+belong here.
+
+```ts
+usePolicyTypes({ companyId }, canFetch);
+```
+
+```ts
+// ❌
+usePolicyTypes({ companyId, limit: 100 }, canFetch);
+```
+
+## Large lists
+
+Dropdowns and multi-selects that can grow use the existing infinite-scroll
+selects. Do not add another select, hook shape, or "load everything" request.
+
+| Field | Component |
+|---|---|
+| One choice | `InfiniteCustomSelect` from `@/components/common/infinite-custom-select` |
+| Many choices | `CustomMultiSelect` from `@/components/common/custom-multi-select` |
+
+Wire `onSearchChange`, `hasNextPage`, `isFetchingNextPage`, `isLoading`, and
+`onLoadMore` to an existing `useInfinite*` hook. Copy `OwnerSelect` or
+`LedgerAccountSelect`. Page size stays inside that hook (`env.defaultPageSize`).
+Do not pass your own `limit`.
+
+```tsx
+<CustomMultiSelect
+  options={options}
+  value={value}
+  onValueChange={onValueChange}
+  onSearchChange={setSearch}
+  hasNextPage={hasNextPage}
+  isFetchingNextPage={isFetchingNextPage}
+  isLoading={isLoading && options.length === 0}
+  onLoadMore={() => {
+    void fetchNextPage();
+  }}
+/>
+```
+
+## Hard rules
+
+- Never cap a list with an arbitrary `limit` to retrieve records.
+- Small catalog: no `limit`. Large dropdown or multi-select: infinite scroll.
+- Reuse `InfiniteCustomSelect` and `CustomMultiSelect`. Do not build a new one.

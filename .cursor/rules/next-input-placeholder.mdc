@@ -1,0 +1,39 @@
+---
+description: Form input and select placeholders must start with e.g., followed by a sample value
+alwaysApply: true
+---
+
+# Input placeholders — Always On
+
+Every text `Input`, `Textarea`, `Select`, `CustomSelect`, `CustomMultiSelect`,
+and similar typed or choice field **inside a form** must have a `placeholder`
+that starts with **`e.g., `** (comma and space), then a realistic sample value.
+Do not use instructional copy such as "Enter…", "Type…", or "Select…".
+
+This applies only to create/edit forms (`<form>`, `FormProvider`, react-hook-form).
+
+## Allowed
+
+```tsx
+<Input placeholder="e.g., Rajan Mehta" />
+<CustomSelect placeholder="e.g., Current Account" />
+
+<CustomMultiSelect placeholder="All User Type" />
+<SearchInput placeholder="Search by user's name..." />
+```
+
+## Forbidden (forms only)
+
+```tsx
+<Input placeholder="Enter document name" />
+<Input placeholder="Rajan Mehta" />
+<CustomSelect placeholder="Select account type" />
+```
+
+## Hard rules
+
+- Prefix is exactly `e.g., ` — not `eg.`, `Ex.`, or `e.g. ` without the comma
+- After the prefix, show an example of the expected value, not a field label
+- Apply in the same change as the form field — not a follow-up
+- Does **not** apply to filters, toolbars, listing controls, pagination,
+  search bars, or OTP digit cells

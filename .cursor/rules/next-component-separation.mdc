@@ -1,0 +1,85 @@
+---
+description: One component per file — split independent components and functions into their own files
+alwaysApply: true
+---
+
+# Component separation — Always On
+
+Each component file has one responsibility and one React component. A child
+component gets its own file. A helper function goes in
+`modules/<feature>/helpers/`, not in the component file.
+
+## One component per file
+
+- The file default-exports a single component.
+- The PascalCase name matches the kebab-case file name.
+- Props use `interface IProps`.
+- Do not declare a second component, named or unnamed, in that file.
+
+```tsx
+// assign-asset-card.tsx
+interface IProps {
+  index: number;
+  onRemove: () => void;
+}
+
+export default function AssignAssetCard({ index, onRemove }: IProps) {
+  return null;
+}
+```
+
+```tsx
+// ❌ second component in the same file
+function OrderLines() {
+  return null;
+}
+
+export default function CatalogItems() {
+  return <OrderLines />;
+}
+```
+
+```tsx
+// ✅ fixed-asset-units.tsx
+export default function FixedAssetUnits() {
+  return null;
+}
+```
+
+## Helper functions
+
+Do not declare a helper function inside a component file. Put it in
+`modules/<feature>/helpers/`.
+
+Helper functions include payload builders, formatters, mappers, and validators.
+Event handlers and values derived only for that component's render stay inside
+the component.
+
+```ts
+// modules/users/helpers/user-payload.ts
+export function toCreateUserPayload(data: FieldValues): CreateUserRequest {
+  return { fullName: data.fullName };
+}
+```
+
+```tsx
+// ❌ new-user-form.tsx
+function toCreateUserPayload(data: FieldValues): CreateUserRequest {
+  return { fullName: data.fullName };
+}
+
+export default function NewUserForm() {
+  return null;
+}
+```
+
+```tsx
+// ✅ new-user-form.tsx
+import { toCreateUserPayload } from "../helpers/user-payload";
+```
+
+## Hard rules
+
+- Creating a component that needs a child UI block means a new component file.
+- Do not colocate two components, or a component and a helper function, in one `.tsx` file.
+- Import the helper from `modules/<feature>/helpers/`. Do not paste it into the component.

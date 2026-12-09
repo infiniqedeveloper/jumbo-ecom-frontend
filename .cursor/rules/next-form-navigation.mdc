@@ -1,0 +1,60 @@
+---
+description: Form Submit, Cancel, Skip, and Back use one leave pattern and never a fixed list route
+alwaysApply: true
+---
+
+# Form navigation — Always On
+
+On any page with a form, Submit, Cancel, and Skip (when Skip is on the last step) share one leave handler. Back goes to the previous page or the previous step. Do not send these actions to a fixed list or detail route.
+
+## Submit, Cancel, and last-step Skip
+
+Wire all three to the same `onLeave` callback. After a successful submit, cancel, or last-step skip, call `router.back()`.
+
+Clear flow storage or query cache inside that handler before leaving, when the screen already does so.
+
+```tsx
+const handleLeave = () => {
+  clearFlowStorage();
+  router.back();
+};
+
+<FormFooter
+  onNext={handleLeave}
+  onCancel={handleLeave}
+  onSkip={handleLeave}
+/>
+```
+
+```tsx
+// ❌ fixed route after save, cancel, or skip
+router.push(ROUTES.ORDERS);
+router.push(ROUTES.USERS);
+router.push(ROUTES.UNITS);
+```
+
+## Back
+
+A Back control returns to the previous location:
+
+- Multi-step form, not on the first step: the previous step.
+- First step, or a form with one step: the previous page with `router.back()`.
+
+```tsx
+const goBack = () => {
+  onStepChange((step) => Math.max(1, step - 1));
+};
+
+// footer, step > 1
+onBack={goBack}
+
+// header, or a single-step form
+onBack={() => router.back()}
+```
+
+## Hard rules
+
+- Submit, Cancel, and last-step Skip call the same leave handler.
+- That handler uses `router.back()`, not `ROUTES.*`.
+- Back never opens a list or detail route.
+- Do not give Submit, Cancel, Skip, and Back different destinations.

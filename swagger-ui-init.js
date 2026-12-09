@@ -1,0 +1,11757 @@
+
+window.onload = function() {
+  // Build a system
+  let options = {
+  "swaggerDoc": {
+    "openapi": "3.0.0",
+    "paths": {
+      "/": {
+        "get": {
+          "operationId": "HealthController_check",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Service is healthy",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "example": {
+                      "statusCode": 200,
+                      "status": true,
+                      "message": "Database connected successfully.",
+                      "data": {
+                        "databaseConnected": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "summary": "Health check",
+          "tags": [
+            "Health"
+          ]
+        }
+      },
+      "/users": {
+        "post": {
+          "description": "`password` and `mpin` are optional. Send the credentials the client login uses. Responses never include password or mpin.",
+          "operationId": "UserController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateUserDto"
+                },
+                "examples": {
+                  "password": {
+                    "summary": "Password login",
+                    "description": "Include password when the client signs in with a password.",
+                    "value": {
+                      "name": "Platform Admin",
+                      "contactNo": "9876543210",
+                      "email": "admin@example.com",
+                      "roleId": "11111111-1111-1111-1111-111111111111",
+                      "password": "Password@123"
+                    }
+                  },
+                  "mpin": {
+                    "summary": "MPIN login",
+                    "description": "Include mpin when the client signs in with an MPIN.",
+                    "value": {
+                      "name": "Platform Admin",
+                      "contactNo": "9876543210",
+                      "email": "admin@example.com",
+                      "roleId": "11111111-1111-1111-1111-111111111111",
+                      "mpin": "1234"
+                    }
+                  },
+                  "both": {
+                    "summary": "Password and MPIN",
+                    "description": "Send both when the client offers password and MPIN login.",
+                    "value": {
+                      "name": "Platform Admin",
+                      "contactNo": "9876543210",
+                      "email": "admin@example.com",
+                      "roleId": "11111111-1111-1111-1111-111111111111",
+                      "password": "Password@123",
+                      "mpin": "1234"
+                    }
+                  },
+                  "otp": {
+                    "summary": "OTP login",
+                    "description": "Omit password and mpin when the client signs in with OTP only.",
+                    "value": {
+                      "name": "Platform Admin",
+                      "contactNo": "9876543210",
+                      "email": "admin@example.com",
+                      "roleId": "11111111-1111-1111-1111-111111111111"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a user",
+          "tags": [
+            "Users"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name, email, and contact number. `cached` is true when the list was served from cache. Does not include password or mpin.",
+          "operationId": "UserController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across name, email, and contactNo.",
+              "schema": {
+                "example": "admin",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "name",
+                  "email",
+                  "contactNo",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/UserResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List users",
+          "tags": [
+            "Users"
+          ]
+        }
+      },
+      "/users/{id}": {
+        "get": {
+          "description": "Does not include password or mpin. Use GET /mpin for the authenticated user MPIN.",
+          "operationId": "UserController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a user by id",
+          "tags": [
+            "Users"
+          ]
+        },
+        "put": {
+          "description": "Does not accept `password`. Change a password with POST /auth/forgot-password, POST /auth/reset-password, or POST /auth/change-password. `mpin` is optional.",
+          "operationId": "UserController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateUserDto"
+                },
+                "examples": {
+                  "profile": {
+                    "summary": "Profile fields",
+                    "description": "Password is not accepted. Use the auth password routes to change it.",
+                    "value": {
+                      "name": "Platform Admin",
+                      "contactNo": "9876543210",
+                      "email": "admin@example.com",
+                      "roleId": "11111111-1111-1111-1111-111111111111"
+                    }
+                  },
+                  "mpin": {
+                    "summary": "Set or change MPIN",
+                    "description": "Send mpin only when changing it.",
+                    "value": {
+                      "name": "Platform Admin",
+                      "contactNo": "9876543210",
+                      "email": "admin@example.com",
+                      "roleId": "11111111-1111-1111-1111-111111111111",
+                      "mpin": "5678"
+                    }
+                  },
+                  "mpinOnly": {
+                    "summary": "Partial update — MPIN only",
+                    "description": "PATCH example: update MPIN without other fields.",
+                    "value": {
+                      "mpin": "5678"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a user",
+          "tags": [
+            "Users"
+          ]
+        },
+        "patch": {
+          "description": "All fields optional. Does not accept `password`. `mpin` can still be updated.",
+          "operationId": "UserController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatchUserDto"
+                },
+                "examples": {
+                  "profile": {
+                    "summary": "Profile fields",
+                    "description": "Password is not accepted. Use the auth password routes to change it.",
+                    "value": {
+                      "name": "Platform Admin",
+                      "contactNo": "9876543210",
+                      "email": "admin@example.com",
+                      "roleId": "11111111-1111-1111-1111-111111111111"
+                    }
+                  },
+                  "mpin": {
+                    "summary": "Set or change MPIN",
+                    "description": "Send mpin only when changing it.",
+                    "value": {
+                      "name": "Platform Admin",
+                      "contactNo": "9876543210",
+                      "email": "admin@example.com",
+                      "roleId": "11111111-1111-1111-1111-111111111111",
+                      "mpin": "5678"
+                    }
+                  },
+                  "mpinOnly": {
+                    "summary": "Partial update — MPIN only",
+                    "description": "PATCH example: update MPIN without other fields.",
+                    "value": {
+                      "mpin": "5678"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a user",
+          "tags": [
+            "Users"
+          ]
+        },
+        "delete": {
+          "operationId": "UserController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a user",
+          "tags": [
+            "Users"
+          ]
+        }
+      },
+      "/users/{id}/status": {
+        "put": {
+          "operationId": "UserController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle user active status",
+          "tags": [
+            "Users"
+          ]
+        }
+      },
+      "/auth/refresh-token": {
+        "post": {
+          "operationId": "AuthSessionController_refresh",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshTokenDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AuthTokenResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "summary": "Refresh access token",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/auth/me": {
+        "get": {
+          "operationId": "AuthSessionController_me",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AuthProfileResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get the authenticated user profile",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/auth/logout": {
+        "post": {
+          "operationId": "AuthSessionController_logout",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "revoked": {
+                            "type": "boolean",
+                            "example": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Log out and revoke the current session",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/auth/login": {
+        "post": {
+          "operationId": "AuthPasswordController_login",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AuthTokenResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "summary": "Login with password",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/auth/forgot-password": {
+        "post": {
+          "operationId": "AuthPasswordController_forgotPassword",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": ""
+            }
+          },
+          "summary": "Request a password reset token",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/auth/reset-password": {
+        "post": {
+          "operationId": "AuthPasswordController_resetPassword",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetPasswordDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": ""
+            }
+          },
+          "summary": "Reset password using a reset token",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/auth/change-password": {
+        "post": {
+          "operationId": "AuthPasswordController_changePassword",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePasswordDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": ""
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Change password for the authenticated user",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/auth/send-otp": {
+        "post": {
+          "operationId": "AuthOtpController_sendOtp",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendOtpDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/SendOtpResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "summary": "Send or resend login OTP",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/auth/verify-otp": {
+        "post": {
+          "operationId": "AuthOtpController_verifyOtp",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyOtpDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AuthTokenResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "summary": "Verify OTP and issue tokens",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/auth/verify-mpin": {
+        "post": {
+          "operationId": "AuthMpinController_verifyMpin",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyMpinDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AuthTokenResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "summary": "Verify MPIN and issue tokens",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/mpin": {
+        "get": {
+          "operationId": "AuthMpinController_getMpin",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserMpinResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "View the user's MPIN",
+          "tags": [
+            "Auth"
+          ]
+        }
+      },
+      "/user-addresses": {
+        "post": {
+          "operationId": "UserAddressController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateUserAddressDto"
+                },
+                "examples": {
+                  "work": {
+                    "summary": "Work address with GST",
+                    "description": "Billing-friendly work address with an optional GSTIN.",
+                    "value": {
+                      "address": "5th Floor, Tech Park, Outer Ring Road",
+                      "pincode": "560103",
+                      "city": "Bengaluru",
+                      "state": "Karnataka",
+                      "country": "India",
+                      "receiverName": "Rahul Sharma",
+                      "receiverContact": "9876543210",
+                      "addressType": "WORK",
+                      "gstNumber": "29AABCU9603R1ZM",
+                      "isDefault": true
+                    }
+                  },
+                  "home": {
+                    "summary": "Home address",
+                    "description": "Residential address; addressName defaults to Home.",
+                    "value": {
+                      "address": "12 Rose Villa, MG Road",
+                      "pincode": "411001",
+                      "city": "Pune",
+                      "state": "Maharashtra",
+                      "country": "India",
+                      "receiverName": "Priya Sharma",
+                      "receiverContact": "9123456789",
+                      "addressType": "HOME",
+                      "isDefault": false
+                    }
+                  },
+                  "other": {
+                    "summary": "Custom label (OTHER)",
+                    "description": "addressName is required when addressType is OTHER.",
+                    "value": {
+                      "address": "Warehouse Gate 3, Industrial Area",
+                      "pincode": "382405",
+                      "city": "Ahmedabad",
+                      "state": "Gujarat",
+                      "country": "India",
+                      "receiverName": "Site Supervisor",
+                      "receiverContact": "9988776655",
+                      "addressType": "OTHER",
+                      "addressName": "Ahmedabad Warehouse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserAddressResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a user address for the authenticated user",
+          "tags": [
+            "User Addresses"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches address, city, state, pincode, receiverName, receiverContact, gstNumber, and addressName. `cached` is true when the list was served from cache.",
+          "operationId": "UserAddressController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across address, city, state, pincode, receiverName, receiverContact, gstNumber, and addressName.",
+              "schema": {
+                "example": "Mumbai",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "addressName",
+                  "addressType",
+                  "city",
+                  "pincode",
+                  "isDefault",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/UserAddressResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List addresses for the authenticated user",
+          "tags": [
+            "User Addresses"
+          ]
+        }
+      },
+      "/user-addresses/{id}": {
+        "get": {
+          "operationId": "UserAddressController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserAddressResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get an address by id for the authenticated user",
+          "tags": [
+            "User Addresses"
+          ]
+        },
+        "put": {
+          "operationId": "UserAddressController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateUserAddressDto"
+                },
+                "examples": {
+                  "replaceWork": {
+                    "summary": "Replace — work address",
+                    "description": "PUT replaces every field on the address.",
+                    "value": {
+                      "address": "6th Floor, Tech Park, Outer Ring Road",
+                      "pincode": "560103",
+                      "city": "Bengaluru",
+                      "state": "Karnataka",
+                      "country": "India",
+                      "receiverName": "Rahul Sharma",
+                      "receiverContact": "9876543210",
+                      "addressType": "WORK",
+                      "gstNumber": "29AABCU9603R1ZM",
+                      "isDefault": true
+                    }
+                  },
+                  "replaceHome": {
+                    "summary": "Replace — home address",
+                    "value": {
+                      "address": "14 Rose Villa, MG Road",
+                      "pincode": "411001",
+                      "city": "Pune",
+                      "state": "Maharashtra",
+                      "country": "India",
+                      "receiverName": "Priya Sharma",
+                      "receiverContact": "9123456789",
+                      "addressType": "HOME",
+                      "isDefault": false
+                    }
+                  },
+                  "patchCity": {
+                    "summary": "Partial — city only",
+                    "description": "PATCH example: update a single field.",
+                    "value": {
+                      "city": "Mumbai"
+                    }
+                  },
+                  "patchDefault": {
+                    "summary": "Partial — set default",
+                    "value": {
+                      "isDefault": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserAddressResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a user address",
+          "tags": [
+            "User Addresses"
+          ]
+        },
+        "patch": {
+          "operationId": "UserAddressController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatchUserAddressDto"
+                },
+                "examples": {
+                  "replaceWork": {
+                    "summary": "Replace — work address",
+                    "description": "PUT replaces every field on the address.",
+                    "value": {
+                      "address": "6th Floor, Tech Park, Outer Ring Road",
+                      "pincode": "560103",
+                      "city": "Bengaluru",
+                      "state": "Karnataka",
+                      "country": "India",
+                      "receiverName": "Rahul Sharma",
+                      "receiverContact": "9876543210",
+                      "addressType": "WORK",
+                      "gstNumber": "29AABCU9603R1ZM",
+                      "isDefault": true
+                    }
+                  },
+                  "replaceHome": {
+                    "summary": "Replace — home address",
+                    "value": {
+                      "address": "14 Rose Villa, MG Road",
+                      "pincode": "411001",
+                      "city": "Pune",
+                      "state": "Maharashtra",
+                      "country": "India",
+                      "receiverName": "Priya Sharma",
+                      "receiverContact": "9123456789",
+                      "addressType": "HOME",
+                      "isDefault": false
+                    }
+                  },
+                  "patchCity": {
+                    "summary": "Partial — city only",
+                    "description": "PATCH example: update a single field.",
+                    "value": {
+                      "city": "Mumbai"
+                    }
+                  },
+                  "patchDefault": {
+                    "summary": "Partial — set default",
+                    "value": {
+                      "isDefault": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserAddressResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a user address",
+          "tags": [
+            "User Addresses"
+          ]
+        },
+        "delete": {
+          "operationId": "UserAddressController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserAddressResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a user address",
+          "tags": [
+            "User Addresses"
+          ]
+        }
+      },
+      "/user-addresses/{id}/status": {
+        "put": {
+          "operationId": "UserAddressController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserAddressResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle address active status",
+          "tags": [
+            "User Addresses"
+          ]
+        }
+      },
+      "/user-addresses/{id}/default": {
+        "put": {
+          "operationId": "UserAddressController_setDefault",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserAddressResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Set an address as the default for the user",
+          "tags": [
+            "User Addresses"
+          ]
+        }
+      },
+      "/roles": {
+        "post": {
+          "operationId": "RoleController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateRoleDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/RoleResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a role",
+          "tags": [
+            "Roles"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and slug. `cached` is true when the list was served from cache.",
+          "operationId": "RoleController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across name and slug.",
+              "schema": {
+                "example": "admin",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "name",
+                  "slug",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/RoleResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List roles",
+          "tags": [
+            "Roles"
+          ]
+        }
+      },
+      "/roles/{id}": {
+        "get": {
+          "operationId": "RoleController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/RoleResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a role by id",
+          "tags": [
+            "Roles"
+          ]
+        },
+        "put": {
+          "operationId": "RoleController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateRoleDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/RoleResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a role",
+          "tags": [
+            "Roles"
+          ]
+        },
+        "patch": {
+          "operationId": "RoleController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateRoleDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/RoleResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a role",
+          "tags": [
+            "Roles"
+          ]
+        },
+        "delete": {
+          "operationId": "RoleController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/RoleResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a role",
+          "tags": [
+            "Roles"
+          ]
+        }
+      },
+      "/roles/{id}/status": {
+        "put": {
+          "operationId": "RoleController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/RoleResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle role active status",
+          "tags": [
+            "Roles"
+          ]
+        }
+      },
+      "/categories": {
+        "post": {
+          "operationId": "CategoryController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCategoryDto"
+                },
+                "examples": {
+                  "withDescription": {
+                    "summary": "With description",
+                    "value": {
+                      "name": "TMT",
+                      "description": "TMT bars, sold by size"
+                    }
+                  },
+                  "nameOnly": {
+                    "summary": "Name only",
+                    "value": {
+                      "name": "Cement"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a category",
+          "tags": [
+            "Categories"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and description. Each item includes associated `images`. `cached` is true when the list was served from cache.",
+          "operationId": "CategoryController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across name and description.",
+              "schema": {
+                "example": "cement",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "name",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Categories fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/CategoryResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List categories",
+          "tags": [
+            "Categories"
+          ]
+        }
+      },
+      "/categories/{id}": {
+        "get": {
+          "description": "Includes associated `images` for the category.",
+          "operationId": "CategoryController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a category by id",
+          "tags": [
+            "Categories"
+          ]
+        },
+        "put": {
+          "operationId": "CategoryController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCategoryDto"
+                },
+                "examples": {
+                  "replace": {
+                    "summary": "Replace category",
+                    "value": {
+                      "name": "TMT",
+                      "description": "TMT bars, sold by size"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a category",
+          "tags": [
+            "Categories"
+          ]
+        },
+        "patch": {
+          "operationId": "CategoryController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateCategoryDto"
+                },
+                "examples": {
+                  "patchName": {
+                    "summary": "Patch name only",
+                    "value": {
+                      "name": "Binding Wire"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a category",
+          "tags": [
+            "Categories"
+          ]
+        },
+        "delete": {
+          "operationId": "CategoryController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a category",
+          "tags": [
+            "Categories"
+          ]
+        }
+      },
+      "/categories/{id}/status": {
+        "put": {
+          "operationId": "CategoryController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category status updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle category active status",
+          "tags": [
+            "Categories"
+          ]
+        }
+      },
+      "/categories/{categoryId}/images": {
+        "post": {
+          "description": "Upload one or more images (PNG, JPEG/JPG) for a category in a single request. Max 2 MB per file.",
+          "operationId": "CategoryImageController_upload",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "images"
+                  ],
+                  "properties": {
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "binary"
+                      },
+                      "description": "One or more category image files (PNG, JPEG/JPG). Max 2 MB each."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category images uploaded successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/CategoryImageResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Upload category images",
+          "tags": [
+            "Category Images"
+          ]
+        },
+        "get": {
+          "operationId": "CategoryImageController_list",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category images fetched successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/CategoryImageResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List category images",
+          "tags": [
+            "Category Images"
+          ]
+        }
+      },
+      "/categories/{categoryId}/images/bulk-delete": {
+        "post": {
+          "description": "Soft-deletes every image in imageIds for the category and removes files from the public folder. If any ID is missing, already deleted, or belongs to another category, the request fails and no image in the batch is deleted.",
+          "operationId": "CategoryImageController_bulkRemove",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteCategoryImagesDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category images deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryImageBulkDeleteResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Bulk-delete category images",
+          "tags": [
+            "Category Images"
+          ]
+        }
+      },
+      "/categories/{categoryId}/images/{imageId}": {
+        "get": {
+          "operationId": "CategoryImageController_findById",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "imageId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category image fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryImageResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a category image",
+          "tags": [
+            "Category Images"
+          ]
+        },
+        "patch": {
+          "description": "Replaces the image file for an existing category image record (PNG, JPEG/JPG). Max 2 MB.",
+          "operationId": "CategoryImageController_replace",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "imageId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "image"
+                  ],
+                  "properties": {
+                    "image": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Replacement image file (PNG, JPEG/JPG). Max 2 MB."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category image updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryImageResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a category image file",
+          "tags": [
+            "Category Images"
+          ]
+        },
+        "delete": {
+          "description": "Soft-deletes the image record and removes the file from the public folder.",
+          "operationId": "CategoryImageController_remove",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "imageId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Category image deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CategoryImageBulkDeleteResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Delete a category image",
+          "tags": [
+            "Category Images"
+          ]
+        }
+      },
+      "/brands": {
+        "post": {
+          "operationId": "BrandController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBrandDto"
+                },
+                "examples": {
+                  "withDescription": {
+                    "summary": "With description",
+                    "value": {
+                      "name": "Jumbo TMT",
+                      "description": "Explore all products"
+                    }
+                  },
+                  "nameOnly": {
+                    "summary": "Name only",
+                    "value": {
+                      "name": "Jumbo TMT"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a brand",
+          "tags": [
+            "Brands"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and description. Each item includes associated `images`. `cached` is true when the list was served from cache.",
+          "operationId": "BrandController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across name and description.",
+              "schema": {
+                "example": "jumbo",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "name",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brands fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/BrandResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List brands",
+          "tags": [
+            "Brands"
+          ]
+        }
+      },
+      "/brands/{id}": {
+        "get": {
+          "description": "Includes associated `images` for the brand.",
+          "operationId": "BrandController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a brand by id",
+          "tags": [
+            "Brands"
+          ]
+        },
+        "put": {
+          "operationId": "BrandController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBrandDto"
+                },
+                "examples": {
+                  "replace": {
+                    "summary": "Replace brand",
+                    "value": {
+                      "name": "Jumbo TMT",
+                      "description": "Explore all products"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a brand",
+          "tags": [
+            "Brands"
+          ]
+        },
+        "patch": {
+          "operationId": "BrandController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateBrandDto"
+                },
+                "examples": {
+                  "patchName": {
+                    "summary": "Patch name only",
+                    "value": {
+                      "name": "Jumbo Cement"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a brand",
+          "tags": [
+            "Brands"
+          ]
+        },
+        "delete": {
+          "operationId": "BrandController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a brand",
+          "tags": [
+            "Brands"
+          ]
+        }
+      },
+      "/brands/{id}/status": {
+        "put": {
+          "operationId": "BrandController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand status updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle brand active status",
+          "tags": [
+            "Brands"
+          ]
+        }
+      },
+      "/brands/{brandId}/images": {
+        "post": {
+          "description": "Upload one or more images (PNG, JPEG/JPG) for a brand in a single request. Max 2 MB per file.",
+          "operationId": "BrandImageController_upload",
+          "parameters": [
+            {
+              "name": "brandId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "images"
+                  ],
+                  "properties": {
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "binary"
+                      },
+                      "description": "One or more brand image files (PNG, JPEG/JPG). Max 2 MB each."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand images uploaded successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/BrandImageResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Upload brand images",
+          "tags": [
+            "Brand Images"
+          ]
+        },
+        "get": {
+          "operationId": "BrandImageController_list",
+          "parameters": [
+            {
+              "name": "brandId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand images fetched successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/BrandImageResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List brand images",
+          "tags": [
+            "Brand Images"
+          ]
+        }
+      },
+      "/brands/{brandId}/images/bulk-delete": {
+        "post": {
+          "description": "Soft-deletes every image in imageIds for the brand and removes files from the public folder. If any ID is missing, already deleted, or belongs to another brand, the request fails and no image in the batch is deleted.",
+          "operationId": "BrandImageController_bulkRemove",
+          "parameters": [
+            {
+              "name": "brandId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteBrandImagesDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand images deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandImageBulkDeleteResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Bulk-delete brand images",
+          "tags": [
+            "Brand Images"
+          ]
+        }
+      },
+      "/brands/{brandId}/images/{imageId}": {
+        "get": {
+          "operationId": "BrandImageController_findById",
+          "parameters": [
+            {
+              "name": "brandId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "imageId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand image fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandImageResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a brand image",
+          "tags": [
+            "Brand Images"
+          ]
+        },
+        "patch": {
+          "description": "Replaces the image file for an existing brand image record (PNG, JPEG/JPG). Max 2 MB.",
+          "operationId": "BrandImageController_replace",
+          "parameters": [
+            {
+              "name": "brandId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "imageId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "image"
+                  ],
+                  "properties": {
+                    "image": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Replacement image file (PNG, JPEG/JPG). Max 2 MB."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand image updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandImageResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a brand image file",
+          "tags": [
+            "Brand Images"
+          ]
+        },
+        "delete": {
+          "description": "Soft-deletes the image record and removes the file from the public folder.",
+          "operationId": "BrandImageController_remove",
+          "parameters": [
+            {
+              "name": "brandId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "imageId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Brand image deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BrandImageBulkDeleteResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Delete a brand image",
+          "tags": [
+            "Brand Images"
+          ]
+        }
+      },
+      "/units": {
+        "post": {
+          "operationId": "UnitController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateUnitDto"
+                },
+                "examples": {
+                  "active": {
+                    "summary": "Active unit",
+                    "value": {
+                      "name": "Coil",
+                      "shortCode": "coil",
+                      "isActive": true
+                    }
+                  },
+                  "inactive": {
+                    "summary": "Inactive unit",
+                    "value": {
+                      "name": "Coil",
+                      "shortCode": "coil",
+                      "isActive": false
+                    }
+                  },
+                  "defaultsActive": {
+                    "summary": "Defaults to active",
+                    "value": {
+                      "name": "Bhari",
+                      "shortCode": "bh"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Unit created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UnitResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a unit",
+          "tags": [
+            "Units"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and shortCode. `cached` is true when the list was served from cache.",
+          "operationId": "UnitController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across name and shortCode.",
+              "schema": {
+                "example": "coil",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "name",
+                  "shortCode",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Units fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/UnitResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List units",
+          "tags": [
+            "Units"
+          ]
+        }
+      },
+      "/units/{id}": {
+        "get": {
+          "operationId": "UnitController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Unit fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UnitResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a unit by id",
+          "tags": [
+            "Units"
+          ]
+        },
+        "put": {
+          "operationId": "UnitController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateUnitDto"
+                },
+                "examples": {
+                  "replace": {
+                    "summary": "Replace unit",
+                    "value": {
+                      "name": "Coil",
+                      "shortCode": "coil",
+                      "isActive": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Unit updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UnitResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a unit",
+          "tags": [
+            "Units"
+          ]
+        },
+        "patch": {
+          "operationId": "UnitController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateUnitDto"
+                },
+                "examples": {
+                  "patchName": {
+                    "summary": "Patch name only",
+                    "value": {
+                      "name": "Kilogram"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Unit updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UnitResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a unit",
+          "tags": [
+            "Units"
+          ]
+        },
+        "delete": {
+          "operationId": "UnitController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Unit deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UnitResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a unit",
+          "tags": [
+            "Units"
+          ]
+        }
+      },
+      "/units/{id}/status": {
+        "put": {
+          "operationId": "UnitController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Unit status updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UnitResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle unit active status",
+          "tags": [
+            "Units"
+          ]
+        }
+      },
+      "/products": {
+        "post": {
+          "operationId": "ProductController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProductDto"
+                },
+                "examples": {
+                  "withDescriptions": {
+                    "summary": "With descriptions and return policy",
+                    "value": {
+                      "productName": "TMT Bar 12mm",
+                      "categoryId": "11111111-1111-1111-1111-111111111111",
+                      "shortDescription": "High-grade TMT for construction.",
+                      "description": "Full product description for catalog detail pages.",
+                      "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+                      "brandId": "22222222-2222-2222-2222-222222222222"
+                    }
+                  },
+                  "nameAndCategory": {
+                    "summary": "Name and category only",
+                    "value": {
+                      "productName": "Cement 50kg",
+                      "categoryId": "11111111-1111-1111-1111-111111111111"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a product",
+          "tags": [
+            "Products"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches productName, shortDescription, and description. Each item includes associated `images`, `featureHighlights`, and `specHighlights`. `cached` is true when the list was served from cache.",
+          "operationId": "ProductController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across productName, shortDescription, and description.",
+              "schema": {
+                "example": "TMT",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "productName",
+                  "categoryId",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Products fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List products",
+          "tags": [
+            "Products"
+          ]
+        }
+      },
+      "/products/{id}": {
+        "get": {
+          "description": "Includes associated `images`, `featureHighlights`, and `specHighlights` for the product.",
+          "operationId": "ProductController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a product by id",
+          "tags": [
+            "Products"
+          ]
+        },
+        "put": {
+          "operationId": "ProductController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProductDto"
+                },
+                "examples": {
+                  "replace": {
+                    "summary": "Replace product",
+                    "value": {
+                      "productName": "TMT Bar 12mm",
+                      "categoryId": "11111111-1111-1111-1111-111111111111",
+                      "brandId": "22222222-2222-2222-2222-222222222222",
+                      "shortDescription": "High-grade TMT for construction.",
+                      "description": "Full product description for catalog detail pages.",
+                      "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a product",
+          "tags": [
+            "Products"
+          ]
+        },
+        "patch": {
+          "operationId": "ProductController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateProductDto"
+                },
+                "examples": {
+                  "patchName": {
+                    "summary": "Patch product name only",
+                    "value": {
+                      "productName": "TMT Bar 16mm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a product",
+          "tags": [
+            "Products"
+          ]
+        },
+        "delete": {
+          "operationId": "ProductController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a product",
+          "tags": [
+            "Products"
+          ]
+        }
+      },
+      "/products/{id}/status": {
+        "put": {
+          "operationId": "ProductController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product status updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle product active status",
+          "tags": [
+            "Products"
+          ]
+        }
+      },
+      "/products/{productId}/images": {
+        "post": {
+          "description": "Upload one or more images (PNG, JPEG/JPG) for a product in a single request. Max 2 MB per file.",
+          "operationId": "ProductImageController_upload",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "images"
+                  ],
+                  "properties": {
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "binary"
+                      },
+                      "description": "One or more product image files (PNG, JPEG/JPG). Max 2 MB each."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product images uploaded successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductImageResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Upload product images",
+          "tags": [
+            "Product Images"
+          ]
+        },
+        "get": {
+          "operationId": "ProductImageController_list",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product images fetched successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductImageResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List product images",
+          "tags": [
+            "Product Images"
+          ]
+        }
+      },
+      "/products/{productId}/images/bulk-delete": {
+        "post": {
+          "description": "Soft-deletes every image in imageIds for the product and removes files from the public folder. If any ID is missing, already deleted, or belongs to another product, the request fails and no image in the batch is deleted.",
+          "operationId": "ProductImageController_bulkRemove",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteProductImagesDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product images deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductImageBulkDeleteResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Bulk-delete product images",
+          "tags": [
+            "Product Images"
+          ]
+        }
+      },
+      "/products/{productId}/images/{imageId}": {
+        "get": {
+          "operationId": "ProductImageController_findById",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "imageId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product image fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductImageResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a product image",
+          "tags": [
+            "Product Images"
+          ]
+        },
+        "patch": {
+          "description": "Replaces the image file for an existing product image record (PNG, JPEG/JPG). Max 2 MB.",
+          "operationId": "ProductImageController_replace",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "imageId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "image"
+                  ],
+                  "properties": {
+                    "image": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Replacement image file (PNG, JPEG/JPG). Max 2 MB."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product image updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductImageResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a product image file",
+          "tags": [
+            "Product Images"
+          ]
+        },
+        "delete": {
+          "description": "Soft-deletes the image record and removes the file from the public folder.",
+          "operationId": "ProductImageController_remove",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "imageId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product image deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductImageBulkDeleteResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Delete a product image",
+          "tags": [
+            "Product Images"
+          ]
+        }
+      },
+      "/products/{productId}/feature-highlights": {
+        "post": {
+          "description": "Multipart form: upload `icon` (PNG, JPEG/JPG, max 2 MB) plus `shortTitle`, `shortDescription`, and optional `sortOrder`.",
+          "operationId": "ProductFeatureHighlightController_create",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "icon",
+                    "shortTitle",
+                    "shortDescription"
+                  ],
+                  "properties": {
+                    "icon": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Icon image file (PNG, JPEG/JPG). Max 2 MB."
+                    },
+                    "shortTitle": {
+                      "type": "string",
+                      "example": "Strong"
+                    },
+                    "shortDescription": {
+                      "type": "string",
+                      "example": "Build"
+                    },
+                    "sortOrder": {
+                      "type": "integer",
+                      "example": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product feature highlight created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a product feature highlight",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        },
+        "get": {
+          "operationId": "ProductFeatureHighlightController_list",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product feature highlights fetched successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List product feature highlights",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        }
+      },
+      "/products/{productId}/feature-highlights/{id}": {
+        "get": {
+          "operationId": "ProductFeatureHighlightController_findById",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product feature highlight fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a product feature highlight",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        },
+        "put": {
+          "description": "Multipart form: `shortTitle` and `shortDescription` required. Optional `icon` file replaces the existing icon. Optional `sortOrder`.",
+          "operationId": "ProductFeatureHighlightController_updatePut",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "shortTitle",
+                    "shortDescription"
+                  ],
+                  "properties": {
+                    "icon": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Optional replacement icon (PNG, JPEG/JPG). Max 2 MB."
+                    },
+                    "shortTitle": {
+                      "type": "string",
+                      "example": "Strong"
+                    },
+                    "shortDescription": {
+                      "type": "string",
+                      "example": "Build"
+                    },
+                    "sortOrder": {
+                      "type": "integer",
+                      "example": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product feature highlight updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a product feature highlight",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        },
+        "patch": {
+          "description": "Multipart form: any of `shortTitle`, `shortDescription`, `sortOrder`, and optional `icon` file.",
+          "operationId": "ProductFeatureHighlightController_updatePatch",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "icon": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Optional replacement icon (PNG, JPEG/JPG). Max 2 MB."
+                    },
+                    "shortTitle": {
+                      "type": "string",
+                      "example": "Strong"
+                    },
+                    "shortDescription": {
+                      "type": "string",
+                      "example": "Build"
+                    },
+                    "sortOrder": {
+                      "type": "integer",
+                      "example": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product feature highlight updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a product feature highlight",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        },
+        "delete": {
+          "operationId": "ProductFeatureHighlightController_remove",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product feature highlight deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a product feature highlight",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        }
+      },
+      "/products/{productId}/feature-highlights/{id}/status": {
+        "put": {
+          "operationId": "ProductFeatureHighlightController_updateStatus",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product feature highlight status updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle product feature highlight status",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        }
+      },
+      "/products/{productId}/spec-highlights": {
+        "post": {
+          "operationId": "ProductSpecHighlightController_create",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProductSpecHighlightDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product spec highlight created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a product spec highlight",
+          "tags": [
+            "Product Spec Highlights"
+          ]
+        },
+        "get": {
+          "operationId": "ProductSpecHighlightController_list",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product spec highlights fetched successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List product spec highlights",
+          "tags": [
+            "Product Spec Highlights"
+          ]
+        }
+      },
+      "/products/{productId}/spec-highlights/{id}": {
+        "get": {
+          "operationId": "ProductSpecHighlightController_findById",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product spec highlight fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a product spec highlight",
+          "tags": [
+            "Product Spec Highlights"
+          ]
+        },
+        "put": {
+          "operationId": "ProductSpecHighlightController_updatePut",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProductSpecHighlightDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product spec highlight updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a product spec highlight",
+          "tags": [
+            "Product Spec Highlights"
+          ]
+        },
+        "patch": {
+          "operationId": "ProductSpecHighlightController_updatePatch",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateProductSpecHighlightDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product spec highlight updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a product spec highlight",
+          "tags": [
+            "Product Spec Highlights"
+          ]
+        },
+        "delete": {
+          "operationId": "ProductSpecHighlightController_remove",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product spec highlight deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a product spec highlight",
+          "tags": [
+            "Product Spec Highlights"
+          ]
+        }
+      },
+      "/products/{productId}/spec-highlights/{id}/status": {
+        "put": {
+          "operationId": "ProductSpecHighlightController_updateStatus",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product spec highlight status updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle product spec highlight status",
+          "tags": [
+            "Product Spec Highlights"
+          ]
+        }
+      }
+    },
+    "info": {
+      "title": "Jumbo Ecom Backend API",
+      "description": "Jumbo Ecom Backend API. A successful login, verify-otp, or verify-mpin response authorizes this page with the access token. Logout removes it.",
+      "version": "1.0",
+      "contact": {}
+    },
+    "tags": [],
+    "servers": [],
+    "components": {
+      "securitySchemes": {
+        "bearer": {
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "type": "http",
+          "in": "header"
+        }
+      },
+      "schemas": {
+        "UserResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Platform Admin"
+            },
+            "contactNo": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "email": {
+              "type": "string",
+              "example": "admin@example.com",
+              "nullable": true
+            },
+            "roleId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true,
+              "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "contactNo",
+            "email",
+            "roleId",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "PaginationMetaDto": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "number",
+              "example": 1
+            },
+            "limit": {
+              "type": "number",
+              "example": 10
+            },
+            "total": {
+              "type": "number",
+              "example": 100
+            },
+            "totalPages": {
+              "type": "number",
+              "example": 10
+            }
+          },
+          "required": [
+            "page",
+            "limit",
+            "total",
+            "totalPages"
+          ]
+        },
+        "CreateUserDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Platform Admin"
+            },
+            "contactNo": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "email": {
+              "type": "object",
+              "example": "admin@example.com",
+              "nullable": true
+            },
+            "roleId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "password": {
+              "type": "string",
+              "example": "Password@123",
+              "description": "Optional. Send it when the client uses password login. Stored as a hash.",
+              "minLength": 8,
+              "maxLength": 20
+            },
+            "mpin": {
+              "type": "string",
+              "example": "1234",
+              "description": "Optional. Send it when the client uses MPIN login. Stored encrypted."
+            }
+          },
+          "required": [
+            "name",
+            "contactNo"
+          ]
+        },
+        "UpdateUserDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Platform Admin"
+            },
+            "contactNo": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "email": {
+              "type": "object",
+              "example": "admin@example.com",
+              "nullable": true
+            },
+            "roleId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "mpin": {
+              "type": "string",
+              "example": "1234",
+              "description": "Optional. Send it when the client uses MPIN login. Stored encrypted."
+            }
+          },
+          "required": [
+            "name",
+            "contactNo"
+          ]
+        },
+        "PatchUserDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Platform Admin"
+            },
+            "contactNo": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "email": {
+              "type": "object",
+              "example": "admin@example.com",
+              "nullable": true
+            },
+            "roleId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "mpin": {
+              "type": "string",
+              "example": "1234",
+              "description": "Optional. Send it when the client uses MPIN login. Stored encrypted."
+            }
+          }
+        },
+        "AuthTokenResponseDto": {
+          "type": "object",
+          "properties": {
+            "accessToken": {
+              "type": "string"
+            },
+            "refreshToken": {
+              "type": "string"
+            },
+            "expiresIn": {
+              "type": "number",
+              "example": 86400
+            }
+          },
+          "required": [
+            "accessToken",
+            "refreshToken",
+            "expiresIn"
+          ]
+        },
+        "RoleResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Platform Admin"
+            },
+            "slug": {
+              "type": "string",
+              "example": "platform-admin"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "slug",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "AuthProfileResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Platform Admin"
+            },
+            "contactNo": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "role": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RoleResponseDto"
+                }
+              ]
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "contactNo",
+            "role",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "RefreshTokenDto": {
+          "type": "object",
+          "properties": {
+            "refreshToken": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "refreshToken"
+          ]
+        },
+        "LoginDto": {
+          "type": "object",
+          "properties": {
+            "identifier": {
+              "type": "string",
+              "example": "admin@example.com",
+              "description": "Email address or mobile number"
+            },
+            "password": {
+              "type": "string",
+              "minLength": 8,
+              "example": "Password@123"
+            }
+          },
+          "required": [
+            "identifier",
+            "password"
+          ]
+        },
+        "ForgotPasswordDto": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "Email address for password reset",
+              "example": "admin@example.com"
+            }
+          },
+          "required": [
+            "email"
+          ]
+        },
+        "ResetPasswordDto": {
+          "type": "object",
+          "properties": {
+            "token": {
+              "type": "string",
+              "description": "The reset token received via email / cache",
+              "example": "secure-reset-token"
+            },
+            "newPassword": {
+              "type": "string",
+              "description": "The new password for the user account",
+              "example": "Password@123",
+              "minLength": 8,
+              "maxLength": 20
+            }
+          },
+          "required": [
+            "token",
+            "newPassword"
+          ]
+        },
+        "ChangePasswordDto": {
+          "type": "object",
+          "properties": {
+            "currentPassword": {
+              "type": "string",
+              "description": "Current password",
+              "example": "Password@123",
+              "minLength": 8,
+              "maxLength": 20
+            },
+            "newPassword": {
+              "type": "string",
+              "description": "New password",
+              "example": "Password@456",
+              "minLength": 8,
+              "maxLength": 20
+            }
+          },
+          "required": [
+            "currentPassword",
+            "newPassword"
+          ]
+        },
+        "SendOtpResponseDto": {
+          "type": "object",
+          "properties": {
+            "sent": {
+              "type": "boolean",
+              "example": true
+            }
+          },
+          "required": [
+            "sent"
+          ]
+        },
+        "SendOtpDto": {
+          "type": "object",
+          "properties": {
+            "contactNo": {
+              "type": "string",
+              "example": "9876543210"
+            }
+          },
+          "required": [
+            "contactNo"
+          ]
+        },
+        "VerifyOtpDto": {
+          "type": "object",
+          "properties": {
+            "contactNo": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "otp": {
+              "type": "string",
+              "example": "013535"
+            }
+          },
+          "required": [
+            "contactNo",
+            "otp"
+          ]
+        },
+        "UserMpinResponseDto": {
+          "type": "object",
+          "properties": {
+            "mpin": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "required": [
+            "mpin"
+          ]
+        },
+        "VerifyMpinDto": {
+          "type": "object",
+          "properties": {
+            "contactNo": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "mpin": {
+              "type": "string",
+              "example": "1234"
+            }
+          },
+          "required": [
+            "contactNo",
+            "mpin"
+          ]
+        },
+        "UserAddressResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "userId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "address": {
+              "type": "string",
+              "example": "221B Baker Street, Near City Mall"
+            },
+            "pincode": {
+              "type": "string",
+              "example": "400001"
+            },
+            "city": {
+              "type": "string",
+              "example": "Mumbai"
+            },
+            "state": {
+              "type": "string",
+              "example": "Maharashtra"
+            },
+            "country": {
+              "type": "string",
+              "example": "India"
+            },
+            "receiverName": {
+              "type": "string",
+              "example": "Rahul Sharma"
+            },
+            "receiverContact": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "addressType": {
+              "type": "string",
+              "enum": [
+                "HOME",
+                "WORK",
+                "SITE",
+                "OTHER"
+              ],
+              "example": "HOME"
+            },
+            "addressName": {
+              "type": "string",
+              "example": "Home"
+            },
+            "gstNumber": {
+              "type": "string",
+              "nullable": true,
+              "example": "27AAPFU0939F1ZV"
+            },
+            "isDefault": {
+              "type": "boolean",
+              "example": false
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "userId",
+            "address",
+            "pincode",
+            "city",
+            "state",
+            "country",
+            "receiverName",
+            "receiverContact",
+            "addressType",
+            "addressName",
+            "gstNumber",
+            "isDefault",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CreateUserAddressDto": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "example": "221B Baker Street, Near City Mall",
+              "description": "Full delivery address."
+            },
+            "pincode": {
+              "type": "string",
+              "example": "400001"
+            },
+            "city": {
+              "type": "string",
+              "example": "Mumbai",
+              "maxLength": 100
+            },
+            "state": {
+              "type": "string",
+              "example": "Maharashtra",
+              "maxLength": 100
+            },
+            "country": {
+              "type": "string",
+              "example": "India",
+              "maxLength": 100
+            },
+            "receiverName": {
+              "type": "string",
+              "example": "Rahul Sharma",
+              "maxLength": 255
+            },
+            "receiverContact": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "addressType": {
+              "type": "string",
+              "enum": [
+                "HOME",
+                "WORK",
+                "SITE",
+                "OTHER"
+              ],
+              "example": "HOME"
+            },
+            "addressName": {
+              "type": "string",
+              "example": "Parents Home",
+              "maxLength": 100,
+              "description": "Required when addressType is OTHER; optional for HOME, WORK, and SITE (defaults to the type label)."
+            },
+            "gstNumber": {
+              "type": "object",
+              "example": "27AAPFU0939F1ZV",
+              "nullable": true,
+              "description": "Optional GSTIN for billing addresses."
+            },
+            "isDefault": {
+              "type": "boolean",
+              "example": false
+            }
+          },
+          "required": [
+            "address",
+            "pincode",
+            "city",
+            "state",
+            "country",
+            "receiverName",
+            "receiverContact",
+            "addressType"
+          ]
+        },
+        "UpdateUserAddressDto": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "example": "221B Baker Street, Near City Mall",
+              "description": "Full delivery address."
+            },
+            "pincode": {
+              "type": "string",
+              "example": "400001"
+            },
+            "city": {
+              "type": "string",
+              "example": "Mumbai",
+              "maxLength": 100
+            },
+            "state": {
+              "type": "string",
+              "example": "Maharashtra",
+              "maxLength": 100
+            },
+            "country": {
+              "type": "string",
+              "example": "India",
+              "maxLength": 100
+            },
+            "receiverName": {
+              "type": "string",
+              "example": "Rahul Sharma",
+              "maxLength": 255
+            },
+            "receiverContact": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "addressType": {
+              "type": "string",
+              "enum": [
+                "HOME",
+                "WORK",
+                "SITE",
+                "OTHER"
+              ],
+              "example": "HOME"
+            },
+            "addressName": {
+              "type": "string",
+              "example": "Parents Home",
+              "maxLength": 100,
+              "description": "Required when addressType is OTHER; optional for HOME, WORK, and SITE (defaults to the type label)."
+            },
+            "gstNumber": {
+              "type": "object",
+              "example": "27AAPFU0939F1ZV",
+              "nullable": true,
+              "description": "Optional GSTIN for billing addresses."
+            },
+            "isDefault": {
+              "type": "boolean",
+              "example": false
+            }
+          },
+          "required": [
+            "address",
+            "pincode",
+            "city",
+            "state",
+            "country",
+            "receiverName",
+            "receiverContact",
+            "addressType"
+          ]
+        },
+        "PatchUserAddressDto": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "example": "221B Baker Street, Near City Mall",
+              "description": "Full delivery address."
+            },
+            "pincode": {
+              "type": "string",
+              "example": "400001"
+            },
+            "city": {
+              "type": "string",
+              "example": "Mumbai",
+              "maxLength": 100
+            },
+            "state": {
+              "type": "string",
+              "example": "Maharashtra",
+              "maxLength": 100
+            },
+            "country": {
+              "type": "string",
+              "example": "India",
+              "maxLength": 100
+            },
+            "receiverName": {
+              "type": "string",
+              "example": "Rahul Sharma",
+              "maxLength": 255
+            },
+            "receiverContact": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "addressType": {
+              "type": "string",
+              "enum": [
+                "HOME",
+                "WORK",
+                "SITE",
+                "OTHER"
+              ],
+              "example": "HOME"
+            },
+            "addressName": {
+              "type": "string",
+              "example": "Parents Home",
+              "maxLength": 100,
+              "description": "Required when addressType is OTHER; optional for HOME, WORK, and SITE (defaults to the type label)."
+            },
+            "gstNumber": {
+              "type": "object",
+              "example": "27AAPFU0939F1ZV",
+              "nullable": true,
+              "description": "Optional GSTIN for billing addresses."
+            },
+            "isDefault": {
+              "type": "boolean",
+              "example": false
+            }
+          }
+        },
+        "CreateRoleDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Platform Admin",
+              "maxLength": 100
+            },
+            "slug": {
+              "type": "string",
+              "example": "platform-admin",
+              "maxLength": 100,
+              "description": "Lowercase kebab-case slug"
+            }
+          },
+          "required": [
+            "name",
+            "slug"
+          ]
+        },
+        "UpdateRoleDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Platform Admin",
+              "maxLength": 100
+            },
+            "slug": {
+              "type": "string",
+              "example": "platform-admin",
+              "maxLength": 100,
+              "description": "Lowercase kebab-case slug"
+            }
+          }
+        },
+        "CategoryImageResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "originalFileName": {
+              "type": "string",
+              "example": "tmt.jpg"
+            },
+            "fileName": {
+              "type": "string",
+              "example": "categoryImage-1719000000000.jpg"
+            },
+            "filePath": {
+              "type": "string",
+              "example": "https://cdn.example.com/category-images/categoryImage-1719000000000.jpg"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "categoryId",
+            "originalFileName",
+            "fileName",
+            "filePath",
+            "isActive",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CategoryResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "TMT"
+            },
+            "description": {
+              "type": "string",
+              "example": "TMT bars, sold by size",
+              "nullable": true
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CategoryImageResponseDto"
+              }
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "description",
+            "images",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CreateCategoryDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "TMT",
+              "maxLength": 100
+            },
+            "description": {
+              "type": "object",
+              "example": "TMT bars, sold by size",
+              "nullable": true
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "UpdateCategoryDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "TMT",
+              "maxLength": 100
+            },
+            "description": {
+              "type": "object",
+              "example": "TMT bars, sold by size",
+              "nullable": true
+            }
+          }
+        },
+        "CategoryImageBulkDeleteResponseDto": {
+          "type": "object",
+          "properties": {
+            "imageIds": {
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "required": [
+            "imageIds"
+          ]
+        },
+        "BulkDeleteCategoryImagesDto": {
+          "type": "object",
+          "properties": {
+            "imageIds": {
+              "description": "IDs of category images to soft-delete.",
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "required": [
+            "imageIds"
+          ]
+        },
+        "BrandImageResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "brandId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "originalFileName": {
+              "type": "string",
+              "example": "logo.jpg"
+            },
+            "fileName": {
+              "type": "string",
+              "example": "brandImage-1719000000000.jpg"
+            },
+            "filePath": {
+              "type": "string",
+              "example": "https://cdn.example.com/brand-images/brandImage-1719000000000.jpg"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "brandId",
+            "originalFileName",
+            "fileName",
+            "filePath",
+            "isActive",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "BrandResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Jumbo TMT"
+            },
+            "description": {
+              "type": "string",
+              "example": "Explore all products",
+              "nullable": true
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/BrandImageResponseDto"
+              }
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "description",
+            "images",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CreateBrandDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Jumbo TMT",
+              "maxLength": 100
+            },
+            "description": {
+              "type": "object",
+              "example": "Explore all products",
+              "nullable": true
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "UpdateBrandDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Jumbo TMT",
+              "maxLength": 100
+            },
+            "description": {
+              "type": "object",
+              "example": "Explore all products",
+              "nullable": true
+            }
+          }
+        },
+        "BrandImageBulkDeleteResponseDto": {
+          "type": "object",
+          "properties": {
+            "imageIds": {
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "required": [
+            "imageIds"
+          ]
+        },
+        "BulkDeleteBrandImagesDto": {
+          "type": "object",
+          "properties": {
+            "imageIds": {
+              "description": "IDs of brand images to soft-delete.",
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "required": [
+            "imageIds"
+          ]
+        },
+        "UnitResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Coil"
+            },
+            "shortCode": {
+              "type": "string",
+              "example": "coil"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "shortCode",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CreateUnitDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Coil",
+              "maxLength": 100,
+              "description": "Shown to customers and ADs, e.g. Bhari, Ton, Bag."
+            },
+            "shortCode": {
+              "type": "string",
+              "example": "coil",
+              "maxLength": 6,
+              "description": "1-6 lowercase letters. Must be unique. Used on orders, invoices and conversions."
+            },
+            "isActive": {
+              "type": "boolean",
+              "example": true,
+              "description": "Inactive units cannot be picked for new products."
+            }
+          },
+          "required": [
+            "name",
+            "shortCode"
+          ]
+        },
+        "UpdateUnitDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Coil",
+              "maxLength": 100,
+              "description": "Shown to customers and ADs, e.g. Bhari, Ton, Bag."
+            },
+            "shortCode": {
+              "type": "string",
+              "example": "coil",
+              "maxLength": 6,
+              "description": "1-6 lowercase letters. Must be unique. Used on orders, invoices and conversions."
+            },
+            "isActive": {
+              "type": "boolean",
+              "example": true,
+              "description": "Inactive units cannot be picked for new products."
+            }
+          }
+        },
+        "ProductImageResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "originalFileName": {
+              "type": "string",
+              "example": "tmt.jpg"
+            },
+            "fileName": {
+              "type": "string",
+              "example": "productImage-1719000000000.jpg"
+            },
+            "filePath": {
+              "type": "string",
+              "example": "https://cdn.example.com/product-images/productImage-1719000000000.jpg"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "originalFileName",
+            "fileName",
+            "filePath",
+            "isActive",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductFeatureHighlightResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "icon": {
+              "type": "string",
+              "example": "https://cdn.example.com/product-feature-highlight-icons/featureHighlightIcon-1719000000000-0.png",
+              "description": "Public URL of the uploaded icon image."
+            },
+            "shortTitle": {
+              "type": "string",
+              "example": "Strong"
+            },
+            "shortDescription": {
+              "type": "string",
+              "example": "Build"
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "icon",
+            "shortTitle",
+            "shortDescription",
+            "sortOrder",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductSpecHighlightResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "label": {
+              "type": "string",
+              "example": "Brand"
+            },
+            "value": {
+              "type": "string",
+              "example": "Jumbo TMT"
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "label",
+            "value",
+            "sortOrder",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productName": {
+              "type": "string",
+              "example": "TMT Bar 12mm"
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid",
+              "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "brandId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true,
+              "example": "22222222-2222-2222-2222-222222222222"
+            },
+            "description": {
+              "type": "string",
+              "example": "Full product description for catalog detail pages.",
+              "nullable": true
+            },
+            "shortDescription": {
+              "type": "string",
+              "example": "High-grade TMT for construction.",
+              "nullable": true
+            },
+            "returnRefundPolicy": {
+              "type": "string",
+              "example": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+              "nullable": true
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductImageResponseDto"
+              }
+            },
+            "featureHighlights": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+              }
+            },
+            "specHighlights": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+              }
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productName",
+            "categoryId",
+            "brandId",
+            "description",
+            "shortDescription",
+            "returnRefundPolicy",
+            "images",
+            "featureHighlights",
+            "specHighlights",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CreateProductDto": {
+          "type": "object",
+          "properties": {
+            "productName": {
+              "type": "string",
+              "example": "TMT Bar 12mm",
+              "maxLength": 255
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid",
+              "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "brandId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "22222222-2222-2222-2222-222222222222",
+              "description": "Optional. Link product to a brand."
+            },
+            "description": {
+              "type": "object",
+              "example": "Full product description for catalog detail pages.",
+              "nullable": true,
+              "description": "Optional. Full product description."
+            },
+            "shortDescription": {
+              "type": "object",
+              "example": "High-grade TMT for construction.",
+              "maxLength": 500,
+              "nullable": true,
+              "description": "Optional. Short summary shown in lists and cards."
+            },
+            "returnRefundPolicy": {
+              "type": "object",
+              "example": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+              "nullable": true,
+              "description": "Optional. Product-wise returns and refund policy."
+            }
+          },
+          "required": [
+            "productName",
+            "categoryId"
+          ]
+        },
+        "UpdateProductDto": {
+          "type": "object",
+          "properties": {
+            "productName": {
+              "type": "string",
+              "example": "TMT Bar 12mm",
+              "maxLength": 255
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid",
+              "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "brandId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "22222222-2222-2222-2222-222222222222",
+              "description": "Optional. Link product to a brand."
+            },
+            "description": {
+              "type": "object",
+              "example": "Full product description for catalog detail pages.",
+              "nullable": true,
+              "description": "Optional. Full product description."
+            },
+            "shortDescription": {
+              "type": "object",
+              "example": "High-grade TMT for construction.",
+              "maxLength": 500,
+              "nullable": true,
+              "description": "Optional. Short summary shown in lists and cards."
+            },
+            "returnRefundPolicy": {
+              "type": "object",
+              "example": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+              "nullable": true,
+              "description": "Optional. Product-wise returns and refund policy."
+            }
+          }
+        },
+        "ProductImageBulkDeleteResponseDto": {
+          "type": "object",
+          "properties": {
+            "imageIds": {
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "required": [
+            "imageIds"
+          ]
+        },
+        "BulkDeleteProductImagesDto": {
+          "type": "object",
+          "properties": {
+            "imageIds": {
+              "description": "IDs of product images to soft-delete.",
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "required": [
+            "imageIds"
+          ]
+        },
+        "CreateProductSpecHighlightDto": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "example": "Brand",
+              "maxLength": 100
+            },
+            "value": {
+              "type": "string",
+              "example": "Jumbo TMT",
+              "maxLength": 255
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "label",
+            "value"
+          ]
+        },
+        "UpdateProductSpecHighlightDto": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "example": "Brand",
+              "maxLength": 100
+            },
+            "value": {
+              "type": "string",
+              "example": "Jumbo TMT",
+              "maxLength": 255
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "customOptions": {
+    "persistAuthorization": true,
+    "responseInterceptor": function syncSwaggerAuthorization(response) {
+    const bearerScheme = 'bearer';
+    const ui = globalThis.ui;
+    const actions = ui?.authActions;
+    if (!actions || !response?.url) {
+        return response;
+    }
+    let pathname = '';
+    try {
+        pathname = new URL(response.url, 'http://localhost').pathname.replace(/\/$/, '');
+    }
+    catch {
+        return response;
+    }
+    const rawBody = response.body ?? response.obj;
+    let body = null;
+    if (rawBody && typeof rawBody === 'object') {
+        body = rawBody;
+    }
+    else if (typeof response.text === 'string') {
+        try {
+            body = JSON.parse(response.text);
+        }
+        catch {
+            body = null;
+        }
+    }
+    if (!response.ok || body?.status !== true) {
+        return response;
+    }
+    if (pathname === '/auth/login' ||
+        pathname === '/auth/verify-otp' ||
+        pathname === '/auth/verify-mpin') {
+        const accessToken = body.data?.accessToken;
+        if (typeof accessToken === 'string' && accessToken.length > 0) {
+            actions.authorizeWithPersistOption?.({
+                [bearerScheme]: {
+                    name: bearerScheme,
+                    schema: {
+                        type: 'http',
+                        scheme: 'bearer',
+                        bearerFormat: 'JWT',
+                    },
+                    value: accessToken,
+                },
+            });
+        }
+    }
+    if (pathname === '/auth/logout') {
+        actions.logoutWithPersistOption?.([bearerScheme]);
+    }
+    return response;
+}
+  }
+};
+  let url = options.swaggerUrl || window.location.origin
+  let urls = options.swaggerUrls
+  let customOptions = options.customOptions
+  let spec1 = options.swaggerDoc
+  let swaggerOptions = {
+    spec: spec1,
+    url: url,
+    urls: urls,
+    dom_id: '#swagger-ui',
+    deepLinking: true,
+    presets: [
+      SwaggerUIBundle.presets.apis,
+      SwaggerUIStandalonePreset
+    ],
+    plugins: [
+      SwaggerUIBundle.plugins.DownloadUrl
+    ],
+    layout: "StandaloneLayout"
+  }
+  for (let attrname in customOptions) {
+    swaggerOptions[attrname] = customOptions[attrname];
+  }
+  let ui = SwaggerUIBundle(swaggerOptions)
+
+  if (customOptions.initOAuth) {
+    ui.initOAuth(customOptions.initOAuth)
+  }
+
+  if (customOptions.authAction) {
+    ui.authActions.authorize(customOptions.authAction)
+  }
+  
+  window.ui = ui
+}

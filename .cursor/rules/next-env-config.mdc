@@ -1,0 +1,44 @@
+---
+description: Ban direct process.env — read all env via lib/config.ts
+alwaysApply: true
+---
+
+# Environment Config — Always On
+
+Never read `process.env` outside `lib/config.ts`. Application code must import
+`env` from `@/lib/config`.
+
+## Allowed
+
+```ts
+// lib/config.ts only
+export const env = {
+  companyApiUrl: process.env.NEXT_PUBLIC_COMPANY_API_URL,
+} as const;
+```
+
+```ts
+import { env } from "@/lib/config";
+
+const baseURL = env.companyApiUrl;
+```
+
+## Forbidden
+
+```ts
+// ❌ anywhere except lib/config.ts
+process.env.NEXT_PUBLIC_COMPANY_API_URL
+process.env.NEXT_PUBLIC_HEADER_SOURCE
+```
+
+## When adding a new env var
+
+1. Add it to `.env.example`.
+2. Map it on `env` in `lib/config.ts`.
+3. Consume `env.<key>` everywhere else.
+
+## Hard rules
+
+- Do not use `process.env` in components, hooks, modules, or services.
+- ESLint blocks `process.env` outside `lib/config.ts`.
+- Prefer documenting new keys on `env` in the same change — not a follow-up.

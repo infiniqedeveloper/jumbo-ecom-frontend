@@ -1,0 +1,148 @@
+---
+description: Component file naming (kebab-case), IProps, brand color tokens, and page Suspense wrapper
+globs: "**/*.{tsx
+alwaysApply: false
+---
+## alwaysApply: false
+
+# Component conventions
+
+Apply to every React component and page file.
+
+## File naming
+
+* Use **kebab-case** for component file names.
+* Export the component in **PascalCase** that matches the file name.
+
+```text
+order-status-cell.tsx       → OrderStatusCell
+distribute-order-dialog.tsx → DistributeOrderDialog
+employee-form-dialog.tsx    → EmployeeFormDialog
+```
+
+### Incorrect
+
+```text
+OrderStatusCell.tsx
+DistributeOrderDialog.tsx
+orderStatusCell.tsx
+```
+
+## Props
+
+* Always type component props with an `interface` named **`IProps`**.
+* Do not use `type` aliases for component props.
+* Do not use names like `Props`, `ComponentProps`, or `FooProps`.
+
+```tsx
+interface IProps {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+}
+
+export default function ExampleDialog({
+  open,
+  onClose,
+  title,
+}: IProps) {
+  return null;
+}
+```
+
+### Incorrect
+
+```tsx
+type Props = {
+  open: boolean;
+};
+
+interface ExampleDialogProps {
+  open: boolean;
+}
+```
+
+# Brand colors
+
+Use only the following brand tokens from `app/globals.css` for product branding:
+
+```css
+/* Brand */
+--color-brand-primary: #45B866;
+--color-brand-secondary: #1F2937;
+--color-brand-accent: #8FD400;
+```
+
+## Brand token usage
+
+| Token           | Tailwind classes                                              |
+| --------------- | ------------------------------------------------------------- |
+| Brand primary   | `brand-primary`, `brand-primary-hover`, `brand-primary-light` |
+| Brand secondary | `brand-secondary`, `brand-secondary-light`                    |
+| Brand accent    | `brand-accent`, `brand-accent-light`                          |
+
+```tsx
+// Correct brand usage
+className="text-brand-primary bg-brand-primary-light"
+
+// Incorrect: Do not use bare primary/secondary/accent for product branding
+className="text-primary bg-secondary"
+```
+
+* Always use `brand-*` tokens for application and product branding.
+* Do not use hardcoded brand colors in component files.
+* Do not use bare `primary`, `secondary`, or `accent` Tailwind classes for product branding.
+* Keep shadcn primitive classes such as `bg-primary`, `text-primary-foreground`, and similar classes only inside shared UI primitives under `components/ui/`.
+
+# Page component convention
+
+Use the `Loading` component in `loading.tsx` in place of `Suspense`. Follow `.cursor/rules/next-page-fallback.mdc`.
+
+The page file only renders the module screen. Do not wrap it in `Suspense`, and do not pass a skeleton as a page fallback.
+
+## Required structure
+
+```tsx
+import Users from "@/modules/users";
+
+export default function UsersPage() {
+  return <Users />;
+}
+```
+
+Protected loading lives in `app/(protected)/loading.tsx` and renders `DashboardSkeleton` with `shouldLayoutExclude`. Auth loading lives in `app/(auth)/loading.tsx` and renders `AuthSkeleton`. Do not add a `loading.tsx` beside each feature page.
+
+## Rules
+
+* Do not use `Suspense` on a page component.
+* Do not use `<div>Loading...</div>` as a page fallback.
+* Keep page-level files minimal and focused on composing the page.
+* Put the main page logic and UI inside a separate module component.
+* If the group `loading.tsx` is missing, create that `Loading` component instead of adding `Suspense` to the page.
+
+### Incorrect
+
+```tsx
+import { Suspense } from "react";
+
+import DashboardSkeleton from "@/modules/dashboard/components/dashboard-skeleton";
+import Users from "@/modules/users";
+
+export default function UsersPage() {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <Users />
+    </Suspense>
+  );
+}
+```
+
+### Correct
+
+```tsx
+import Users from "@/modules/users";
+
+export default function UsersPage() {
+  return <Users />;
+}
+```

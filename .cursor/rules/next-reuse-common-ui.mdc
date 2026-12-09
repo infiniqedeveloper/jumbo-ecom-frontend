@@ -1,0 +1,66 @@
+---
+description: Reuse common and UI components, React Hook Form + Yup, and useModal before adding new UI
+alwaysApply: true
+---
+
+# Reuse common UI — Always On
+
+Before adding UI, search `@/components/common` and `@/components/ui`. Reuse what
+exists. A new input, select, dialog, or sheet goes in `components/common` (or
+`components/ui` for a primitive) and is then imported by the feature. Do not
+copy that pattern into `modules/`.
+
+## Forms
+
+Create and edit forms use React Hook Form + Yup: `useForm`, `yupResolver`, and
+a schema in `modules/<feature>/helpers/validation-schemas.ts`. Wrap fields with
+`InputWrapper` from `@/components/common/input-wrapper` and the matching common
+input.
+
+```tsx
+<InputWrapper label="Full Name *">
+  <Input placeholder="e.g., Rajan Mehta" {...register("fullName")} />
+</InputWrapper>
+```
+
+Choice fields use `CustomSelect`, `CustomMultiSelect`, or
+`InfiniteCustomSelect`. Do not mount `components/ui/select` in a feature.
+
+## Modals, sheets, and open state
+
+| Need | Use |
+|---|---|
+| Content modal | `CommonDialog` |
+| Form modal | `FormDialog` |
+| Confirm / action | `ActionDialog` |
+| Preview | `PreviewDialog` |
+| Side panel | `CommonSheet` |
+| Open / close | `useModal` from `@/hooks/use-modal` |
+
+`components/ui/dialog` and `components/ui/sheet` stay inside those common
+wrappers. Feature code does not compose them and does not keep its own
+`useState` open flag.
+
+```tsx
+const { modal, openModal, setOpen, isOpen } = useModal<"delete", User>();
+
+<FormDialog
+  open={isOpen("edit")}
+  setOpen={setOpen}
+  title="Edit user"
+  onSubmit={handleSubmit(onSubmit)}
+>
+  {children}
+</FormDialog>
+```
+
+## When nothing fits
+
+Check `components/common` and `components/ui` first. If the pattern is missing,
+add one reusable component there, then use it. Repeated pieces that belong in
+common include selects, infinite selects, date range (`DateRangeFilter`),
+inputs, dialogs, and sheets.
+
+Keep feature-only screens in `modules/<feature>/components/`. Follow the
+existing component rules: kebab-case file, PascalCase default export, `interface
+IProps`, one component per file.

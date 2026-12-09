@@ -1,0 +1,71 @@
+---
+description: Always require cursor-pointer on interactive UI elements (buttons, selects, links, clickable rows, etc.)
+alwaysApply: true
+---
+
+# Interactive Elements — Always On
+
+When generating or editing UI, every interactive (clickable / selectable / tappable) element must include `cursor-pointer` unless it is disabled.
+
+## Applies to
+
+- Buttons and button-like controls (`Button`, `<button>`, icon buttons)
+- Links that act as controls (`<Link>`, `<a>` used for actions)
+- Select triggers, items, and options (`SelectTrigger`, `SelectItem`, native `<option>` wrappers)
+- Checkboxes, radios, switches, and their labels
+- Tabs, menu items, dropdown items
+- Clickable table rows, chips, badges, cards, or list items with `onClick` / navigation
+- File upload dropzones and other custom click targets
+
+## Mandatory
+
+- Add `cursor-pointer` via `className` (or shared component variants) on every interactive element.
+- Disabled / non-interactive states use `cursor-not-allowed` (or omit pointer) — never leave a disabled control looking clickable.
+- Prefer putting `cursor-pointer` on shared primitives (`Button`, `SelectTrigger`, `SelectItem`, etc.) so consumers inherit it; still add it on one-off clickable markup.
+
+## Examples
+
+```tsx
+// ❌ BAD — clickable but default cursor
+<button onClick={handleSave} className="rounded-lg bg-neutral-900 px-4 py-2 text-white">
+  Save
+</button>
+
+<SelectItem value="active">Active</SelectItem>
+
+<div onClick={handleOpen} className="rounded-lg border p-3">
+  Open details
+</div>
+```
+
+```tsx
+// ✅ GOOD
+<button
+  onClick={handleSave}
+  className="cursor-pointer rounded-lg bg-neutral-900 px-4 py-2 text-white"
+>
+  Save
+</button>
+
+<SelectItem value="active" className="cursor-pointer">
+  Active
+</SelectItem>
+
+<div
+  onClick={handleOpen}
+  className="cursor-pointer rounded-lg border p-3"
+  role="button"
+>
+  Open details
+</div>
+
+<button disabled className="cursor-not-allowed opacity-60">
+  Save
+</button>
+```
+
+## Hard rules
+
+- Do not ship new or edited interactive UI without `cursor-pointer` (or `cursor-not-allowed` when disabled).
+- Non-interactive text, icons, and static layout must not get `cursor-pointer`.
+- Cursor affordance is part of the same change — not a follow-up.
