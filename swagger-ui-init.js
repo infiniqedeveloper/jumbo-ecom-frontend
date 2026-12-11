@@ -3594,7 +3594,7 @@ window.onload = function() {
           ]
         },
         "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and description. Each item includes associated `images`. `cached` is true when the list was served from cache.",
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and description. Each item includes associated `images` and `productsCount` (non-deleted products). `cached` is true when the list was served from cache.",
           "operationId": "CategoryController_list",
           "parameters": [
             {
@@ -3842,7 +3842,7 @@ window.onload = function() {
       },
       "/categories/{id}": {
         "get": {
-          "description": "Includes associated `images` for the category.",
+          "description": "Includes associated `images` and `productsCount` (non-deleted products) for the category.",
           "operationId": "CategoryController_findById",
           "parameters": [
             {
@@ -5074,7 +5074,7 @@ window.onload = function() {
           ]
         },
         "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and description. Each item includes associated `images`. `cached` is true when the list was served from cache.",
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and description. Each item includes associated `images` and `productsCount` (non-deleted products). `cached` is true when the list was served from cache.",
           "operationId": "BrandController_list",
           "parameters": [
             {
@@ -5322,7 +5322,7 @@ window.onload = function() {
       },
       "/brands/{id}": {
         "get": {
-          "description": "Includes associated `images` for the brand.",
+          "description": "Includes associated `images` and `productsCount` (non-deleted products) for the brand.",
           "operationId": "BrandController_findById",
           "parameters": [
             {
@@ -11108,6 +11108,11 @@ window.onload = function() {
                 "$ref": "#/components/schemas/CategoryImageResponseDto"
               }
             },
+            "productsCount": {
+              "type": "number",
+              "example": 5,
+              "description": "Count of non-deleted products linked to this category."
+            },
             "isActive": {
               "type": "boolean"
             },
@@ -11135,6 +11140,7 @@ window.onload = function() {
             "name",
             "description",
             "images",
+            "productsCount",
             "isActive",
             "createdBy",
             "updatedBy",
@@ -11307,6 +11313,11 @@ window.onload = function() {
                 "$ref": "#/components/schemas/BrandImageResponseDto"
               }
             },
+            "productsCount": {
+              "type": "number",
+              "example": 5,
+              "description": "Count of non-deleted products linked to this brand."
+            },
             "isActive": {
               "type": "boolean"
             },
@@ -11334,6 +11345,7 @@ window.onload = function() {
             "name",
             "description",
             "images",
+            "productsCount",
             "isActive",
             "createdBy",
             "updatedBy",

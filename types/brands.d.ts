@@ -16,6 +16,7 @@ export interface Brand {
   name: string;
   description: string | null;
   images: BrandImage[];
+  productsCount: number;
   isActive: boolean;
   createdBy: string | null;
   updatedBy: string | null;

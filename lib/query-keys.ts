@@ -2,6 +2,7 @@ import type { QueryKey } from "@tanstack/react-query";
 
 import type { GetBrandsParams } from "@/types/brands";
 import type { GetCategoriesParams } from "@/types/categories";
+import type { GetUnitsParams } from "@/types/units";
 
 export const queryKeys = Object.freeze({
   me: {
@@ -18,5 +19,10 @@ export const queryKeys = Object.freeze({
     all: [["brands"]] as QueryKey[],
     list: (params: GetBrandsParams) => ["brands", "list", params] as const,
     statistics: () => ["brands", "statistics"] as const,
+  },
+  units: {
+    all: [["units"]] as QueryKey[],
+    list: (params: GetUnitsParams) => ["units", "list", params] as const,
+    statistics: () => ["units", "statistics"] as const,
   },
 });

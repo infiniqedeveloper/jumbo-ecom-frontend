@@ -6,6 +6,7 @@ import type { OnChangeFn, SortingState } from "@tanstack/react-table";
 import DataTable, {
   createDataTableColumnHelper,
 } from "@/components/common/data-table";
+import CountLabelCell from "@/components/common/count-label-cell";
 import ListingEmptyState from "@/components/common/listing-empty-state";
 import TablePagination from "@/components/common/table-pagination";
 import { formatCategoryUpdatedAt } from "@/modules/categories/helpers/format-category-date";
@@ -58,6 +59,18 @@ export default function CategoriesTable({
           header: "Category",
           meta: { width: "320px", className: "whitespace-normal" },
           cell: ({ row }) => <CategoryCell category={row.original} />,
+        }),
+        columnHelper.accessor("productsCount", {
+          header: "Products",
+          enableSorting: false,
+          meta: { width: "160px" },
+          cell: ({ getValue }) => (
+            <CountLabelCell
+              count={getValue()}
+              singular="product"
+              plural="products"
+            />
+          ),
         }),
         columnHelper.accessor("isActive", {
           header: "Status",

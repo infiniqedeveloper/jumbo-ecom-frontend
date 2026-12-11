@@ -16,6 +16,7 @@ export interface Category {
   name: string;
   description: string | null;
   images: CategoryImage[];
+  productsCount: number;
   isActive: boolean;
   createdBy: string | null;
   updatedBy: string | null;

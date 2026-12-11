@@ -1,4 +1,5 @@
 import React, { isValidElement, cloneElement, type ReactElement } from "react";
+import { Info } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -6,6 +7,7 @@ import { cn } from "@/lib/utils";
 interface IProps {
   label?: string;
   error?: string;
+  helperText?: string;
   children: React.ReactNode;
   className?: string;
   prefix?: React.ReactNode;
@@ -19,6 +21,7 @@ const adornmentClassName =
 export default function InputWrapper({
   label,
   error,
+  helperText,
   children,
   className,
   prefix,
@@ -79,6 +82,13 @@ export default function InputWrapper({
   const errorNode = error ? (
     <p className="text-xs font-medium text-destructive">{error}</p>
   ) : null;
+  const helperNode =
+    helperText && !error ? (
+      <div className="flex items-start gap-1.5 text-xs leading-4 text-muted-foreground">
+        <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+        <p>{helperText}</p>
+      </div>
+    ) : null;
 
   if (isVertical) {
     return (
@@ -97,6 +107,7 @@ export default function InputWrapper({
         <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:items-start">
           {fieldNode}
           {errorNode}
+          {helperNode}
         </div>
       </div>
     );
@@ -107,6 +118,7 @@ export default function InputWrapper({
       {labelNode}
       {fieldNode}
       {errorNode}
+      {helperNode}
     </div>
   );
 }
