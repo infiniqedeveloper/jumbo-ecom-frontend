@@ -20,6 +20,10 @@ export const queryKeys = Object.freeze({
     list: (params: GetBrandsParams) => ["brands", "list", params] as const,
     statistics: () => ["brands", "statistics"] as const,
   },
+  products: {
+    all: [["products"]] as QueryKey[],
+    detail: (productId: string) => ["products", "detail", productId] as const,
+  },
   units: {
     all: [["units"]] as QueryKey[],
     list: (params: GetUnitsParams) => ["units", "list", params] as const,

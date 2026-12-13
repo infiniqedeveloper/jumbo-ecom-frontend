@@ -194,6 +194,8 @@ interface IProps {
   disabled?: boolean;
   isUploading?: boolean;
   className?: string;
+  listClassName?: string;
+  itemClassName?: string;
 }
 
 const fileActionClassName =
@@ -217,6 +219,8 @@ export default function FileUpload({
   disabled = false,
   isUploading = false,
   className,
+  listClassName,
+  itemClassName,
 }: IProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState("");
@@ -395,7 +399,12 @@ export default function FileUpload({
       </div>
 
       {multiple && (existingItems.length > 0 || files.length > 0) ? (
-        <div className="grid w-full min-w-0 grid-cols-3 gap-2 sm:grid-cols-4">
+        <div
+          className={cn(
+            "w-full min-w-0 gap-2",
+            listClassName ?? "grid grid-cols-3 sm:grid-cols-4",
+          )}
+        >
           {existingItems.map((item) => (
             <DocumentItem
               key={item.id}
@@ -405,7 +414,10 @@ export default function FileUpload({
               showView={false}
               onRemove={() => onRemoveExisting?.(item.id)}
               disabled={isDisabled}
-              className="aspect-square h-auto w-full sm:h-auto sm:w-full"
+              className={cn(
+                "aspect-square h-auto w-full sm:h-auto sm:w-full",
+                itemClassName,
+              )}
             />
           ))}
           {files.map((file, index) => (
@@ -414,7 +426,10 @@ export default function FileUpload({
               file={file}
               disabled={isDisabled}
               onRemove={() => handleRemoveMultipleFile(index)}
-              className="aspect-square h-auto w-full sm:h-auto sm:w-full"
+              className={cn(
+                "aspect-square h-auto w-full sm:h-auto sm:w-full",
+                itemClassName,
+              )}
             />
           ))}
         </div>

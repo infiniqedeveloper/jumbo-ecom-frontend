@@ -19,12 +19,13 @@ export interface PageBreadcrumbItem {
 
 interface IProps {
   items: PageBreadcrumbItem[];
+  className?: string;
 }
 
-export default function PageBreadcrumb({ items }: IProps) {
+export default function PageBreadcrumb({ items, className }: IProps) {
   return (
     <Breadcrumb className="min-w-0">
-      <BreadcrumbList className="text-xs sm:text-sm">
+      <BreadcrumbList className={className ?? "text-xs sm:text-sm"}>
         {items.map((item, index) => {
           const isCurrent = index === items.length - 1;
 

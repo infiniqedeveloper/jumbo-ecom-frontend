@@ -1,0 +1,38 @@
+---
+description: Always take API reference from swagger-ui-init.js
+alwaysApply: true
+---
+
+# API reference — Always On
+
+When creating or updating an API call, service, type, payload, or response
+mapping, take the contract from `swagger-ui-init.js`. Do not invent endpoints,
+methods, field names, or request bodies.
+
+## Required
+
+- Read the matching path in `swagger-ui-init.js` before writing the call.
+- Use the documented method, path, query, and body.
+- Match request and response fields to the schema, including required fields.
+- Prefer the documented operation, such as product `POST /products` and
+  `PUT /products/{id}`, over a nested route when the parent contract already
+  covers that data.
+
+```ts
+// swagger-ui-init.js: POST /products, CreateProductDto
+export const createProduct = async (payload: CreateProductRequest) => {
+  const response = await axiosAuth.post("/products", payload);
+  return response.data;
+};
+```
+
+```ts
+// ❌ guessed endpoint or field
+await axiosAuth.post("/product/create", { name: values.name });
+```
+
+## Hard rules
+
+- `swagger-ui-init.js` is the API reference for every feature.
+- Do not add an API from memory when the swagger file defines it.
+- If swagger and existing code disagree, follow `swagger-ui-init.js`.
