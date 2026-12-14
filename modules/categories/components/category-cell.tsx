@@ -4,6 +4,7 @@ import { getCategoryImageSources } from "@/modules/categories/helpers/category-i
 import type { Category } from "@/types/categories";
 
 import CategoryImageCarousel from "./category-image-carousel";
+import CategorySoonFlag from "./category-soon-flag";
 
 interface IProps {
   category: Category;
@@ -14,10 +15,13 @@ export default function CategoryCell({ category }: IProps) {
 
   return (
     <div className="flex min-w-0 items-center gap-3 py-1">
-      <CategoryImageCarousel
-        sources={getCategoryImageSources(category)}
-        alt={category.name}
-      />
+      <div className="relative shrink-0 overflow-visible pl-1">
+        <CategoryImageCarousel
+          sources={getCategoryImageSources(category)}
+          alt={category.name}
+        />
+        {category.isComingSoon ? <CategorySoonFlag /> : null}
+      </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold break-words whitespace-normal text-foreground">
           {category.name}

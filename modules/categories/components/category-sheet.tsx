@@ -8,6 +8,7 @@ import FormSheet from "@/components/common/form-sheet";
 import InputWrapper from "@/components/common/input-wrapper";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import CategoryComingSoonField from "@/modules/categories/components/category-coming-soon-field";
 import CategoryFormNote from "@/modules/categories/components/category-form-note";
 import CategoryImageField from "@/modules/categories/components/category-image-field";
 import {
@@ -53,6 +54,7 @@ export default function CategorySheet({ setOpen, category }: IProps) {
     defaultValues: {
       name: category?.name ?? "",
       description: category?.description ?? "",
+      isComingSoon: category?.isComingSoon ?? false,
       images: [],
     },
   });
@@ -117,6 +119,24 @@ export default function CategorySheet({ setOpen, category }: IProps) {
             className="min-h-14 resize-y px-2 py-1 text-xs sm:min-h-16 sm:px-3 sm:py-1.5 sm:text-sm"
             placeholder="e.g., TMT bars, sold by size"
             {...register("description")}
+          />
+        </InputWrapper>
+
+        <InputWrapper
+          label="Coming soon"
+          helperText="When on, this category is shown as coming soon."
+          error={errors.isComingSoon?.message}
+        >
+          <Controller
+            name="isComingSoon"
+            control={control}
+            render={({ field }) => (
+              <CategoryComingSoonField
+                checked={Boolean(field.value)}
+                disabled={isLoading}
+                onCheckedChange={field.onChange}
+              />
+            )}
           />
         </InputWrapper>
 

@@ -9,6 +9,7 @@ export const categorySchema = yup.object({
     .required("Category name is required.")
     .max(100, "Category name must be 100 characters or fewer."),
   description: yup.string().trim().defined(),
+  isComingSoon: yup.boolean().defined(),
   images: yup
     .array()
     .of(
@@ -31,5 +32,6 @@ export const categorySchema = yup.object({
 export interface CategoryFormValues {
   name: string;
   description: string;
+  isComingSoon: boolean;
   images: File[];
 }

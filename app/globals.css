@@ -156,6 +156,42 @@ body {
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@keyframes category-soon-flag {
+  0%,
+  100% {
+    transform: translateY(-50%) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-50%) rotate(3deg);
+  }
+}
+
+@keyframes category-soon-shine {
+  0% {
+    transform: translateY(-140%);
+  }
+  100% {
+    transform: translateY(240%);
+  }
+}
+
+.category-soon-flag {
+  transform: translateY(-50%);
+  transform-origin: left center;
+  animation: category-soon-flag 2.6s ease-in-out infinite;
+}
+
+.category-soon-flag-shine {
+  animation: category-soon-shine 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-soon-flag,
+  .category-soon-flag-shine {
+    animation: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

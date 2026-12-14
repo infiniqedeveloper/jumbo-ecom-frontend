@@ -3841,7 +3841,16 @@ window.onload = function() {
                     "summary": "With description",
                     "value": {
                       "name": "TMT",
-                      "description": "TMT bars, sold by size"
+                      "description": "TMT bars, sold by size",
+                      "isComingSoon": false
+                    }
+                  },
+                  "comingSoon": {
+                    "summary": "Coming soon category",
+                    "value": {
+                      "name": "Pipes",
+                      "description": "Coming soon to catalog.",
+                      "isComingSoon": true
                     }
                   },
                   "nameOnly": {
@@ -4295,7 +4304,8 @@ window.onload = function() {
                     "summary": "Replace category",
                     "value": {
                       "name": "TMT",
-                      "description": "TMT bars, sold by size"
+                      "description": "TMT bars, sold by size",
+                      "isComingSoon": false
                     }
                   }
                 }
@@ -12196,6 +12206,11 @@ window.onload = function() {
               "example": "TMT bars, sold by size",
               "nullable": true
             },
+            "isComingSoon": {
+              "type": "boolean",
+              "example": false,
+              "description": "When true, the category is shown as coming soon."
+            },
             "images": {
               "type": "array",
               "items": {
@@ -12233,6 +12248,7 @@ window.onload = function() {
             "id",
             "name",
             "description",
+            "isComingSoon",
             "images",
             "productsCount",
             "isActive",
@@ -12279,6 +12295,11 @@ window.onload = function() {
               "type": "object",
               "example": "TMT bars, sold by size",
               "nullable": true
+            },
+            "isComingSoon": {
+              "type": "boolean",
+              "example": false,
+              "description": "Optional. When true, the category is shown as coming soon. Defaults to false."
             }
           },
           "required": [
@@ -12297,6 +12318,11 @@ window.onload = function() {
               "type": "object",
               "example": "TMT bars, sold by size",
               "nullable": true
+            },
+            "isComingSoon": {
+              "type": "boolean",
+              "example": false,
+              "description": "Optional. When true, the category is shown as coming soon. Defaults to false."
             }
           }
         },
