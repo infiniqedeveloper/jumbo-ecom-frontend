@@ -41,13 +41,14 @@ export async function saveCategory({
 }: SaveCategoryInput) {
   const name = values.name.trim();
   const description = values.description.trim() || null;
+  const isComingSoon = Boolean(values.isComingSoon);
   let id = categoryId;
   let nextName = savedName;
   let nextDeletedImageIds = deletedImageIds;
   let nextUploadedFileKeys = uploadedFileKeys;
 
   if (!id) {
-    const created = await createCategory({ name, description });
+    const created = await createCategory({ name, description, isComingSoon });
 
     assertSuccess(
       created.status,
@@ -61,6 +62,7 @@ export async function saveCategory({
     const updated = await updateCategory(id, {
       name,
       description,
+      isComingSoon,
     });
 
     assertSuccess(

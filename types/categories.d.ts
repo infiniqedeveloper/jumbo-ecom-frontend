@@ -15,6 +15,7 @@ export interface Category {
   id: string;
   name: string;
   description: string | null;
+  isComingSoon: boolean;
   images: CategoryImage[];
   productsCount: number;
   isActive: boolean;
@@ -47,6 +48,7 @@ export interface CategoryListMeta {
 export interface CreateCategoryRequest {
   name: string;
   description?: string | null;
+  isComingSoon?: boolean;
 }
 
 export interface CategoryStatistics {

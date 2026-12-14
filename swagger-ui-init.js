@@ -5,6 +5,304 @@ window.onload = function() {
   "swaggerDoc": {
     "openapi": "3.0.0",
     "paths": {
+      "/audit-logs": {
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`, plus audit filters `resource`, `action`, `actorId`, `resourceId`. Omit `page` and `limit` to return every match without `meta`. `search` matches summary, resource, action, source, and platform. List is not cached.",
+          "operationId": "AuditLogController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across summary, resource, action, source, and platform.",
+              "schema": {
+                "example": "brand",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "createdAt",
+                  "updatedAt",
+                  "action",
+                  "resource",
+                  "isActive"
+                ]
+              }
+            },
+            {
+              "name": "resource",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "brands",
+                "type": "string"
+              }
+            },
+            {
+              "name": "action",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "UPDATE",
+                "type": "string",
+                "enum": [
+                  "CREATE",
+                  "UPDATE",
+                  "DELETE",
+                  "STATUS"
+                ]
+              }
+            },
+            {
+              "name": "actorId",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            {
+              "name": "resourceId",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Audit logs fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/AuditLogResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List audit logs",
+          "tags": [
+            "Audit Logs"
+          ]
+        }
+      },
+      "/audit-logs/{id}": {
+        "get": {
+          "operationId": "AuditLogController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Audit log fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AuditLogResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get an audit log by id",
+          "tags": [
+            "Audit Logs"
+          ]
+        }
+      },
       "/": {
         "get": {
           "operationId": "HealthController_check",
@@ -911,6 +1209,7 @@ window.onload = function() {
       },
       "/auth/refresh-token": {
         "post": {
+          "description": "Issues a new access token. Returns the same refresh token with its original expiry; the refresh token is not rotated.",
           "operationId": "AuthSessionController_refresh",
           "parameters": [
             {
@@ -3542,7 +3841,16 @@ window.onload = function() {
                     "summary": "With description",
                     "value": {
                       "name": "TMT",
-                      "description": "TMT bars, sold by size"
+                      "description": "TMT bars, sold by size",
+                      "isComingSoon": false
+                    }
+                  },
+                  "comingSoon": {
+                    "summary": "Coming soon category",
+                    "value": {
+                      "name": "Pipes",
+                      "description": "Coming soon to catalog.",
+                      "isComingSoon": true
                     }
                   },
                   "nameOnly": {
@@ -3996,7 +4304,8 @@ window.onload = function() {
                     "summary": "Replace category",
                     "value": {
                       "name": "TMT",
-                      "description": "TMT bars, sold by size"
+                      "description": "TMT bars, sold by size",
+                      "isComingSoon": false
                     }
                   }
                 }
@@ -7305,6 +7614,7 @@ window.onload = function() {
       },
       "/products": {
         "post": {
+          "description": "Optional `specHighlights` creates label/value rows with the product. Images and feature highlights use nested upload routes.",
           "operationId": "ProductController_create",
           "parameters": [
             {
@@ -7356,15 +7666,51 @@ window.onload = function() {
                   "$ref": "#/components/schemas/CreateProductDto"
                 },
                 "examples": {
+                  "withSpecHighlights": {
+                    "summary": "Full create with specification highlights",
+                    "value": {
+                      "productName": "TMT Bar 12mm",
+                      "categoryId": "11111111-1111-1111-1111-111111111111",
+                      "brandId": "22222222-2222-2222-2222-222222222222",
+                      "customerBuyUnitId": "33333333-3333-3333-3333-333333333333",
+                      "adSellUnitId": "44444444-4444-4444-4444-444444444444",
+                      "conversionRate": 1000,
+                      "rate": 55000,
+                      "shortDescription": "High-grade TMT for construction.",
+                      "description": "Full product description for catalog detail pages.",
+                      "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+                      "specHighlights": [
+                        {
+                          "label": "Diameter",
+                          "value": "12mm",
+                          "sortOrder": 0
+                        },
+                        {
+                          "label": "Grade",
+                          "value": "Fe 500D",
+                          "sortOrder": 1
+                        },
+                        {
+                          "label": "Length",
+                          "value": "12m",
+                          "sortOrder": 2
+                        }
+                      ]
+                    }
+                  },
                   "withDescriptions": {
-                    "summary": "With descriptions and return policy",
+                    "summary": "With descriptions and return policy (no specs)",
                     "value": {
                       "productName": "TMT Bar 12mm",
                       "categoryId": "11111111-1111-1111-1111-111111111111",
                       "shortDescription": "High-grade TMT for construction.",
                       "description": "Full product description for catalog detail pages.",
                       "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
-                      "brandId": "22222222-2222-2222-2222-222222222222"
+                      "brandId": "22222222-2222-2222-2222-222222222222",
+                      "customerBuyUnitId": "33333333-3333-3333-3333-333333333333",
+                      "adSellUnitId": "44444444-4444-4444-4444-444444444444",
+                      "conversionRate": 1000,
+                      "rate": 55000
                     }
                   },
                   "nameAndCategory": {
@@ -7737,6 +8083,10 @@ window.onload = function() {
                       "productName": "TMT Bar 12mm",
                       "categoryId": "11111111-1111-1111-1111-111111111111",
                       "brandId": "22222222-2222-2222-2222-222222222222",
+                      "customerBuyUnitId": "33333333-3333-3333-3333-333333333333",
+                      "adSellUnitId": "44444444-4444-4444-4444-444444444444",
+                      "conversionRate": 1000,
+                      "rate": 55000,
                       "shortDescription": "High-grade TMT for construction.",
                       "description": "Full product description for catalog detail pages.",
                       "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours."
@@ -10194,6 +10544,648 @@ window.onload = function() {
             "Product Spec Highlights"
           ]
         }
+      },
+      "/products/{productId}/variation-attributes": {
+        "post": {
+          "description": "Replaces the live attribute set for the product. Values are matched by name so existing rows keep their ids. Does not generate variants.",
+          "operationId": "ProductVariationAttributeController_replace",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProductVariationAttributesDto"
+                },
+                "examples": {
+                  "grade": {
+                    "summary": "Grade with extra and lower price",
+                    "value": {
+                      "attributes": [
+                        {
+                          "name": "Grade",
+                          "values": [
+                            {
+                              "value": "550D",
+                              "adjustmentType": "extra",
+                              "adjustmentAmount": 1500
+                            },
+                            {
+                              "value": "500",
+                              "adjustmentType": "lower",
+                              "adjustmentAmount": 0
+                            },
+                            {
+                              "value": "600",
+                              "adjustmentType": "extra",
+                              "adjustmentAmount": 2000
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Variation attributes saved successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductVariationAttributeResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Save variation attributes",
+          "tags": [
+            "Product Variation Attributes"
+          ]
+        },
+        "get": {
+          "operationId": "ProductVariationAttributeController_list",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Variation attributes fetched successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductVariationAttributeResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List variation attributes",
+          "tags": [
+            "Product Variation Attributes"
+          ]
+        }
+      },
+      "/products/{productId}/variants": {
+        "post": {
+          "description": "Builds one variant per combination of attribute values. Existing combinations keep SKU, images, status, and price override. New combinations start inactive. A removed combination with orders stays inactive.",
+          "operationId": "ProductVariantController_generate",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product variants generated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductVariantGenerateResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Generate variants from saved attributes",
+          "tags": [
+            "Product Variants"
+          ]
+        },
+        "get": {
+          "operationId": "ProductVariantController_list",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product variants fetched successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductVariantResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List product variants",
+          "tags": [
+            "Product Variants"
+          ]
+        }
+      },
+      "/products/{productId}/variant-images": {
+        "post": {
+          "description": "Upload one or more images and assign each file to a variant of this product. assignments is a JSON array of { variantId, fileIndex }. fileIndex is the index in images. Max 2 MB per file.",
+          "operationId": "ProductVariantImageController_upload",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "images",
+                    "assignments"
+                  ],
+                  "properties": {
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "binary"
+                      },
+                      "description": "PNG, JPEG, or JPG files. Max 2 MB each."
+                    },
+                    "assignments": {
+                      "type": "string",
+                      "example": "[{\"variantId\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"fileIndex\":0},{\"variantId\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"fileIndex\":1}]",
+                      "description": "JSON array. Each item assigns images[fileIndex] to variantId. One request can cover multiple variants."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Variant images uploaded successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductVariantImageResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Upload images onto multiple variants",
+          "tags": [
+            "Product Variant Images"
+          ]
+        }
+      },
+      "/products/{productId}/variant-images/bulk-delete": {
+        "post": {
+          "description": "Soft-deletes every image in imageIds for this product and removes the files. Image ids may belong to different variants. If any id is missing, already deleted, or belongs to another product, nothing in the batch is deleted.",
+          "operationId": "ProductVariantImageController_bulkRemove",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteProductVariantImagesDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Variant images deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductVariantImageBulkDeleteResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Remove images from multiple variants",
+          "tags": [
+            "Product Variant Images"
+          ]
+        }
       }
     },
     "info": {
@@ -10214,6 +11206,145 @@ window.onload = function() {
         }
       },
       "schemas": {
+        "AuditLogResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "actorId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "CREATE",
+                "UPDATE",
+                "DELETE",
+                "STATUS"
+              ],
+              "example": "UPDATE"
+            },
+            "resource": {
+              "type": "string",
+              "example": "brands"
+            },
+            "resourceId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "source": {
+              "type": "string",
+              "example": "admin"
+            },
+            "platform": {
+              "type": "string",
+              "example": "web"
+            },
+            "ipAddress": {
+              "type": "string",
+              "nullable": true,
+              "example": "127.0.0.1"
+            },
+            "summary": {
+              "type": "string",
+              "example": "Brand updated"
+            },
+            "before": {
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "example": {
+                "name": "Old Name"
+              }
+            },
+            "after": {
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "example": {
+                "name": "New Name"
+              }
+            },
+            "meta": {
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "example": null
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "actorId",
+            "action",
+            "resource",
+            "resourceId",
+            "source",
+            "platform",
+            "ipAddress",
+            "summary",
+            "before",
+            "after",
+            "meta",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "PaginationMetaDto": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "number",
+              "example": 1
+            },
+            "limit": {
+              "type": "number",
+              "example": 10
+            },
+            "total": {
+              "type": "number",
+              "example": 100
+            },
+            "totalPages": {
+              "type": "number",
+              "example": 10
+            }
+          },
+          "required": [
+            "page",
+            "limit",
+            "total",
+            "totalPages"
+          ]
+        },
         "UserResponseDto": {
           "type": "object",
           "properties": {
@@ -10273,33 +11404,6 @@ window.onload = function() {
             "updatedBy",
             "createdAt",
             "updatedAt"
-          ]
-        },
-        "PaginationMetaDto": {
-          "type": "object",
-          "properties": {
-            "page": {
-              "type": "number",
-              "example": 1
-            },
-            "limit": {
-              "type": "number",
-              "example": 10
-            },
-            "total": {
-              "type": "number",
-              "example": 100
-            },
-            "totalPages": {
-              "type": "number",
-              "example": 10
-            }
-          },
-          "required": [
-            "page",
-            "limit",
-            "total",
-            "totalPages"
           ]
         },
         "CreateUserDto": {
@@ -11102,6 +12206,11 @@ window.onload = function() {
               "example": "TMT bars, sold by size",
               "nullable": true
             },
+            "isComingSoon": {
+              "type": "boolean",
+              "example": false,
+              "description": "When true, the category is shown as coming soon."
+            },
             "images": {
               "type": "array",
               "items": {
@@ -11139,6 +12248,7 @@ window.onload = function() {
             "id",
             "name",
             "description",
+            "isComingSoon",
             "images",
             "productsCount",
             "isActive",
@@ -11185,6 +12295,11 @@ window.onload = function() {
               "type": "object",
               "example": "TMT bars, sold by size",
               "nullable": true
+            },
+            "isComingSoon": {
+              "type": "boolean",
+              "example": false,
+              "description": "Optional. When true, the category is shown as coming soon. Defaults to false."
             }
           },
           "required": [
@@ -11203,6 +12318,11 @@ window.onload = function() {
               "type": "object",
               "example": "TMT bars, sold by size",
               "nullable": true
+            },
+            "isComingSoon": {
+              "type": "boolean",
+              "example": false,
+              "description": "Optional. When true, the category is shown as coming soon. Defaults to false."
             }
           }
         },
@@ -11761,6 +12881,30 @@ window.onload = function() {
               "nullable": true,
               "example": "22222222-2222-2222-2222-222222222222"
             },
+            "customerBuyUnitId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true,
+              "example": "33333333-3333-3333-3333-333333333333"
+            },
+            "adSellUnitId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true,
+              "example": "44444444-4444-4444-4444-444444444444"
+            },
+            "conversionRate": {
+              "type": "number",
+              "example": 1000,
+              "nullable": true,
+              "description": "How many customer-buy units equal one AD-sell unit (e.g. 1000 kg per 1 ton)."
+            },
+            "rate": {
+              "type": "number",
+              "example": 55000,
+              "nullable": true,
+              "description": "Base product rate."
+            },
             "description": {
               "type": "string",
               "example": "Full product description for catalog detail pages.",
@@ -11821,6 +12965,10 @@ window.onload = function() {
             "productName",
             "categoryId",
             "brandId",
+            "customerBuyUnitId",
+            "adSellUnitId",
+            "conversionRate",
+            "rate",
             "description",
             "shortDescription",
             "returnRefundPolicy",
@@ -11832,6 +12980,30 @@ window.onload = function() {
             "updatedBy",
             "createdAt",
             "updatedAt"
+          ]
+        },
+        "CreateProductSpecHighlightDto": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "example": "Brand",
+              "maxLength": 100
+            },
+            "value": {
+              "type": "string",
+              "example": "Jumbo TMT",
+              "maxLength": 255
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "label",
+            "value"
           ]
         },
         "CreateProductDto": {
@@ -11854,6 +13026,32 @@ window.onload = function() {
               "example": "22222222-2222-2222-2222-222222222222",
               "description": "Optional. Link product to a brand."
             },
+            "customerBuyUnitId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "33333333-3333-3333-3333-333333333333",
+              "description": "Optional. Unit customers buy in (e.g. kg, piece). Must be an active unit."
+            },
+            "adSellUnitId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "44444444-4444-4444-4444-444444444444",
+              "description": "Optional. Unit ADs sell in (e.g. ton, bag). Must be an active unit."
+            },
+            "conversionRate": {
+              "type": "object",
+              "example": 1000,
+              "nullable": true,
+              "description": "Optional. How many customer-buy units equal one AD-sell unit (e.g. 1000 kg per 1 ton). Must be greater than 0."
+            },
+            "rate": {
+              "type": "object",
+              "example": 55000,
+              "nullable": true,
+              "description": "Optional. Base product rate. Must be zero or greater when set."
+            },
             "description": {
               "type": "object",
               "example": "Full product description for catalog detail pages.",
@@ -11872,6 +13070,25 @@ window.onload = function() {
               "example": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
               "nullable": true,
               "description": "Optional. Product-wise returns and refund policy."
+            },
+            "specHighlights": {
+              "description": "Optional. Spec highlights created with the product. Each item needs label and value; sortOrder defaults to 0.",
+              "example": [
+                {
+                  "label": "Diameter",
+                  "value": "12mm",
+                  "sortOrder": 0
+                },
+                {
+                  "label": "Grade",
+                  "value": "Fe 500D",
+                  "sortOrder": 1
+                }
+              ],
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CreateProductSpecHighlightDto"
+              }
             }
           },
           "required": [
@@ -11898,6 +13115,32 @@ window.onload = function() {
               "nullable": true,
               "example": "22222222-2222-2222-2222-222222222222",
               "description": "Optional. Link product to a brand."
+            },
+            "customerBuyUnitId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "33333333-3333-3333-3333-333333333333",
+              "description": "Optional. Unit customers buy in (e.g. kg, piece). Must be an active unit."
+            },
+            "adSellUnitId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "44444444-4444-4444-4444-444444444444",
+              "description": "Optional. Unit ADs sell in (e.g. ton, bag). Must be an active unit."
+            },
+            "conversionRate": {
+              "type": "object",
+              "example": 1000,
+              "nullable": true,
+              "description": "Optional. How many customer-buy units equal one AD-sell unit (e.g. 1000 kg per 1 ton). Must be greater than 0."
+            },
+            "rate": {
+              "type": "object",
+              "example": 55000,
+              "nullable": true,
+              "description": "Optional. Base product rate. Must be zero or greater when set."
             },
             "description": {
               "type": "object",
@@ -11959,30 +13202,6 @@ window.onload = function() {
             "imageIds"
           ]
         },
-        "CreateProductSpecHighlightDto": {
-          "type": "object",
-          "properties": {
-            "label": {
-              "type": "string",
-              "example": "Brand",
-              "maxLength": 100
-            },
-            "value": {
-              "type": "string",
-              "example": "Jumbo TMT",
-              "maxLength": 255
-            },
-            "sortOrder": {
-              "type": "number",
-              "example": 0,
-              "minimum": 0
-            }
-          },
-          "required": [
-            "label",
-            "value"
-          ]
-        },
         "UpdateProductSpecHighlightDto": {
           "type": "object",
           "properties": {
@@ -12002,6 +13221,465 @@ window.onload = function() {
               "minimum": 0
             }
           }
+        },
+        "ProductVariationAttributeValueResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "attributeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "value": {
+              "type": "string",
+              "example": "550D"
+            },
+            "adjustmentType": {
+              "type": "string",
+              "enum": [
+                "extra",
+                "lower"
+              ],
+              "example": "extra"
+            },
+            "adjustmentAmount": {
+              "type": "number",
+              "example": 1500
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "updatedBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "attributeId",
+            "value",
+            "adjustmentType",
+            "adjustmentAmount",
+            "sortOrder",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductVariationAttributeResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Grade"
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "updatedBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductVariationAttributeValueResponseDto"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "name",
+            "sortOrder",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt",
+            "values"
+          ]
+        },
+        "CreateProductVariationAttributeValueDto": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "example": "550D",
+              "maxLength": 100
+            },
+            "adjustmentType": {
+              "type": "string",
+              "enum": [
+                "extra",
+                "lower"
+              ],
+              "example": "extra",
+              "description": "extra adds adjustmentAmount to the base price. lower subtracts it."
+            },
+            "adjustmentAmount": {
+              "type": "number",
+              "example": 1500,
+              "description": "Rupees per customer buy unit. Always zero or positive. Direction comes from adjustmentType."
+            }
+          },
+          "required": [
+            "value",
+            "adjustmentType",
+            "adjustmentAmount"
+          ]
+        },
+        "CreateProductVariationAttributeDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Grade",
+              "maxLength": 100
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CreateProductVariationAttributeValueDto"
+              }
+            }
+          },
+          "required": [
+            "name",
+            "values"
+          ]
+        },
+        "CreateProductVariationAttributesDto": {
+          "type": "object",
+          "properties": {
+            "attributes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CreateProductVariationAttributeDto"
+              }
+            }
+          },
+          "required": [
+            "attributes"
+          ]
+        },
+        "ProductVariantOptionResponseDto": {
+          "type": "object",
+          "properties": {
+            "attributeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "attributeName": {
+              "type": "string",
+              "example": "Grade"
+            },
+            "attributeValueId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "value": {
+              "type": "string",
+              "example": "550D"
+            },
+            "adjustmentType": {
+              "type": "string",
+              "enum": [
+                "extra",
+                "lower"
+              ],
+              "example": "extra"
+            },
+            "adjustmentAmount": {
+              "type": "number",
+              "example": 1500
+            }
+          },
+          "required": [
+            "attributeId",
+            "attributeName",
+            "attributeValueId",
+            "value",
+            "adjustmentType",
+            "adjustmentAmount"
+          ]
+        },
+        "ProductVariantResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "TMT 8mm · 550D"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductVariantOptionResponseDto"
+              }
+            },
+            "sku": {
+              "type": "string",
+              "example": "TMT-8-550D"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "isNew": {
+              "type": "boolean"
+            },
+            "isRemoved": {
+              "type": "boolean"
+            },
+            "orderCount": {
+              "type": "number",
+              "example": 0
+            },
+            "computedPriceAdjustment": {
+              "type": "number",
+              "example": 1500,
+              "description": "Signed net of attribute adjustments. Positive adds to the base price. Negative subtracts."
+            },
+            "priceAdjustmentOverride": {
+              "type": "object",
+              "example": null,
+              "nullable": true,
+              "description": "Signed override. When set, it replaces computedPriceAdjustment."
+            },
+            "imageCount": {
+              "type": "number",
+              "example": 1
+            },
+            "createdBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "updatedBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "name",
+            "options",
+            "sku",
+            "isActive",
+            "isNew",
+            "isRemoved",
+            "orderCount",
+            "computedPriceAdjustment",
+            "priceAdjustmentOverride",
+            "imageCount",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductVariantGenerateResponseDto": {
+          "type": "object",
+          "properties": {
+            "variants": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductVariantResponseDto"
+              }
+            },
+            "created": {
+              "type": "number",
+              "example": 1
+            },
+            "kept": {
+              "type": "number",
+              "example": 2
+            },
+            "keptInactive": {
+              "type": "number",
+              "example": 1,
+              "description": "Combinations removed from attributes that stayed inactive because orderCount is greater than 0."
+            }
+          },
+          "required": [
+            "variants",
+            "created",
+            "kept",
+            "keptInactive"
+          ]
+        },
+        "ProductVariantImageResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "variantId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "originalFileName": {
+              "type": "string",
+              "example": "tmt-550d.jpg"
+            },
+            "fileName": {
+              "type": "string",
+              "example": "productVariantImage-1719000000000-0.jpg"
+            },
+            "filePath": {
+              "type": "string",
+              "example": "https://cdn.example.com/product-variant-images/productVariantImage-1719000000000-0.jpg"
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "updatedBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "variantId",
+            "originalFileName",
+            "fileName",
+            "filePath",
+            "sortOrder",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductVariantImageBulkDeleteResponseDto": {
+          "type": "object",
+          "properties": {
+            "imageIds": {
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "required": [
+            "imageIds"
+          ]
+        },
+        "BulkDeleteProductVariantImagesDto": {
+          "type": "object",
+          "properties": {
+            "imageIds": {
+              "description": "IDs of variant images to soft-delete. They may belong to different variants of this product.",
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "required": [
+            "imageIds"
+          ]
         }
       }
     }
