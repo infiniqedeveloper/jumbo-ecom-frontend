@@ -11,6 +11,8 @@ import { Info } from "lucide-react";
 import InputWrapper from "@/components/common/input-wrapper";
 import SectionWrapper from "@/components/common/section-wrapper";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import ProductBrandSelect from "@/modules/products/components/product-brand-select";
 import ProductCategorySelect from "@/modules/products/components/product-category-select";
 import type { ProductDetailsFormValues } from "@/modules/products/helpers/validation-schemas";
 
@@ -32,7 +34,7 @@ export default function ProductBasicInfoSection({
 }: IProps) {
   return (
     <SectionWrapper title="Basic Info" icon={Info}>
-      <div className="grid gap-4 p-4 sm:grid-cols-2">
+      <div className="grid gap-4 p-4 sm:grid-cols-3">
         <InputWrapper label="Name *" error={errors.name?.message}>
           <Input
             size="sm"
@@ -54,6 +56,47 @@ export default function ProductBasicInfoSection({
                 disabled={disabled}
               />
             )}
+          />
+        </InputWrapper>
+        <InputWrapper label="Brand" error={errors.brandId?.message}>
+          <Controller
+            name="brandId"
+            control={control}
+            render={({ field }) => (
+              <ProductBrandSelect
+                value={field.value}
+                onChange={field.onChange}
+                disabled={disabled}
+              />
+            )}
+          />
+        </InputWrapper>
+        <InputWrapper label="Rate *" error={errors.rate?.message}>
+          <Input
+            size="sm"
+            type="number"
+            min={0}
+            placeholder="e.g., 55000"
+            disabled={disabled}
+            className={FIELD_CLASS_NAME}
+            {...register("rate", {
+              setValueAs: (value) =>
+                value === "" || value === null ? null : Number(value),
+            })}
+          />
+        </InputWrapper>
+        <InputWrapper
+          label="Short Description"
+          error={errors.shortDescription?.message}
+          className="sm:col-span-3"
+        >
+          <Textarea
+            size="sm"
+            maxLength={500}
+            placeholder="e.g., High-grade TMT for construction."
+            disabled={disabled}
+            className="min-h-14 resize-y px-2 py-1 text-xs sm:min-h-16 sm:px-3 sm:py-1.5 sm:text-sm"
+            {...register("shortDescription")}
           />
         </InputWrapper>
       </div>

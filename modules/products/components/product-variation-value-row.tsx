@@ -6,6 +6,7 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
 import ActionButton from "@/components/common/action-button";
 import { Input } from "@/components/ui/input";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import type { ProductVariationsFormValues } from "@/modules/products/helpers/validation-schemas";
 
 const FIELD_CLASS_NAME = "h-7 min-h-7 px-2 text-xs";
@@ -47,14 +48,16 @@ export default function ProductVariationValueRow({
     errors.attributes?.[attributeIndex]?.values?.[valueIndex]?.adjustmentAmount
       ?.message;
   const rowRef = useRef<HTMLDivElement>(null);
+  const canSort = useMediaQuery("(min-width: 640px)");
 
   return (
     <div
       ref={rowRef}
-      className={`grid grid-cols-[1.75rem_minmax(0,1fr)_1.75rem] items-start gap-x-2 gap-y-1.5 rounded-md py-0.5 sm:grid-cols-[1.75rem_11rem_auto_1.75rem] sm:gap-y-1 ${
+      className={`grid grid-cols-[minmax(0,1fr)_1.75rem] items-start gap-x-2 gap-y-1.5 rounded-md py-0.5 sm:grid-cols-[1.75rem_11rem_auto_1.75rem] sm:gap-y-1 ${
         isDropTarget ? "bg-brand-primary/5 ring-1 ring-brand-primary" : ""
       } ${isDragging ? "bg-muted/60 opacity-70" : ""}`}
       onDragOver={(event) => {
+        if (!canSort) return;
         if (
           !Array.from(event.dataTransfer.types).includes(
             "application/x-variation-value",
@@ -69,6 +72,7 @@ export default function ProductVariationValueRow({
         onDragOver?.();
       }}
       onDrop={(event) => {
+        if (!canSort) return;
         if (
           !Array.from(event.dataTransfer.types).includes(
             "application/x-variation-value",
@@ -84,11 +88,12 @@ export default function ProductVariationValueRow({
     >
       <button
         type="button"
-        draggable={!disabled}
+        draggable={canSort && !disabled}
         aria-label="Reorder Value"
         disabled={disabled}
-        className="mt-5 inline-flex size-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-60 sm:mt-0"
+        className="hidden size-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-60 sm:col-start-1 sm:row-start-1 sm:inline-flex"
         onDragStart={(event) => {
+          if (!canSort) return;
           event.stopPropagation();
           event.dataTransfer.effectAllowed = "move";
           event.dataTransfer.setData(
@@ -110,7 +115,7 @@ export default function ProductVariationValueRow({
       >
         <GripVertical className="size-3.5 sm:size-4" aria-hidden="true" />
       </button>
-      <div className="min-w-0 sm:w-44">
+      <div className="col-start-1 row-start-1 min-w-0 sm:col-start-2 sm:w-44">
         <p className="mb-1 text-xs font-medium capitalize text-muted-foreground sm:hidden">
           Value
         </p>
@@ -126,7 +131,7 @@ export default function ProductVariationValueRow({
           <p className="mt-1 text-[11px] font-medium text-destructive sm:text-xs">{valueError}</p>
         ) : null}
       </div>
-      <div className="col-start-2 flex min-w-0 flex-col sm:col-start-3 sm:row-start-1">
+      <div className="col-start-1 row-start-2 flex min-w-0 flex-col sm:col-start-3 sm:row-start-1">
         <p className="mb-1 text-xs font-medium capitalize text-muted-foreground sm:hidden">
           Extra Price
         </p>
@@ -168,7 +173,7 @@ export default function ProductVariationValueRow({
         aria-label="Remove Value"
         disabled={disabled}
         onClick={onRemove}
-        className="col-start-3 row-start-1 mt-5 size-7 bg-transparent text-foreground hover:bg-transparent hover:text-destructive sm:col-start-4 sm:mt-0"
+        className="col-start-2 row-start-1 mt-5 size-7 bg-transparent text-foreground hover:bg-transparent hover:text-destructive sm:col-start-4 sm:mt-0"
         iconClassName="size-3.5"
       />
     </div>

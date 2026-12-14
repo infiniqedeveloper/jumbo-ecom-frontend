@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import ChevronStepper from "@/components/common/chevron-stepper";
 
 export type ProductFormTab = "details" | "variations" | "conversion";
@@ -16,12 +18,14 @@ interface IProps {
   value: ProductFormTab;
   unlockedIndex: number;
   variationsCount?: number;
+  children?: ReactNode;
 }
 
 export default function ProductFormTabs({
   value,
   unlockedIndex,
   variationsCount,
+  children,
 }: IProps) {
   const currentIndex = PRODUCT_FORM_STEPS.indexOf(value);
   const variationsDescription =
@@ -57,6 +61,8 @@ export default function ProductFormTabs({
           completed: currentIndex !== 2 && unlockedIndex >= 2,
         },
       ]}
-    />
+    >
+      {children}
+    </ChevronStepper>
   );
 }

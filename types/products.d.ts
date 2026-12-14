@@ -1,3 +1,5 @@
+import type { SortOrder } from "@/types/base";
+
 export interface ProductImage {
   id: string;
   productId: string;
@@ -44,6 +46,7 @@ export interface Product {
   customerBuyUnitId: string | null;
   adSellUnitId: string | null;
   conversionRate: number | null;
+  rate: number | null;
   description: string | null;
   shortDescription: string | null;
   returnRefundPolicy: string | null;
@@ -66,8 +69,14 @@ export interface CreateProductSpecHighlightRequest {
 export interface CreateProductRequest {
   productName: string;
   categoryId: string;
+  brandId?: string | null;
   customerBuyUnitId?: string;
   adSellUnitId?: string;
+  conversionRate?: number | null;
+  rate?: number | null;
+  shortDescription?: string | null;
+  description?: string | null;
+  returnRefundPolicy?: string | null;
   specHighlights?: CreateProductSpecHighlightRequest[];
 }
 
@@ -81,16 +90,50 @@ export interface ProductMutationResponse {
 export interface UpdateProductRequest {
   productName: string;
   categoryId: string;
+  brandId?: string | null;
   customerBuyUnitId?: string;
   adSellUnitId?: string;
+  conversionRate?: number | null;
+  rate?: number | null;
+  shortDescription?: string | null;
+  description?: string | null;
+  returnRefundPolicy?: string | null;
   specHighlights: CreateProductSpecHighlightRequest[];
+}
+
+export interface ProductVariantOption {
+  attributeId: string;
+  attributeName: string;
+  attributeValueId: string;
+  value: string;
+  adjustmentType: ProductAdjustmentType;
+  adjustmentAmount: number;
+}
+
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  name: string;
+  options: ProductVariantOption[];
+  sku: string;
+  isActive: boolean;
+  isNew: boolean;
+  isRemoved: boolean;
+  orderCount: number;
+  computedPriceAdjustment: number;
+  priceAdjustmentOverride: number | null;
+  imageCount: number;
+  createdBy: string | null;
+  updatedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ProductVariantsResponse {
   statusCode: number;
   status: boolean;
   message: string;
-  data: { id: string }[];
+  data: ProductVariant[];
 }
 
 export interface ProductImagesResponse {
@@ -98,6 +141,34 @@ export interface ProductImagesResponse {
   status: boolean;
   message: string;
   data: ProductImage[];
+}
+
+export interface ProductFeatureHighlightMutationResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: ProductFeatureHighlight;
+}
+
+export interface ProductFeatureHighlightsResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: ProductFeatureHighlight[];
+}
+
+export interface CreateProductFeatureHighlightRequest {
+  icon: File;
+  shortTitle: string;
+  shortDescription: string;
+  sortOrder?: number;
+}
+
+export interface UpdateProductFeatureHighlightRequest {
+  icon?: File;
+  shortTitle: string;
+  shortDescription: string;
+  sortOrder?: number;
 }
 
 export type ProductAdjustmentType = "extra" | "lower";
@@ -155,4 +226,48 @@ export interface ProductActionResponse {
   statusCode: number;
   status: boolean;
   message: string;
+}
+
+export type ProductSortBy =
+  | "productName"
+  | "categoryId"
+  | "isActive"
+  | "createdAt"
+  | "updatedAt";
+
+export type ProductStatusFilter = "all" | "active" | "inactive";
+
+export interface GetProductsParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  isActive?: boolean;
+  sortBy?: ProductSortBy;
+  sortOrder?: SortOrder;
+}
+
+export interface ProductListMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface ProductListResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: Product[];
+  meta?: ProductListMeta;
+  cached?: boolean;
+}
+
+export interface ProductListingState {
+  [key: string]: unknown;
+  currentPage: number;
+  pageSize: number;
+  search: string;
+  status: ProductStatusFilter;
+  sortBy?: ProductSortBy;
+  sortOrder?: SortOrder;
 }

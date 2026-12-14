@@ -1,6 +1,7 @@
 import * as yup from "yup";
 
 import { getProductImageFileError } from "@/modules/products/helpers/product-image-file";
+import { needsProductConversionRate } from "@/modules/products/helpers/product-units";
 
 const attributeValueSchema = yup.object({
   value: yup
@@ -37,11 +38,47 @@ export const productDetailsSchema = yup.object({
     .required("Name is required.")
     .max(255, "Name must be 255 characters or fewer."),
   categoryId: yup.string().trim().required("Category is required."),
+  brandId: yup.string().trim().defined(),
   customerBuyUnitId: yup
     .string()
     .trim()
     .required("Customer buy unit is required."),
   adSellUnitId: yup.string().trim().required("AD sell unit is required."),
+  conversionRate: yup
+    .number()
+    .transform((value, originalValue) =>
+      originalValue === "" || originalValue === null || Number.isNaN(value)
+        ? null
+        : value,
+    )
+    .nullable()
+    .defined()
+    .when(["customerBuyUnitId", "adSellUnitId"], {
+      is: (customerBuyUnitId: string, adSellUnitId: string) =>
+        needsProductConversionRate(customerBuyUnitId, adSellUnitId),
+      then: (schema) =>
+        schema
+          .required("Conversion rate is required.")
+          .moreThan(0, "Conversion rate must be greater than 0."),
+      otherwise: (schema) => schema.nullable(),
+    }),
+  rate: yup
+    .number()
+    .transform((value, originalValue) =>
+      originalValue === "" || originalValue === null || Number.isNaN(value)
+        ? null
+        : value,
+    )
+    .nullable()
+    .required("Rate is required.")
+    .min(0, "Rate cannot be negative."),
+  shortDescription: yup
+    .string()
+    .trim()
+    .max(500, "Short description must be 500 characters or fewer.")
+    .defined(),
+  description: yup.string().defined(),
+  returnRefundPolicy: yup.string().defined(),
   productImages: yup
     .array()
     .of(
@@ -77,6 +114,49 @@ export const productDetailsSchema = yup.object({
       }),
     )
     .defined(),
+  featureHighlights: yup
+    .array()
+    .of(
+      yup
+        .object({
+          id: yup.string().optional(),
+          shortTitle: yup
+            .string()
+            .trim()
+            .required("Short title is required.")
+            .max(100, "Short title must be 100 characters or fewer."),
+          shortDescription: yup
+            .string()
+            .trim()
+            .required("Short description is required.")
+            .max(255, "Short description must be 255 characters or fewer."),
+          icon: yup
+            .mixed<File>()
+            .nullable()
+            .defined()
+            .test("feature-icon-file", (file, context) => {
+              if (!(file instanceof File)) return true;
+
+              const message = getProductImageFileError(file);
+
+              if (!message) return true;
+
+              return context.createError({ message });
+            }),
+          iconUrl: yup.string().defined(),
+        })
+        .test("feature-icon-required", function (item) {
+          if (item?.icon instanceof File) return true;
+          if (item?.id && item.iconUrl?.trim()) return true;
+
+          return this.createError({
+            path: `${this.path}.icon`,
+            message: "Icon is required.",
+          });
+        }),
+    )
+    .defined(),
+  removedFeatureHighlightIds: yup.array().of(yup.string().required()).defined(),
 });
 
 export const productVariationsSchema = yup.object({
@@ -95,6 +175,14 @@ export interface ProductSpecHighlightFormValues {
   value: string;
 }
 
+export interface ProductFeatureHighlightFormValues {
+  id?: string;
+  shortTitle: string;
+  shortDescription: string;
+  icon: File | null;
+  iconUrl: string;
+}
+
 export interface ProductAttributeValueFormValues {
   value: string;
   adjustmentAmount: number;
@@ -110,10 +198,18 @@ export interface ProductAttributeFormValues {
 export interface ProductDetailsFormValues {
   name: string;
   categoryId: string;
+  brandId: string;
   customerBuyUnitId: string;
   adSellUnitId: string;
+  conversionRate: number | null;
+  rate: number | null;
+  shortDescription: string;
+  description: string;
+  returnRefundPolicy: string;
   productImages: File[];
   specHighlights: ProductSpecHighlightFormValues[];
+  featureHighlights: ProductFeatureHighlightFormValues[];
+  removedFeatureHighlightIds: string[];
 }
 
 export interface ProductVariationsFormValues {

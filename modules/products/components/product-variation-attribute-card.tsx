@@ -13,6 +13,7 @@ import {
 import ActionButton from "@/components/common/action-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import ProductVariationValueRow from "@/modules/products/components/product-variation-value-row";
 import type { ProductVariationsFormValues } from "@/modules/products/helpers/validation-schemas";
 
@@ -60,6 +61,7 @@ export default function ProductVariationAttributeCard({
   const nameError = errors.attributes?.[index]?.name?.message;
   const valuesError = errors.attributes?.[index]?.values?.message;
   const cardRef = useRef<HTMLDivElement>(null);
+  const canSort = useMediaQuery("(min-width: 640px)");
 
   return (
     <div
@@ -70,6 +72,7 @@ export default function ProductVariationAttributeCard({
           : "border-border"
       } ${isDragging ? "border-dashed border-brand-primary bg-muted/50" : ""}`}
       onDragOver={(event) => {
+        if (!canSort) return;
         if (
           Array.from(event.dataTransfer.types).includes(
             "application/x-variation-value",
@@ -84,6 +87,7 @@ export default function ProductVariationAttributeCard({
         onDragOver?.();
       }}
       onDrop={(event) => {
+        if (!canSort) return;
         event.preventDefault();
         if (
           Array.from(event.dataTransfer.types).includes(
@@ -99,11 +103,12 @@ export default function ProductVariationAttributeCard({
       <div className="flex items-start gap-2">
         <button
           type="button"
-          draggable={!disabled}
+          draggable={canSort && !disabled}
           aria-label="Reorder Attribute"
           disabled={disabled}
-          className="inline-flex size-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-60"
+          className="hidden size-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex"
           onDragStart={(event) => {
+            if (!canSort) return;
             event.dataTransfer.effectAllowed = "move";
             event.dataTransfer.setData(
               "application/x-variation-attribute",
@@ -153,7 +158,7 @@ export default function ProductVariationAttributeCard({
           iconClassName="size-3.5"
         />
       </div>
-      <p className="mt-1 pl-9 text-xs text-muted-foreground sm:hidden">
+      <p className="mt-1 text-xs text-muted-foreground sm:hidden">
         Customer picks one value
       </p>
 
@@ -183,7 +188,7 @@ export default function ProductVariationAttributeCard({
               overValueId === field.id && draggedValueId !== field.id
             }
             onDragStart={() => {
-              if (disabled) return;
+              if (!canSort || disabled) return;
               setDraggedValueId(field.id);
             }}
             onDragEnd={() => {
@@ -191,7 +196,7 @@ export default function ProductVariationAttributeCard({
               setOverValueId(null);
             }}
             onDragOver={() => {
-              if (!draggedValueId || draggedValueId === field.id) return;
+              if (!canSort || !draggedValueId || draggedValueId === field.id) return;
               setOverValueId((current) =>
                 current === field.id ? current : field.id,
               );
@@ -204,7 +209,7 @@ export default function ProductVariationAttributeCard({
               if (from >= 0 && to >= 0 && from !== to) move(from, to);
             }}
             onDrop={() => {
-              if (!draggedValueId || draggedValueId === field.id) {
+              if (!canSort || !draggedValueId || draggedValueId === field.id) {
                 setDraggedValueId(null);
                 setOverValueId(null);
                 return;
@@ -231,7 +236,7 @@ export default function ProductVariationAttributeCard({
         type="button"
         size="xs"
         disabled={disabled}
-        className="mt-3 ml-9 h-7 w-auto cursor-pointer rounded-md border border-border bg-background px-2 text-xs capitalize text-foreground shadow-none hover:bg-muted disabled:cursor-not-allowed"
+        className="mt-3 h-7 w-auto cursor-pointer rounded-md border border-border bg-background px-2 text-xs capitalize text-foreground shadow-none hover:bg-muted disabled:cursor-not-allowed sm:ml-9"
         onClick={() =>
           append({ value: "", adjustmentAmount: 0, isNew: true })
         }

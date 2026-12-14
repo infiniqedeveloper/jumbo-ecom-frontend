@@ -25,7 +25,7 @@ export default function NewProductHeader({
   onBack,
 }: IProps) {
   return (
-    <div className="flex items-start justify-between gap-2 px-3 pt-3 pb-2 sm:gap-3 sm:px-6 sm:pt-5 sm:pb-4">
+    <div className="sticky top-0 z-20 flex items-start justify-between gap-2 border-b border-border bg-card px-3 pt-3 pb-2 sm:gap-3 sm:px-6 sm:pt-5 sm:pb-4">
       <div className="min-w-0 flex-1">
         <div className="sm:hidden">
           <PageBreadcrumb

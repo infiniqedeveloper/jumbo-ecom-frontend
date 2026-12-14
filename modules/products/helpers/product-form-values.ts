@@ -5,6 +5,7 @@ import type {
 } from "@/modules/products/helpers/validation-schemas";
 import type {
   Product,
+  ProductFeatureHighlight,
   ProductImage,
   ProductSpecHighlight,
   ProductVariationAttribute,
@@ -24,8 +25,14 @@ export function toProductDetailsFormValues(
   return {
     name: product.productName ?? "",
     categoryId: product.categoryId ?? "",
+    brandId: product.brandId ?? "",
     customerBuyUnitId: product.customerBuyUnitId ?? "",
     adSellUnitId: product.adSellUnitId ?? "",
+    conversionRate: product.conversionRate ?? null,
+    rate: product.rate ?? null,
+    shortDescription: product.shortDescription ?? "",
+    description: product.description ?? "",
+    returnRefundPolicy: product.returnRefundPolicy ?? "",
     productImages: [],
     specHighlights: [...(product.specHighlights ?? [])]
       .filter((item) => item.isActive !== false)
@@ -35,6 +42,10 @@ export function toProductDetailsFormValues(
         label: item.label,
         value: item.value,
       })),
+    featureHighlights: toFeatureHighlightFormValues(
+      product.featureHighlights ?? [],
+    ),
+    removedFeatureHighlightIds: [],
   };
 }
 
@@ -56,6 +67,21 @@ export function toProductAttributeFormValues(
             isNew: false,
           })),
       }));
+}
+
+export function toFeatureHighlightFormValues(
+  features: ProductFeatureHighlight[],
+) {
+  return [...features]
+    .filter((item) => item.isActive !== false)
+    .sort((left, right) => left.sortOrder - right.sortOrder)
+    .map((item) => ({
+      id: item.id,
+      shortTitle: item.shortTitle,
+      shortDescription: item.shortDescription,
+      icon: null,
+      iconUrl: item.icon,
+    }));
 }
 
 export function toSpecHighlightFormValues(specs: ProductSpecHighlight[]) {

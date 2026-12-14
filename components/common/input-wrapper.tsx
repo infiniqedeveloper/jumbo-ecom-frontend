@@ -36,10 +36,13 @@ export default function InputWrapper({
           className: cn(
             (children as ReactElement<{ className?: string }>).props.className,
             prefix &&
-              (typeof prefix === "string" && prefix.length > 1
-                ? "pl-9!"
-                : "pl-7!"),
-            suffix && "pr-8!",
+              (typeof prefix === "string" && prefix.length <= 1
+                ? "pl-7!"
+                : "pl-20!"),
+            suffix &&
+              (typeof suffix === "string" && suffix.length <= 1
+                ? "pr-8!"
+                : "pr-28!"),
           ),
         })
       : children;

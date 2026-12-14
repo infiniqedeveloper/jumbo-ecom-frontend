@@ -1,22 +1,35 @@
 "use client";
 
-import { Controller, type Control, type FieldErrors } from "react-hook-form";
+import { useWatch, Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 
 import InputWrapper from "@/components/common/input-wrapper";
+import ProductConversionRateField from "@/modules/products/components/product-conversion-rate-field";
 import ProductUnitSelect from "@/modules/products/components/product-unit-select";
+import { needsProductConversionRate } from "@/modules/products/helpers/product-units";
 import type { ProductDetailsFormValues } from "@/modules/products/helpers/validation-schemas";
 
 interface IProps {
+  register: UseFormRegister<ProductDetailsFormValues>;
   control: Control<ProductDetailsFormValues>;
   errors: FieldErrors<ProductDetailsFormValues>;
   disabled?: boolean;
 }
 
 export default function ProductUnitsSection({
+  register,
   control,
   errors,
   disabled = false,
 }: IProps) {
+  const [customerBuyUnitId, adSellUnitId] = useWatch({
+    control,
+    name: ["customerBuyUnitId", "adSellUnitId"],
+  });
+  const showConversionRate = needsProductConversionRate(
+    customerBuyUnitId ?? "",
+    adSellUnitId ?? "",
+  );
+
   return (
     <aside className="h-fit rounded-xl border border-border bg-card p-4">
       <div className="flex items-center justify-between gap-3">
@@ -66,6 +79,13 @@ export default function ProductUnitsSection({
           />
         </InputWrapper>
       </div>
+      <ProductConversionRateField
+        register={register}
+        control={control}
+        error={errors.conversionRate?.message}
+        visible={showConversionRate}
+        disabled={disabled}
+      />
     </aside>
   );
 }

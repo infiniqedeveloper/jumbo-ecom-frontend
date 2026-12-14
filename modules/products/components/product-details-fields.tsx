@@ -1,8 +1,16 @@
 "use client";
 
-import type { Control, FieldErrors, UseFormRegister } from "react-hook-form";
+import type {
+  Control,
+  FieldErrors,
+  UseFormGetValues,
+  UseFormRegister,
+  UseFormSetValue,
+} from "react-hook-form";
 
 import ProductBasicInfoSection from "@/modules/products/components/product-basic-info-section";
+import ProductDescriptionSection from "@/modules/products/components/product-description-section";
+import ProductFeatureHighlightsSection from "@/modules/products/components/product-feature-highlights-section";
 import ProductImagesSection from "@/modules/products/components/product-images-section";
 import ProductSpecificationSection from "@/modules/products/components/product-specification-section";
 import ProductUnitsSection from "@/modules/products/components/product-units-section";
@@ -13,6 +21,8 @@ interface IProps {
   register: UseFormRegister<ProductDetailsFormValues>;
   control: Control<ProductDetailsFormValues>;
   errors: FieldErrors<ProductDetailsFormValues>;
+  getValues: UseFormGetValues<ProductDetailsFormValues>;
+  setValue: UseFormSetValue<ProductDetailsFormValues>;
   existingImages?: ProductImage[];
   onRemoveExisting?: (imageId: string) => void;
   disabled?: boolean;
@@ -22,6 +32,8 @@ export default function ProductDetailsFields({
   register,
   control,
   errors,
+  getValues,
+  setValue,
   existingImages = [],
   onRemoveExisting,
   disabled = false,
@@ -48,8 +60,22 @@ export default function ProductDetailsFields({
           errors={errors}
           disabled={disabled}
         />
+        <ProductFeatureHighlightsSection
+          register={register}
+          control={control}
+          errors={errors}
+          getValues={getValues}
+          setValue={setValue}
+          disabled={disabled}
+        />
+        <ProductDescriptionSection
+          control={control}
+          errors={errors}
+          disabled={disabled}
+        />
       </div>
       <ProductUnitsSection
+        register={register}
         control={control}
         errors={errors}
         disabled={disabled}

@@ -1,4 +1,10 @@
 import { getProductImageFileKey } from "@/modules/products/helpers/product-image-file";
+import {
+  toOptionalNumber,
+  toOptionalRichText,
+  toOptionalText,
+} from "@/modules/products/helpers/product-text";
+import { needsProductConversionRate } from "@/modules/products/helpers/product-units";
 import type {
   ProductAttributeFormValues,
   ProductDetailsFormValues,
@@ -7,9 +13,23 @@ import type {
 export interface SavedProductDetails {
   name: string;
   categoryId: string;
+  brandId: string;
   customerBuyUnitId: string;
   adSellUnitId: string;
+  conversionRate: number | null;
+  rate: number | null;
+  shortDescription: string;
+  description: string;
+  returnRefundPolicy: string;
   specHighlights: { label: string; value: string }[];
+  featureHighlights: {
+    id: string;
+    shortTitle: string;
+    shortDescription: string;
+    iconUrl: string;
+    iconKey: string;
+  }[];
+  removedFeatureHighlightIds: string[];
   imageIds: string[];
 }
 
@@ -25,19 +45,51 @@ export interface SavedProductAttributes {
 export function toSavedProductDetails(
   values: Pick<
     ProductDetailsFormValues,
-    "name" | "categoryId" | "customerBuyUnitId" | "adSellUnitId" | "specHighlights"
+    | "name"
+    | "categoryId"
+    | "brandId"
+    | "customerBuyUnitId"
+    | "adSellUnitId"
+    | "conversionRate"
+    | "rate"
+    | "shortDescription"
+    | "description"
+    | "returnRefundPolicy"
+    | "specHighlights"
+    | "featureHighlights"
+    | "removedFeatureHighlightIds"
   >,
   imageIds: string[],
 ): SavedProductDetails {
   return {
     name: values.name.trim(),
     categoryId: values.categoryId,
+    brandId: values.brandId,
     customerBuyUnitId: values.customerBuyUnitId,
     adSellUnitId: values.adSellUnitId,
+    conversionRate: needsProductConversionRate(
+      values.customerBuyUnitId,
+      values.adSellUnitId,
+    )
+      ? toOptionalNumber(values.conversionRate)
+      : null,
+    rate: toOptionalNumber(values.rate),
+    shortDescription: toOptionalText(values.shortDescription) ?? "",
+    description: toOptionalRichText(values.description) ?? "",
+    returnRefundPolicy: toOptionalRichText(values.returnRefundPolicy) ?? "",
     specHighlights: values.specHighlights.map((item) => ({
       label: item.label.trim(),
       value: item.value.trim(),
     })),
+    featureHighlights: values.featureHighlights.map((item) => ({
+      id: item.id ?? "",
+      shortTitle: item.shortTitle.trim(),
+      shortDescription: item.shortDescription.trim(),
+      iconUrl: item.iconUrl,
+      iconKey:
+        item.icon instanceof File ? getProductImageFileKey(item.icon) : "",
+    })),
+    removedFeatureHighlightIds: [...values.removedFeatureHighlightIds],
     imageIds: [...imageIds],
   };
 }

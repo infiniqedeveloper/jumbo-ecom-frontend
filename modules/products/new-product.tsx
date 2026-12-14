@@ -40,10 +40,18 @@ import type { ProductImage } from "@/types/products";
 const EMPTY_DETAILS: ProductDetailsFormValues = {
   name: "",
   categoryId: "",
+  brandId: "",
   customerBuyUnitId: "",
   adSellUnitId: "",
+  conversionRate: null,
+  rate: null,
+  shortDescription: "",
+  description: "",
+  returnRefundPolicy: "",
   productImages: [],
   specHighlights: [],
+  featureHighlights: [],
+  removedFeatureHighlightIds: [],
 };
 
 export default function NewProduct() {
@@ -187,7 +195,7 @@ export default function NewProduct() {
         value={tab}
         unlockedIndex={unlockedIndex}
         variationsCount={countVariantCombinations(attributeValues)}
-      />
+      >
       {tab === "details" ? (
         <ProductDetailsForm
           key={productId ?? "new-details"}
@@ -231,6 +239,7 @@ export default function NewProduct() {
       {tab === "conversion" ? (
         <ProductConversionForm onSubmit={handleLeave} />
       ) : null}
+      </ProductFormTabs>
     </div>
   );
 }

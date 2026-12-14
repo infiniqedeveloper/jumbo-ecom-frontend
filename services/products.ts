@@ -1,15 +1,33 @@
 import type {
+  CreateProductFeatureHighlightRequest,
   CreateProductRequest,
   CreateProductVariationAttributesRequest,
+  GetProductsParams,
   ProductActionResponse,
+  ProductFeatureHighlightMutationResponse,
+  ProductFeatureHighlightsResponse,
   ProductImagesResponse,
+  ProductListResponse,
   ProductMutationResponse,
   ProductVariationAttributesResponse,
   ProductVariantsResponse,
+  UpdateProductFeatureHighlightRequest,
   UpdateProductRequest,
 } from "@/types/products";
 
 import axiosAuth from "./axios-auth";
+
+export const getProducts = async (
+  params?: GetProductsParams,
+  signal?: AbortSignal,
+): Promise<ProductListResponse> => {
+  const response = await axiosAuth.get<ProductListResponse>("/products", {
+    params,
+    signal,
+  });
+
+  return response.data;
+};
 
 export const createProduct = async (
   payload: CreateProductRequest,
@@ -39,6 +57,28 @@ export const updateProduct = async (
   const response = await axiosAuth.put<ProductMutationResponse>(
     `/products/${productId}`,
     payload,
+  );
+
+  return response.data;
+};
+
+export const deleteProduct = async ({
+  id,
+}: {
+  id: string;
+}): Promise<ProductMutationResponse> => {
+  const response = await axiosAuth.delete<ProductMutationResponse>(
+    `/products/${id}`,
+  );
+
+  return response.data;
+};
+
+export const updateProductStatus = async (
+  productId: string,
+): Promise<ProductMutationResponse> => {
+  const response = await axiosAuth.put<ProductMutationResponse>(
+    `/products/${productId}/status`,
   );
 
   return response.data;
@@ -101,6 +141,78 @@ export const replaceProductVariationAttributes = async (
     `/products/${productId}/variation-attributes`,
     payload,
   );
+
+  return response.data;
+};
+
+export const getProductFeatureHighlights = async (
+  productId: string,
+): Promise<ProductFeatureHighlightsResponse> => {
+  const response = await axiosAuth.get<ProductFeatureHighlightsResponse>(
+    `/products/${productId}/feature-highlights`,
+  );
+
+  return response.data;
+};
+
+export const createProductFeatureHighlight = async (
+  productId: string,
+  payload: CreateProductFeatureHighlightRequest,
+): Promise<ProductFeatureHighlightMutationResponse> => {
+  const formData = new FormData();
+
+  formData.append("icon", payload.icon);
+  formData.append("shortTitle", payload.shortTitle);
+  formData.append("shortDescription", payload.shortDescription);
+
+  if (payload.sortOrder !== undefined) {
+    formData.append("sortOrder", String(payload.sortOrder));
+  }
+
+  const response =
+    await axiosAuth.post<ProductFeatureHighlightMutationResponse>(
+      `/products/${productId}/feature-highlights`,
+      formData,
+    );
+
+  return response.data;
+};
+
+export const updateProductFeatureHighlight = async (
+  productId: string,
+  id: string,
+  payload: UpdateProductFeatureHighlightRequest,
+): Promise<ProductFeatureHighlightMutationResponse> => {
+  const formData = new FormData();
+
+  formData.append("shortTitle", payload.shortTitle);
+  formData.append("shortDescription", payload.shortDescription);
+
+  if (payload.icon) {
+    formData.append("icon", payload.icon);
+  }
+
+  if (payload.sortOrder !== undefined) {
+    formData.append("sortOrder", String(payload.sortOrder));
+  }
+
+  const response =
+    await axiosAuth.put<ProductFeatureHighlightMutationResponse>(
+      `/products/${productId}/feature-highlights/${id}`,
+      formData,
+    );
+
+  return response.data;
+};
+
+export const deleteProductFeatureHighlight = async (
+  productId: string,
+  id: string,
+): Promise<ProductFeatureHighlightMutationResponse> => {
+  const response =
+    await axiosAuth.delete<ProductFeatureHighlightMutationResponse>(
+      `/products/${productId}/feature-highlights/${id}`,
+    );
 
   return response.data;
 };

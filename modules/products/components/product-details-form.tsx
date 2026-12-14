@@ -8,6 +8,8 @@ import { PRODUCT_STEP_FORM_ID } from "@/modules/products/components/product-form
 import ProductDetailsFields from "@/modules/products/components/product-details-fields";
 import {
   getActiveProductImages,
+  toFeatureHighlightFormValues,
+  toProductDetailsFormValues,
   toSpecHighlightFormValues,
 } from "@/modules/products/helpers/product-form-values";
 import {
@@ -91,14 +93,28 @@ export default function ProductDetailsForm({
     }
 
     const specs = toSpecHighlightFormValues(product.data.specHighlights ?? []);
+    const features = toFeatureHighlightFormValues(
+      product.data.featureHighlights ?? [],
+    );
     const images = getActiveProductImages(product.data.images);
+    const loaded = toProductDetailsFormValues(product.data);
     const nextFormValues = {
-      ...nextValues,
+      ...loaded,
       specHighlights: specs,
-      productImages: [],
+      featureHighlights: features,
+      removedFeatureHighlightIds: [],
+      productImages: [] as ProductDetailsFormValues["productImages"],
     };
 
+    setValue("brandId", nextFormValues.brandId);
+    setValue("conversionRate", nextFormValues.conversionRate);
+    setValue("rate", nextFormValues.rate);
+    setValue("shortDescription", nextFormValues.shortDescription);
+    setValue("description", nextFormValues.description);
+    setValue("returnRefundPolicy", nextFormValues.returnRefundPolicy);
     setValue("specHighlights", specs);
+    setValue("featureHighlights", features);
+    setValue("removedFeatureHighlightIds", []);
     setValue("productImages", []);
     onSaved({
       values: nextFormValues,
@@ -159,6 +175,8 @@ export default function ProductDetailsForm({
         register={register}
         control={control}
         errors={errors}
+        getValues={getValues}
+        setValue={setValue}
         existingImages={existingImages}
         onRemoveExisting={onRemoveExisting}
         disabled={isLoading}

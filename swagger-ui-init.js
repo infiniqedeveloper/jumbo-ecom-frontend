@@ -7665,6 +7665,7 @@ window.onload = function() {
                       "customerBuyUnitId": "33333333-3333-3333-3333-333333333333",
                       "adSellUnitId": "44444444-4444-4444-4444-444444444444",
                       "conversionRate": 1000,
+                      "rate": 55000,
                       "shortDescription": "High-grade TMT for construction.",
                       "description": "Full product description for catalog detail pages.",
                       "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
@@ -7698,7 +7699,8 @@ window.onload = function() {
                       "brandId": "22222222-2222-2222-2222-222222222222",
                       "customerBuyUnitId": "33333333-3333-3333-3333-333333333333",
                       "adSellUnitId": "44444444-4444-4444-4444-444444444444",
-                      "conversionRate": 1000
+                      "conversionRate": 1000,
+                      "rate": 55000
                     }
                   },
                   "nameAndCategory": {
@@ -8074,6 +8076,7 @@ window.onload = function() {
                       "customerBuyUnitId": "33333333-3333-3333-3333-333333333333",
                       "adSellUnitId": "44444444-4444-4444-4444-444444444444",
                       "conversionRate": 1000,
+                      "rate": 55000,
                       "shortDescription": "High-grade TMT for construction.",
                       "description": "Full product description for catalog detail pages.",
                       "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours."
@@ -12870,6 +12873,12 @@ window.onload = function() {
               "nullable": true,
               "description": "How many customer-buy units equal one AD-sell unit (e.g. 1000 kg per 1 ton)."
             },
+            "rate": {
+              "type": "number",
+              "example": 55000,
+              "nullable": true,
+              "description": "Base product rate."
+            },
             "description": {
               "type": "string",
               "example": "Full product description for catalog detail pages.",
@@ -12933,6 +12942,7 @@ window.onload = function() {
             "customerBuyUnitId",
             "adSellUnitId",
             "conversionRate",
+            "rate",
             "description",
             "shortDescription",
             "returnRefundPolicy",
@@ -13009,6 +13019,12 @@ window.onload = function() {
               "example": 1000,
               "nullable": true,
               "description": "Optional. How many customer-buy units equal one AD-sell unit (e.g. 1000 kg per 1 ton). Must be greater than 0."
+            },
+            "rate": {
+              "type": "object",
+              "example": 55000,
+              "nullable": true,
+              "description": "Optional. Base product rate. Must be zero or greater when set."
             },
             "description": {
               "type": "object",
@@ -13093,6 +13109,12 @@ window.onload = function() {
               "example": 1000,
               "nullable": true,
               "description": "Optional. How many customer-buy units equal one AD-sell unit (e.g. 1000 kg per 1 ton). Must be greater than 0."
+            },
+            "rate": {
+              "type": "object",
+              "example": 55000,
+              "nullable": true,
+              "description": "Optional. Base product rate. Must be zero or greater when set."
             },
             "description": {
               "type": "object",

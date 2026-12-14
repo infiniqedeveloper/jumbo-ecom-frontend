@@ -1,4 +1,11 @@
+import { saveProductFeatureHighlights } from "@/modules/products/helpers/save-feature-highlights";
 import { getProductImageFileKey } from "@/modules/products/helpers/product-image-file";
+import {
+  toOptionalNumber,
+  toOptionalRichText,
+  toOptionalText,
+} from "@/modules/products/helpers/product-text";
+import { needsProductConversionRate } from "@/modules/products/helpers/product-units";
 import type { ProductDetailsFormValues } from "@/modules/products/helpers/validation-schemas";
 import {
   createProduct,
@@ -41,10 +48,21 @@ export async function saveProduct({
   const payload = {
     productName: values.name.trim(),
     categoryId: values.categoryId,
+    brandId: values.brandId.trim() || null,
     ...(values.customerBuyUnitId
       ? { customerBuyUnitId: values.customerBuyUnitId }
       : {}),
     ...(values.adSellUnitId ? { adSellUnitId: values.adSellUnitId } : {}),
+    conversionRate: needsProductConversionRate(
+      values.customerBuyUnitId,
+      values.adSellUnitId,
+    )
+      ? toOptionalNumber(values.conversionRate)
+      : null,
+    rate: toOptionalNumber(values.rate),
+    shortDescription: toOptionalText(values.shortDescription),
+    description: toOptionalRichText(values.description),
+    returnRefundPolicy: toOptionalRichText(values.returnRefundPolicy),
     specHighlights,
   };
 
@@ -95,6 +113,8 @@ export async function saveProduct({
     ];
     onProgress({ id, uploadedFileKeys });
   }
+
+  await saveProductFeatureHighlights(id, values);
 
   return id;
 }
