@@ -6,6 +6,7 @@ import type { OnChangeFn, SortingState } from "@tanstack/react-table";
 import DataTable, {
   createDataTableColumnHelper,
 } from "@/components/common/data-table";
+import EmptyValue from "@/components/common/empty-value";
 import CountLabelCell from "@/components/common/count-label-cell";
 import ListingEmptyState from "@/components/common/listing-empty-state";
 import TablePagination from "@/components/common/table-pagination";
@@ -81,9 +82,10 @@ export default function BrandsTable({
           header: "Updated",
           meta: { width: "160px" },
           cell: ({ getValue }) => (
-            <span className="text-sm text-foreground">
-              {formatBrandUpdatedAt(getValue())}
-            </span>
+            <EmptyValue
+              value={formatBrandUpdatedAt(getValue())}
+              emptyLabel="No date"
+            />
           ),
         }),
         columnHelper.display({

@@ -1,9 +1,13 @@
 import type { QueryKey } from "@tanstack/react-query";
 
+import type { GetBannersParams } from "@/types/banners";
 import type { GetBrandsParams } from "@/types/brands";
 import type { GetCategoriesParams } from "@/types/categories";
 import type { GetProductsParams } from "@/types/products";
+import type { GetRolesParams } from "@/types/roles";
 import type { GetUnitsParams } from "@/types/units";
+import type { GetUserAddressesParams } from "@/types/user-addresses";
+import type { GetUsersParams } from "@/types/users";
 
 export const queryKeys = Object.freeze({
   me: {
@@ -21,6 +25,11 @@ export const queryKeys = Object.freeze({
     list: (params: GetBrandsParams) => ["brands", "list", params] as const,
     statistics: () => ["brands", "statistics"] as const,
   },
+  banners: {
+    all: [["banners"]] as QueryKey[],
+    list: (params: GetBannersParams) => ["banners", "list", params] as const,
+    detail: (bannerId: string) => ["banners", "detail", bannerId] as const,
+  },
   products: {
     all: [["products"]] as QueryKey[],
     list: (params: GetProductsParams) => ["products", "list", params] as const,
@@ -29,6 +38,20 @@ export const queryKeys = Object.freeze({
       ["products", "attributes", productId] as const,
     variants: (productId: string) =>
       ["products", "variants", productId] as const,
+  },
+  users: {
+    all: [["users"]] as QueryKey[],
+    list: (params: GetUsersParams) => ["users", "list", params] as const,
+    detail: (userId: string) => ["users", "detail", userId] as const,
+  },
+  userAddresses: {
+    all: [["user-addresses"]] as QueryKey[],
+    list: (params: GetUserAddressesParams) =>
+      ["user-addresses", "list", params] as const,
+  },
+  roles: {
+    all: [["roles"]] as QueryKey[],
+    list: (params?: GetRolesParams) => ["roles", "list", params] as const,
   },
   units: {
     all: [["units"]] as QueryKey[],

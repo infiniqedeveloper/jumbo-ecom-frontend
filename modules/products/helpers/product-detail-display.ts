@@ -1,14 +1,13 @@
 export function displayProductValue(
   value: string | number | null | undefined,
 ) {
-  if (value === null || value === undefined) return "—";
+  if (value === null || value === undefined) return "";
 
   if (typeof value === "number") {
-    return Number.isFinite(value) ? String(value) : "—";
+    return Number.isFinite(value) ? String(value) : "";
   }
 
-  const text = value.trim();
-  return text || "—";
+  return value.trim();
 }
 
 export function sortActiveByOrder<
@@ -21,7 +20,7 @@ export function sortActiveByOrder<
 
 export function formatProductRate(value: number | null | undefined) {
   if (value === null || value === undefined || !Number.isFinite(value)) {
-    return "—";
+    return "";
   }
 
   return `₹${value.toLocaleString("en-IN")}`;
@@ -29,7 +28,7 @@ export function formatProductRate(value: number | null | undefined) {
 
 export function formatProductAmount(value: number | null | undefined) {
   if (value === null || value === undefined || !Number.isFinite(value)) {
-    return "—";
+    return "";
   }
 
   return value.toLocaleString("en-IN");
@@ -45,12 +44,12 @@ export function formatProductConversion(
     conversionRate === undefined ||
     !Number.isFinite(conversionRate)
   ) {
-    return "—";
+    return "";
   }
 
   const amount = conversionRate.toLocaleString("en-IN");
 
-  if (buyUnit === "—" || sellUnit === "—") return amount;
+  if (!buyUnit.trim() || !sellUnit.trim()) return amount;
 
   return `1 ${sellUnit} = ${amount} ${buyUnit}`;
 }
@@ -68,7 +67,7 @@ export function formatProductAdjustment(
 
 export function formatProductAdjustmentPrice(value: number | null | undefined) {
   if (value === null || value === undefined || !Number.isFinite(value)) {
-    return "—";
+    return "";
   }
 
   const amount = Math.abs(value).toLocaleString("en-IN");

@@ -1,0 +1,36 @@
+---
+description: Empty listing and detail values use light grey text, never a dash
+alwaysApply: true
+---
+
+# Empty values — Always On
+
+When a table listing or a details page has no value for a field, show a short
+phrase in light grey. Do not show `--` or `—`.
+
+Use `text-muted-foreground` for the empty phrase. A real value stays
+`text-foreground`.
+
+## Phrase
+
+Start with `No `, then the thing that is missing: `No email`, `No role`,
+`No brand`, `No description`.
+
+```tsx
+// ❌ dash
+{user.email || "—"}
+{categoryName ?? "--"}
+
+// ✅ light grey text
+{user.email ? (
+  <span className="text-sm text-foreground">{user.email}</span>
+) : (
+  <span className="text-sm text-muted-foreground">No email</span>
+)}
+```
+
+## Hard rules
+
+- Applies to table cells and detail fields.
+- Do not use `--` or `—` as an empty placeholder.
+- Empty copy is a short `No …` phrase in `text-muted-foreground`.

@@ -1,3 +1,4 @@
+import EmptyValue from "@/components/common/empty-value";
 import { formatProductConversion } from "@/modules/products/helpers/product-detail-display";
 import type { Product } from "@/types/products";
 
@@ -25,16 +26,24 @@ export default function ProductDetailUnits({
           <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
             Customer Buy Unit
           </p>
-          <p className="mt-1 text-sm font-semibold break-words text-foreground">
-            {buyUnit}
+          <p className="mt-1">
+            <EmptyValue
+              value={buyUnit}
+              emptyLabel="No buy unit"
+              className="font-semibold"
+            />
           </p>
         </div>
         <div className="min-w-0 rounded-xl border border-border bg-muted/30 px-3 py-3 sm:px-3.5">
           <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
             AD Sell Unit
           </p>
-          <p className="mt-1 text-sm font-semibold break-words text-foreground">
-            {sellUnit}
+          <p className="mt-1">
+            <EmptyValue
+              value={sellUnit}
+              emptyLabel="No sell unit"
+              className="font-semibold"
+            />
           </p>
         </div>
         {showConversion ? (
@@ -42,12 +51,16 @@ export default function ProductDetailUnits({
             <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
               Conversion Rate
             </p>
-            <p className="mt-1 text-sm font-semibold break-words text-foreground">
-              {formatProductConversion(
-                product.conversionRate,
-                buyUnit,
-                sellUnit,
-              )}
+            <p className="mt-1">
+              <EmptyValue
+                value={formatProductConversion(
+                  product.conversionRate,
+                  buyUnit,
+                  sellUnit,
+                )}
+                emptyLabel="No conversion"
+                className="font-semibold"
+              />
             </p>
           </div>
         ) : null}

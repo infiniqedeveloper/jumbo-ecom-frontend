@@ -30,7 +30,7 @@ export default function ProductDetailFeatures({ features }: IProps) {
         </div>
       ) : (
         <p className="px-3 py-4 text-sm text-muted-foreground sm:px-5">
-          No feature highlights added.
+          No features
         </p>
       )}
     </section>

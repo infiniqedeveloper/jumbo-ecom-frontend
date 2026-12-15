@@ -1,3 +1,4 @@
+import EmptyValue from "@/components/common/empty-value";
 import ProductDetailField from "@/modules/products/components/product-detail-field";
 import {
   displayProductValue,
@@ -25,32 +26,47 @@ export default function ProductDetailOverview({
           <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
             Rate
           </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight break-words text-foreground sm:text-3xl">
-            {formatProductRate(product.rate)}
-          </p>
+          <div className="mt-1">
+            <EmptyValue
+              value={formatProductRate(product.rate)}
+              emptyLabel="No rate"
+              className="text-2xl font-semibold tracking-tight sm:text-3xl"
+            />
+          </div>
         </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <span className="break-words">{categoryName}</span>
-          {brandName !== "—" ? (
-            <span className="break-words">{brandName}</span>
-          ) : null}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+          <EmptyValue value={categoryName} emptyLabel="No category" />
+          <EmptyValue value={brandName} emptyLabel="No brand" />
         </div>
       </div>
       <div className="grid gap-x-6 gap-y-4 px-3 py-4 sm:grid-cols-2 sm:px-5">
         <ProductDetailField
           label="Product Name"
           value={displayProductValue(product.productName)}
+          emptyLabel="No name"
           className="sm:col-span-2"
         />
-        <ProductDetailField label="Category" value={categoryName} />
-        <ProductDetailField label="Brand" value={brandName} />
+        <ProductDetailField
+          label="Category"
+          value={categoryName}
+          emptyLabel="No category"
+        />
+        <ProductDetailField
+          label="Brand"
+          value={brandName}
+          emptyLabel="No brand"
+        />
       </div>
       <div className="border-t border-border px-3 py-4 sm:px-5">
         <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
           Short Description
         </p>
-        <p className="mt-1.5 text-sm leading-relaxed break-words text-foreground">
-          {shortDescription || "No short description added."}
+        <p className="mt-1.5">
+          <EmptyValue
+            value={shortDescription}
+            emptyLabel="No short description"
+            className="leading-relaxed"
+          />
         </p>
       </div>
     </section>

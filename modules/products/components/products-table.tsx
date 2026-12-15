@@ -6,6 +6,7 @@ import type { OnChangeFn, SortingState } from "@tanstack/react-table";
 import DataTable, {
   createDataTableColumnHelper,
 } from "@/components/common/data-table";
+import EmptyValue from "@/components/common/empty-value";
 import ListingEmptyState from "@/components/common/listing-empty-state";
 import TablePagination from "@/components/common/table-pagination";
 import { formatProductUpdatedAt } from "@/modules/products/helpers/format-product-date";
@@ -70,9 +71,10 @@ export default function ProductsTable({
           header: "Category",
           meta: { width: "160px", className: "whitespace-normal" },
           cell: ({ getValue }) => (
-            <span className="text-sm text-foreground">
-              {categoryNames.get(getValue()) ?? "—"}
-            </span>
+            <EmptyValue
+              value={categoryNames.get(getValue())}
+              emptyLabel="No category"
+            />
           ),
         }),
         columnHelper.display({
@@ -80,15 +82,25 @@ export default function ProductsTable({
           header: "Buy & Sell Unit",
           enableSorting: false,
           meta: { width: "200px", className: "whitespace-normal" },
-          cell: ({ row }) => (
-            <span className="text-sm text-foreground">
-              {formatProductUnitPair(
-                row.original.customerBuyUnitId,
-                row.original.adSellUnitId,
-                unitLabels,
-              )}
-            </span>
-          ),
+          cell: ({ row }) => {
+            const units = formatProductUnitPair(
+              row.original.customerBuyUnitId,
+              row.original.adSellUnitId,
+              unitLabels,
+            );
+
+            if (!units.buyUnit && !units.sellUnit) {
+              return <EmptyValue value="" emptyLabel="No unit" />;
+            }
+
+            return (
+              <span className="text-sm">
+                <EmptyValue value={units.buyUnit} emptyLabel="No buy unit" />
+                <span className="text-foreground"> / </span>
+                <EmptyValue value={units.sellUnit} emptyLabel="No sell unit" />
+              </span>
+            );
+          },
         }),
         columnHelper.accessor("isActive", {
           header: "Status",
@@ -99,9 +111,10 @@ export default function ProductsTable({
           header: "Updated",
           meta: { width: "180px" },
           cell: ({ getValue }) => (
-            <span className="text-sm text-foreground">
-              {formatProductUpdatedAt(getValue())}
-            </span>
+            <EmptyValue
+              value={formatProductUpdatedAt(getValue())}
+              emptyLabel="No date"
+            />
           ),
         }),
         columnHelper.display({

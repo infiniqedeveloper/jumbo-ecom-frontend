@@ -185,9 +185,69 @@ body {
   animation: category-soon-shine 1.8s ease-in-out infinite;
 }
 
+@keyframes banner-image-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes banner-image-shine {
+  0% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(460%);
+  }
+}
+
+.banner-image-media {
+  animation: banner-image-in 0.55s ease-out both;
+}
+
+.banner-image-shine {
+  animation: banner-image-shine 2.8s ease-in-out infinite;
+}
+
+@keyframes address-default-star {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.18) rotate(12deg);
+  }
+}
+
+@keyframes address-default-shine {
+  0% {
+    transform: translateX(-180%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.address-default-star {
+  transform-origin: center;
+  animation: address-default-star 1.8s ease-in-out infinite;
+}
+
+.address-default-shine {
+  animation: address-default-shine 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .category-soon-flag,
-  .category-soon-flag-shine {
+  .category-soon-flag-shine,
+  .banner-image-media,
+  .banner-image-shine,
+  .address-default-star,
+  .address-default-shine {
     animation: none;
   }
 }

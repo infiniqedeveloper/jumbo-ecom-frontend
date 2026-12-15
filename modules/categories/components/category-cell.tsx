@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyValue from "@/components/common/empty-value";
 import { getCategoryImageSources } from "@/modules/categories/helpers/category-image";
 import type { Category } from "@/types/categories";
 
@@ -23,14 +24,16 @@ export default function CategoryCell({ category }: IProps) {
         {category.isComingSoon ? <CategorySoonFlag /> : null}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold break-words whitespace-normal text-foreground">
-          {category.name}
-        </p>
-        {hasDescription ? (
-          <p className="text-xs break-words whitespace-normal text-muted-foreground">
-            {category.description}
-          </p>
-        ) : null}
+        <EmptyValue
+          value={category.name}
+          emptyLabel="No name"
+          className="font-semibold whitespace-normal"
+        />
+        <EmptyValue
+          value={hasDescription ? category.description : ""}
+          emptyLabel="No description"
+          className="text-xs whitespace-normal text-muted-foreground"
+        />
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ export default function ProductDetailCopy({
         <div className="min-w-0 px-3 py-4 sm:px-5">
           <RichTextContent
             html={description}
-            emptyFallback="No description added."
+            emptyFallback="No description"
             className="max-w-full overflow-x-auto text-sm leading-relaxed break-words text-foreground [&_img]:h-auto [&_img]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
           />
         </div>
@@ -32,7 +32,7 @@ export default function ProductDetailCopy({
         <div className="min-w-0 px-3 py-4 sm:px-5">
           <RichTextContent
             html={returnRefundPolicy}
-            emptyFallback="No return or refund policy added."
+            emptyFallback="No return policy"
             className="max-w-full overflow-x-auto text-sm leading-relaxed break-words text-foreground [&_img]:h-auto [&_img]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
           />
         </div>

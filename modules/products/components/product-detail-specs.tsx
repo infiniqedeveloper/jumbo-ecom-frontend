@@ -29,7 +29,7 @@ export default function ProductDetailSpecs({ specs }: IProps) {
         </div>
       ) : (
         <p className="px-3 py-4 text-sm text-muted-foreground sm:px-5">
-          No specification highlights added.
+          No specifications
         </p>
       )}
     </section>

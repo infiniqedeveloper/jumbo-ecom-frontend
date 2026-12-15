@@ -1,3 +1,4 @@
+import EmptyValue from "@/components/common/empty-value";
 import ProductDetailField from "@/modules/products/components/product-detail-field";
 import ProductDetailStatusBadge from "@/modules/products/components/product-detail-status-badge";
 import ProductDetailVariantOption from "@/modules/products/components/product-detail-variant-option";
@@ -25,8 +26,12 @@ export default function ProductDetailVariantCard({ variant }: IProps) {
           <h3 className="text-sm font-semibold break-words text-foreground">
             {variant.name}
           </h3>
-          <p className="mt-1 font-mono text-xs break-all text-muted-foreground">
-            {displayProductValue(variant.sku)}
+          <p className="mt-1">
+            <EmptyValue
+              value={displayProductValue(variant.sku)}
+              emptyLabel="No SKU"
+              className="font-mono text-xs break-all"
+            />
           </p>
         </div>
         <ProductDetailStatusBadge isActive={variant.isActive} />
@@ -48,24 +53,29 @@ export default function ProductDetailVariantCard({ variant }: IProps) {
         <ProductDetailField
           label="Price Adjustment"
           value={formatProductAdjustmentPrice(adjustment)}
+          emptyLabel="No adjustment"
         />
         <ProductDetailField
           label="Images"
           value={formatProductAmount(variant.imageCount)}
+          emptyLabel="No images"
         />
         <ProductDetailField
           label="Orders"
           value={formatProductAmount(variant.orderCount)}
+          emptyLabel="No orders"
         />
         <ProductDetailField
           label="Updated"
-          value={formatProductUpdatedAt(variant.updatedAt) || "—"}
+          value={formatProductUpdatedAt(variant.updatedAt)}
+          emptyLabel="No date"
         />
         <ProductDetailField
           label="State"
           value={
             variant.isRemoved ? "Removed" : variant.isNew ? "New" : "Saved"
           }
+          emptyLabel="No state"
         />
       </div>
     </article>

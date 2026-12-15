@@ -22,7 +22,8 @@ export function formatProductUnitPair(
     : undefined;
   const sellUnit = adSellUnitId ? unitLabels.get(adSellUnitId) : undefined;
 
-  if (!buyUnit && !sellUnit) return "—";
-
-  return `${buyUnit ?? "—"} / ${sellUnit ?? "—"}`;
+  return {
+    buyUnit: buyUnit ?? "",
+    sellUnit: sellUnit ?? "",
+  };
 }

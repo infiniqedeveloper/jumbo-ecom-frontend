@@ -56,16 +56,16 @@ export default function ProductDetail({ productId }: IProps) {
     return <ProductDetailMissing />;
   }
 
-  const categoryName = categoryNames.get(product.categoryId) ?? "—";
+  const categoryName = categoryNames.get(product.categoryId) ?? "";
   const brandName = product.brandId
-    ? (brandNames.get(product.brandId) ?? "—")
-    : "—";
+    ? (brandNames.get(product.brandId) ?? "")
+    : "";
   const buyUnit = product.customerBuyUnitId
-    ? (unitLabels.get(product.customerBuyUnitId) ?? "—")
-    : "—";
+    ? (unitLabels.get(product.customerBuyUnitId) ?? "")
+    : "";
   const sellUnit = product.adSellUnitId
-    ? (unitLabels.get(product.adSellUnitId) ?? "—")
-    : "—";
+    ? (unitLabels.get(product.adSellUnitId) ?? "")
+    : "";
   const variationCount =
     variants.length || sortActiveByOrder(attributes).length;
 

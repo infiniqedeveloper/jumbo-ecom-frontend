@@ -6,6 +6,7 @@ import type { OnChangeFn, SortingState } from "@tanstack/react-table";
 import DataTable, {
   createDataTableColumnHelper,
 } from "@/components/common/data-table";
+import EmptyValue from "@/components/common/empty-value";
 import ListingEmptyState from "@/components/common/listing-empty-state";
 import TablePagination from "@/components/common/table-pagination";
 import { formatUnitUpdatedAt } from "@/modules/units/helpers/format-unit-date";
@@ -57,19 +58,27 @@ export default function UnitsTable({
           header: "Unit Name",
           meta: { width: "280px", className: "whitespace-normal" },
           cell: ({ getValue }) => (
-            <span className="text-sm font-semibold break-words whitespace-normal text-foreground">
-              {getValue()}
-            </span>
+            <EmptyValue
+              value={getValue()}
+              emptyLabel="No name"
+              className="font-semibold whitespace-normal"
+            />
           ),
         }),
         columnHelper.accessor("shortCode", {
           header: "Short Code",
           meta: { width: "160px" },
-          cell: ({ getValue }) => (
-            <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground border border-border">
-              {getValue()}
-            </span>
-          ),
+          cell: ({ getValue }) => {
+            const shortCode = getValue()?.trim();
+
+            return shortCode ? (
+              <span className="inline-flex items-center rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">
+                {shortCode}
+              </span>
+            ) : (
+              <EmptyValue value="" emptyLabel="No short code" />
+            );
+          },
         }),
         columnHelper.accessor("isActive", {
           header: "Status",
@@ -80,9 +89,10 @@ export default function UnitsTable({
           header: "Updated",
           meta: { width: "160px" },
           cell: ({ getValue }) => (
-            <span className="text-sm text-foreground">
-              {formatUnitUpdatedAt(getValue())}
-            </span>
+            <EmptyValue
+              value={formatUnitUpdatedAt(getValue())}
+              emptyLabel="No date"
+            />
           ),
         }),
         columnHelper.display({

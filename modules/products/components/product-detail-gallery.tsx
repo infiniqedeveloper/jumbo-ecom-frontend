@@ -53,7 +53,7 @@ export default function ProductDetailGallery({ images, productName }: IProps) {
         <p className="text-xs font-medium text-muted-foreground">
           {visibleImages.length
             ? `${visibleImages.length} ${visibleImages.length === 1 ? "image" : "images"}`
-            : "No images uploaded"}
+            : "No images"}
         </p>
       </div>
       {visibleImages.length > 1 ? (

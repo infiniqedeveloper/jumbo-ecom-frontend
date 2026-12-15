@@ -2106,6 +2106,325 @@ window.onload = function() {
           ]
         }
       },
+      "/leads": {
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`, plus `completion` (open|completed), `openStatus`, `roleId`, `from`, `to`. `search` matches related user name, contactNo, and email. Each item includes user summary, orders[], and timeline[]. `cached` is true when served from cache.",
+          "operationId": "LeadController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across related user name, contactNo, and email.",
+              "schema": {
+                "example": "98765",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "lastEventAt",
+                "type": "string",
+                "enum": [
+                  "status",
+                  "lastEventAt",
+                  "completedAt",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "completion",
+              "required": false,
+              "in": "query",
+              "description": "`open` = not completed; `completed` = purchase funnel done.",
+              "schema": {
+                "example": "open",
+                "type": "string",
+                "enum": [
+                  "open",
+                  "completed"
+                ]
+              }
+            },
+            {
+              "name": "openStatus",
+              "required": false,
+              "in": "query",
+              "description": "Filter by current open-stage status (ignored when completed).",
+              "schema": {
+                "example": "login",
+                "type": "string",
+                "enum": [
+                  "registered",
+                  "login",
+                  "profile-updated",
+                  "address-selection",
+                  "add-to-cart",
+                  "checkout"
+                ]
+              }
+            },
+            {
+              "name": "roleId",
+              "required": false,
+              "in": "query",
+              "description": "Filter by the lead user roleId.",
+              "schema": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            {
+              "name": "from",
+              "required": false,
+              "in": "query",
+              "description": "Inclusive lower bound on lastEventAt.",
+              "schema": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            {
+              "name": "to",
+              "required": false,
+              "in": "query",
+              "description": "Inclusive upper bound on lastEventAt.",
+              "schema": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Leads fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/LeadResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List leads",
+          "tags": [
+            "Leads"
+          ]
+        }
+      },
+      "/leads/{id}": {
+        "get": {
+          "operationId": "LeadController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Lead fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/LeadResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a lead by id",
+          "tags": [
+            "Leads"
+          ]
+        }
+      },
       "/user-addresses": {
         "post": {
           "operationId": "UserAddressController_create",
@@ -6754,6 +7073,911 @@ window.onload = function() {
           ]
         }
       },
+      "/banners": {
+        "post": {
+          "description": "Multipart form: upload exactly one `image` (PNG, JPEG/JPG, max 2 MB) plus `name` and optional `sortOrder`. When `sortOrder` is omitted, the banner is appended after the current max.",
+          "operationId": "BannerController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "image",
+                    "name"
+                  ],
+                  "properties": {
+                    "image": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Single banner image file (PNG, JPEG/JPG). Max 2 MB."
+                    },
+                    "name": {
+                      "type": "string",
+                      "example": "Home Hero"
+                    },
+                    "sortOrder": {
+                      "type": "integer",
+                      "example": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Banner created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BannerResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a banner",
+          "tags": [
+            "Banners"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Default sort is `sortOrder` ASC. `search` matches name.",
+          "operationId": "BannerController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match on name.",
+              "schema": {
+                "example": "hero",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "sortOrder",
+                "type": "string",
+                "enum": [
+                  "name",
+                  "sortOrder",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Banners fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/BannerResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List banners",
+          "tags": [
+            "Banners"
+          ]
+        }
+      },
+      "/banners/reorder": {
+        "put": {
+          "description": "Bulk-set `sortOrder` for drag-and-drop. All ids must be existing non-deleted banners. Duplicate ids fail the whole request.",
+          "operationId": "BannerController_reorder",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReorderBannersDto"
+                },
+                "examples": {
+                  "reorder": {
+                    "summary": "Reorder banners after drag-and-drop",
+                    "value": {
+                      "items": [
+                        {
+                          "id": "11111111-1111-1111-1111-111111111111",
+                          "sortOrder": 0
+                        },
+                        {
+                          "id": "22222222-2222-2222-2222-222222222222",
+                          "sortOrder": 1
+                        },
+                        {
+                          "id": "33333333-3333-3333-3333-333333333333",
+                          "sortOrder": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Banners reordered successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/BannerResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Reorder banners",
+          "tags": [
+            "Banners"
+          ]
+        }
+      },
+      "/banners/{id}": {
+        "get": {
+          "operationId": "BannerController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Banner fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BannerResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a banner by id",
+          "tags": [
+            "Banners"
+          ]
+        },
+        "put": {
+          "description": "Multipart form. `name` is required. `image` is optional; omit it to keep the current single image.",
+          "operationId": "BannerController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "image": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Optional replacement image (PNG, JPEG/JPG). Max 2 MB."
+                    },
+                    "name": {
+                      "type": "string",
+                      "example": "Home Hero"
+                    },
+                    "sortOrder": {
+                      "type": "integer",
+                      "example": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Banner updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BannerResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a banner",
+          "tags": [
+            "Banners"
+          ]
+        },
+        "patch": {
+          "description": "Multipart form. `name`, `sortOrder`, and `image` are optional. Omit `image` to keep the current single image.",
+          "operationId": "BannerController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "image": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Optional replacement image (PNG, JPEG/JPG). Max 2 MB."
+                    },
+                    "name": {
+                      "type": "string",
+                      "example": "Home Hero"
+                    },
+                    "sortOrder": {
+                      "type": "integer",
+                      "example": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Banner updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BannerResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a banner",
+          "tags": [
+            "Banners"
+          ]
+        },
+        "delete": {
+          "description": "Soft-deletes the banner and removes its single image file from storage.",
+          "operationId": "BannerController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Banner deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BannerResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a banner",
+          "tags": [
+            "Banners"
+          ]
+        }
+      },
+      "/banners/{id}/status": {
+        "put": {
+          "operationId": "BannerController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Banner status updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/BannerResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle banner active status",
+          "tags": [
+            "Banners"
+          ]
+        }
+      },
       "/units": {
         "post": {
           "operationId": "UnitController_create",
@@ -7614,7 +8838,7 @@ window.onload = function() {
       },
       "/products": {
         "post": {
-          "description": "Optional `specHighlights` creates label/value rows with the product. Images and feature highlights use nested upload routes.",
+          "description": "Optional `featureHighlights` (text only; icons uploaded later) and `specHighlights` are created with the product. Images use nested upload routes.",
           "operationId": "ProductController_create",
           "parameters": [
             {
@@ -7666,8 +8890,52 @@ window.onload = function() {
                   "$ref": "#/components/schemas/CreateProductDto"
                 },
                 "examples": {
+                  "withHighlights": {
+                    "summary": "Full create with feature and specification highlights",
+                    "value": {
+                      "productName": "TMT Bar 12mm",
+                      "categoryId": "11111111-1111-1111-1111-111111111111",
+                      "brandId": "22222222-2222-2222-2222-222222222222",
+                      "customerBuyUnitId": "33333333-3333-3333-3333-333333333333",
+                      "adSellUnitId": "44444444-4444-4444-4444-444444444444",
+                      "conversionRate": 1000,
+                      "rate": 55000,
+                      "shortDescription": "High-grade TMT for construction.",
+                      "description": "Full product description for catalog detail pages.",
+                      "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+                      "featureHighlights": [
+                        {
+                          "shortTitle": "Strong",
+                          "shortDescription": "Build",
+                          "sortOrder": 0
+                        },
+                        {
+                          "shortTitle": "Durable",
+                          "shortDescription": "Long lasting",
+                          "sortOrder": 1
+                        }
+                      ],
+                      "specHighlights": [
+                        {
+                          "label": "Diameter",
+                          "value": "12mm",
+                          "sortOrder": 0
+                        },
+                        {
+                          "label": "Grade",
+                          "value": "Fe 500D",
+                          "sortOrder": 1
+                        },
+                        {
+                          "label": "Length",
+                          "value": "12m",
+                          "sortOrder": 2
+                        }
+                      ]
+                    }
+                  },
                   "withSpecHighlights": {
-                    "summary": "Full create with specification highlights",
+                    "summary": "Create with specification highlights only",
                     "value": {
                       "productName": "TMT Bar 12mm",
                       "categoryId": "11111111-1111-1111-1111-111111111111",
@@ -7763,7 +9031,7 @@ window.onload = function() {
           ]
         },
         "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches productName, shortDescription, and description. Each item includes associated `images`, `featureHighlights`, and `specHighlights`. `cached` is true when the list was served from cache.",
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`, plus multi-select `brandIds`, `categoryIds`, `adSellUnitIds`, `customerBuyUnitIds`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches productName, shortDescription, and description. Each item includes related summary objects (`category`, `brand`, `customerBuyUnit`, `adSellUnit` with `id` + `name` only) plus product `images`, `featureHighlights`, and `specHighlights`. `cached` is true when the list was served from cache.",
           "operationId": "ProductController_list",
           "parameters": [
             {
@@ -7836,6 +9104,82 @@ window.onload = function() {
               }
             },
             {
+              "name": "brandIds",
+              "required": false,
+              "in": "query",
+              "description": "Multi-select filter: match products in any of these brands.",
+              "schema": {
+                "example": [
+                  "22222222-2222-2222-2222-222222222222"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "categoryIds",
+              "required": false,
+              "in": "query",
+              "description": "Multi-select filter: match products in any of these categories.",
+              "schema": {
+                "example": [
+                  "11111111-1111-1111-1111-111111111111"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "adSellUnitIds",
+              "required": false,
+              "in": "query",
+              "description": "Multi-select filter: match products with any of these AD sell units.",
+              "schema": {
+                "example": [
+                  "44444444-4444-4444-4444-444444444444"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "customerBuyUnitIds",
+              "required": false,
+              "in": "query",
+              "description": "Multi-select filter: match products with any of these customer buy units.",
+              "schema": {
+                "example": [
+                  "33333333-3333-3333-3333-333333333333"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
               "name": "X-Source",
               "in": "header",
               "required": true,
@@ -7902,7 +9246,7 @@ window.onload = function() {
                       "data": {
                         "type": "array",
                         "items": {
-                          "$ref": "#/components/schemas/ProductResponseDto"
+                          "$ref": "#/components/schemas/ProductListItemResponseDto"
                         }
                       },
                       "meta": {
@@ -7927,7 +9271,7 @@ window.onload = function() {
       },
       "/products/{id}": {
         "get": {
-          "description": "Includes associated `images`, `featureHighlights`, and `specHighlights` for the product.",
+          "description": "Includes product `images`, `featureHighlights`, and `specHighlights`, plus full related objects for `category`, `brand`, `customerBuyUnit`, and `adSellUnit` (category/brand include nested images).",
           "operationId": "ProductController_findById",
           "parameters": [
             {
@@ -9059,6 +10403,205 @@ window.onload = function() {
         }
       },
       "/products/{productId}/feature-highlights": {
+        "put": {
+          "description": "Full sync: items with `id` update, items without `id` create (icon null until uploaded), existing rows omitted from `items` are soft-deleted. Send `items: []` to clear all.",
+          "operationId": "ProductFeatureHighlightController_replaceAll",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkReplaceProductFeatureHighlightsDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product feature highlights updated successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Bulk replace product feature highlights",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        },
+        "delete": {
+          "description": "Soft-deletes every feature highlight for the product.",
+          "operationId": "ProductFeatureHighlightController_clearAll",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product feature highlights cleared successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                        },
+                        "example": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Clear all product feature highlights",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        },
         "post": {
           "description": "Multipart form: upload `icon` (PNG, JPEG/JPG, max 2 MB) plus `shortTitle`, `shortDescription`, and optional `sortOrder`.",
           "operationId": "ProductFeatureHighlightController_create",
@@ -9837,6 +11380,205 @@ window.onload = function() {
         }
       },
       "/products/{productId}/spec-highlights": {
+        "put": {
+          "description": "Full sync: items with `id` update, items without `id` create, existing rows omitted from `items` are soft-deleted. Send `items: []` to clear all.",
+          "operationId": "ProductSpecHighlightController_replaceAll",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkReplaceProductSpecHighlightsDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product spec highlights updated successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Bulk replace product spec highlights",
+          "tags": [
+            "Product Spec Highlights"
+          ]
+        },
+        "delete": {
+          "description": "Soft-deletes every spec highlight for the product.",
+          "operationId": "ProductSpecHighlightController_clearAll",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product spec highlights cleared successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+                        },
+                        "example": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Clear all product spec highlights",
+          "tags": [
+            "Product Spec Highlights"
+          ]
+        },
         "post": {
           "operationId": "ProductSpecHighlightController_create",
           "parameters": [
@@ -11371,6 +13113,11 @@ window.onload = function() {
               "nullable": true,
               "example": "11111111-1111-1111-1111-111111111111"
             },
+            "isProfileComplete": {
+              "type": "boolean",
+              "example": false,
+              "description": "True after full name and at least one address."
+            },
             "isActive": {
               "type": "boolean"
             },
@@ -11399,6 +13146,7 @@ window.onload = function() {
             "contactNo",
             "email",
             "roleId",
+            "isProfileComplete",
             "isActive",
             "createdBy",
             "updatedBy",
@@ -11600,6 +13348,11 @@ window.onload = function() {
                 }
               ]
             },
+            "isProfileComplete": {
+              "type": "boolean",
+              "example": false,
+              "description": "True after full name and at least one address."
+            },
             "isActive": {
               "type": "boolean"
             },
@@ -11627,6 +13380,7 @@ window.onload = function() {
             "name",
             "contactNo",
             "role",
+            "isProfileComplete",
             "isActive",
             "createdBy",
             "updatedBy",
@@ -11789,6 +13543,288 @@ window.onload = function() {
           "required": [
             "contactNo",
             "mpin"
+          ]
+        },
+        "RelatedNameDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Steel"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ]
+        },
+        "LeadUserSummaryResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Rahul Sharma"
+            },
+            "contactNo": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "email": {
+              "type": "string",
+              "example": "rahul@example.com",
+              "nullable": true
+            },
+            "roleId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "role": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "isProfileComplete": {
+              "type": "boolean",
+              "example": false,
+              "description": "True after full name and at least one address."
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "contactNo",
+            "email",
+            "roleId",
+            "role",
+            "isProfileComplete"
+          ]
+        },
+        "LeadOrderResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "leadId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "orderId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "parentLeadOrderId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "checkout",
+                "requested",
+                "accepted",
+                "completed"
+              ],
+              "example": "checkout"
+            },
+            "transferredAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "leadId",
+            "orderId",
+            "parentLeadOrderId",
+            "status",
+            "transferredAt",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "LeadTimelineResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "leadId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "eventType": {
+              "type": "string",
+              "enum": [
+                "user-created",
+                "login",
+                "profile-updated",
+                "address-selection",
+                "session-close",
+                "add-to-cart",
+                "checkout",
+                "order-requested",
+                "order-accepted",
+                "order-completed",
+                "transfer"
+              ],
+              "example": "login"
+            },
+            "message": {
+              "type": "string",
+              "example": "OTP verified; lead status set to login."
+            },
+            "meta": {
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": true,
+              "example": null
+            },
+            "occurredAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "leadId",
+            "eventType",
+            "message",
+            "meta",
+            "occurredAt",
+            "createdAt"
+          ]
+        },
+        "LeadResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "userId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "user": {
+              "$ref": "#/components/schemas/LeadUserSummaryResponseDto"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "registered",
+                "login",
+                "profile-updated",
+                "address-selection",
+                "add-to-cart",
+                "checkout",
+                "completed"
+              ],
+              "example": "login"
+            },
+            "lastEventAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "completedAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "orders": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/LeadOrderResponseDto"
+              }
+            },
+            "timeline": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/LeadTimelineResponseDto"
+              }
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "userId",
+            "user",
+            "status",
+            "lastEventAt",
+            "completedAt",
+            "orders",
+            "timeline",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
           ]
         },
         "UserAddressResponseDto": {
@@ -12570,6 +14606,91 @@ window.onload = function() {
             "imageIds"
           ]
         },
+        "BannerResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Home Hero"
+            },
+            "image": {
+              "type": "string",
+              "example": "https://cdn.example.com/banner-images/banner-1719000000000-0.jpg"
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "image",
+            "sortOrder",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ReorderBannerItemDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "id",
+            "sortOrder"
+          ]
+        },
+        "ReorderBannersDto": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ReorderBannerItemDto"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ]
+        },
         "UnitResponseDto": {
           "type": "object",
           "properties": {
@@ -12751,7 +14872,8 @@ window.onload = function() {
             "icon": {
               "type": "string",
               "example": "https://cdn.example.com/product-feature-highlight-icons/featureHighlightIcon-1719000000000-0.png",
-              "description": "Public URL of the uploaded icon image."
+              "description": "Public URL of the uploaded icon image, or null if not uploaded yet.",
+              "nullable": true
             },
             "shortTitle": {
               "type": "string",
@@ -12875,11 +14997,29 @@ window.onload = function() {
               "format": "uuid",
               "example": "11111111-1111-1111-1111-111111111111"
             },
+            "category": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              ]
+            },
             "brandId": {
               "type": "string",
               "format": "uuid",
               "nullable": true,
               "example": "22222222-2222-2222-2222-222222222222"
+            },
+            "brand": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/BrandResponseDto"
+                }
+              ]
             },
             "customerBuyUnitId": {
               "type": "string",
@@ -12887,11 +15027,29 @@ window.onload = function() {
               "nullable": true,
               "example": "33333333-3333-3333-3333-333333333333"
             },
+            "customerBuyUnit": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/UnitResponseDto"
+                }
+              ]
+            },
             "adSellUnitId": {
               "type": "string",
               "format": "uuid",
               "nullable": true,
               "example": "44444444-4444-4444-4444-444444444444"
+            },
+            "adSellUnit": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/UnitResponseDto"
+                }
+              ]
             },
             "conversionRate": {
               "type": "number",
@@ -12964,9 +15122,13 @@ window.onload = function() {
             "id",
             "productName",
             "categoryId",
+            "category",
             "brandId",
+            "brand",
             "customerBuyUnitId",
+            "customerBuyUnit",
             "adSellUnitId",
+            "adSellUnit",
             "conversionRate",
             "rate",
             "description",
@@ -12980,6 +15142,193 @@ window.onload = function() {
             "updatedBy",
             "createdAt",
             "updatedAt"
+          ]
+        },
+        "ProductListItemResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productName": {
+              "type": "string",
+              "example": "TMT Bar 12mm"
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid",
+              "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "category": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "brandId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true,
+              "example": "22222222-2222-2222-2222-222222222222"
+            },
+            "brand": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "customerBuyUnitId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true,
+              "example": "33333333-3333-3333-3333-333333333333"
+            },
+            "customerBuyUnit": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "adSellUnitId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true,
+              "example": "44444444-4444-4444-4444-444444444444"
+            },
+            "adSellUnit": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "conversionRate": {
+              "type": "number",
+              "example": 1000,
+              "nullable": true,
+              "description": "How many customer-buy units equal one AD-sell unit (e.g. 1000 kg per 1 ton)."
+            },
+            "rate": {
+              "type": "number",
+              "example": 55000,
+              "nullable": true,
+              "description": "Base product rate."
+            },
+            "description": {
+              "type": "string",
+              "example": "Full product description for catalog detail pages.",
+              "nullable": true
+            },
+            "shortDescription": {
+              "type": "string",
+              "example": "High-grade TMT for construction.",
+              "nullable": true
+            },
+            "returnRefundPolicy": {
+              "type": "string",
+              "example": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+              "nullable": true
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductImageResponseDto"
+              }
+            },
+            "featureHighlights": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+              }
+            },
+            "specHighlights": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
+              }
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productName",
+            "categoryId",
+            "category",
+            "brandId",
+            "brand",
+            "customerBuyUnitId",
+            "customerBuyUnit",
+            "adSellUnitId",
+            "adSellUnit",
+            "conversionRate",
+            "rate",
+            "description",
+            "shortDescription",
+            "returnRefundPolicy",
+            "images",
+            "featureHighlights",
+            "specHighlights",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CreateProductFeatureHighlightDto": {
+          "type": "object",
+          "properties": {
+            "shortTitle": {
+              "type": "string",
+              "example": "Strong",
+              "maxLength": 100
+            },
+            "shortDescription": {
+              "type": "string",
+              "example": "Build",
+              "maxLength": 255
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "shortTitle",
+            "shortDescription"
           ]
         },
         "CreateProductSpecHighlightDto": {
@@ -13071,8 +15420,27 @@ window.onload = function() {
               "nullable": true,
               "description": "Optional. Product-wise returns and refund policy."
             },
+            "featureHighlights": {
+              "description": "Optional. Feature highlights created with the product (text only; upload icons later via feature-highlight update). Each item needs shortTitle and shortDescription; sortOrder defaults to index.",
+              "example": [
+                {
+                  "shortTitle": "Strong",
+                  "shortDescription": "Build",
+                  "sortOrder": 0
+                },
+                {
+                  "shortTitle": "Durable",
+                  "shortDescription": "Long lasting",
+                  "sortOrder": 1
+                }
+              ],
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CreateProductFeatureHighlightDto"
+              }
+            },
             "specHighlights": {
-              "description": "Optional. Spec highlights created with the product. Each item needs label and value; sortOrder defaults to 0.",
+              "description": "Optional. Spec highlights created with the product. Each item needs label and value; sortOrder defaults to index.",
               "example": [
                 {
                   "label": "Diameter",
@@ -13200,6 +15568,120 @@ window.onload = function() {
           },
           "required": [
             "imageIds"
+          ]
+        },
+        "BulkProductFeatureHighlightItemDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Existing feature id to update. Omit to create a new feature (icon can be uploaded later)."
+            },
+            "shortTitle": {
+              "type": "string",
+              "example": "Strong",
+              "maxLength": 100
+            },
+            "shortDescription": {
+              "type": "string",
+              "example": "Build",
+              "maxLength": 255
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "shortTitle",
+            "shortDescription"
+          ]
+        },
+        "BulkReplaceProductFeatureHighlightsDto": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "description": "Complete set of feature highlights after the request. Empty array clears all.",
+              "example": [
+                {
+                  "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+                  "shortTitle": "Strong",
+                  "shortDescription": "Build",
+                  "sortOrder": 0
+                },
+                {
+                  "shortTitle": "Durable",
+                  "shortDescription": "Long lasting",
+                  "sortOrder": 1
+                }
+              ],
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/BulkProductFeatureHighlightItemDto"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ]
+        },
+        "BulkProductSpecHighlightItemDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Existing highlight id to update. Omit to create a new highlight."
+            },
+            "label": {
+              "type": "string",
+              "example": "Brand",
+              "maxLength": 100
+            },
+            "value": {
+              "type": "string",
+              "example": "Jumbo TMT",
+              "maxLength": 255
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "label",
+            "value"
+          ]
+        },
+        "BulkReplaceProductSpecHighlightsDto": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "description": "Complete set of spec highlights after the request. Empty array clears all.",
+              "example": [
+                {
+                  "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                  "label": "Diameter",
+                  "value": "12mm",
+                  "sortOrder": 0
+                },
+                {
+                  "label": "Grade",
+                  "value": "Fe 500D",
+                  "sortOrder": 1
+                }
+              ],
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/BulkProductSpecHighlightItemDto"
+              }
+            }
+          },
+          "required": [
+            "items"
           ]
         },
         "UpdateProductSpecHighlightDto": {

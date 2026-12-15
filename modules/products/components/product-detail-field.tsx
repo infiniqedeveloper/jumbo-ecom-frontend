@@ -1,16 +1,17 @@
-import type { ReactNode } from "react";
-
+import EmptyValue from "@/components/common/empty-value";
 import { cn } from "@/lib/utils";
 
 interface IProps {
   label: string;
-  value: ReactNode;
+  value?: string | null;
+  emptyLabel: string;
   className?: string;
 }
 
 export default function ProductDetailField({
   label,
   value,
+  emptyLabel,
   className,
 }: IProps) {
   return (
@@ -18,8 +19,8 @@ export default function ProductDetailField({
       <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </p>
-      <div className="mt-1 text-sm font-medium break-words text-foreground">
-        {value}
+      <div className="mt-1">
+        <EmptyValue value={value} emptyLabel={emptyLabel} className="font-medium" />
       </div>
     </div>
   );

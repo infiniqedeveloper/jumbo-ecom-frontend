@@ -1,0 +1,84 @@
+import type { SortOrder } from "@/types/base";
+
+export interface User {
+  id: string;
+  name: string;
+  contactNo: string;
+  email: string | null;
+  roleId: string | null;
+  isProfileComplete: boolean;
+  isActive: boolean;
+  createdBy: string | null;
+  updatedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type UserSortBy =
+  | "name"
+  | "email"
+  | "contactNo"
+  | "isActive"
+  | "createdAt"
+  | "updatedAt";
+
+export type UserStatusFilter = "all" | "active" | "inactive";
+
+export interface GetUsersParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  isActive?: boolean;
+  sortBy?: UserSortBy;
+  sortOrder?: SortOrder;
+}
+
+export interface UserListMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface CreateUserRequest {
+  name: string;
+  contactNo: string;
+  email?: string | null;
+  roleId?: string | null;
+  password?: string;
+  mpin?: string;
+}
+
+export interface UpdateUserRequest {
+  name: string;
+  contactNo: string;
+  email?: string | null;
+  roleId?: string | null;
+  mpin?: string;
+}
+
+export interface UserListResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: User[];
+  meta?: UserListMeta;
+  cached?: boolean;
+}
+
+export interface UserMutationResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: User;
+}
+
+export interface UserListingState {
+  [key: string]: unknown;
+  currentPage: number;
+  pageSize: number;
+  search: string;
+  status: UserStatusFilter;
+  sortBy?: UserSortBy;
+  sortOrder?: SortOrder;
+}

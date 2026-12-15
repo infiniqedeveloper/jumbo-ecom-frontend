@@ -1,4 +1,5 @@
 import CoolImage from "@/components/common/cool-image";
+import EmptyValue from "@/components/common/empty-value";
 
 interface IProps {
   icon: string;
@@ -23,12 +24,12 @@ export default function ProductDetailFeatureItem({
         />
       </div>
       <div className="min-w-0">
-        <p className="text-sm font-semibold break-words text-foreground">
-          {title}
-        </p>
-        <p className="mt-0.5 text-xs leading-relaxed break-words text-muted-foreground">
-          {description}
-        </p>
+        <EmptyValue value={title} emptyLabel="No title" className="font-semibold" />
+        <EmptyValue
+          value={description}
+          emptyLabel="No description"
+          className="mt-0.5 text-xs leading-relaxed text-muted-foreground"
+        />
       </div>
     </div>
   );

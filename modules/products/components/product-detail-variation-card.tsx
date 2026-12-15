@@ -30,7 +30,7 @@ export default function ProductDetailVariationCard({ attribute }: IProps) {
             />
           ))
         ) : (
-          <p className="text-sm text-muted-foreground">No values added.</p>
+          <p className="text-sm text-muted-foreground">No values</p>
         )}
       </div>
     </section>

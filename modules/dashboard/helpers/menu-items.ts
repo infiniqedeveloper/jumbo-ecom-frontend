@@ -1,4 +1,10 @@
-import { LayoutDashboard, Package, type LucideIcon } from "lucide-react";
+import {
+  Images,
+  LayoutDashboard,
+  Package,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 export type MenuSubItem = {
   title: string;
@@ -61,6 +67,18 @@ export const menuItems: MenuItem[] = [
         href: "/catalog/option-groups",
       },
     ],
+  },
+  {
+    type: "link",
+    title: "Banners",
+    href: "/banners",
+    icon: Images,
+  },
+  {
+    type: "link",
+    title: "Users",
+    href: "/users",
+    icon: Users,
   },
 ];
 

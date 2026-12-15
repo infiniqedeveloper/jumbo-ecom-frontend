@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyValue from "@/components/common/empty-value";
 import { getProductImageSources } from "@/modules/products/helpers/product-image";
 import type { Product } from "@/types/products";
 
@@ -19,14 +20,16 @@ export default function ProductCell({ product }: IProps) {
         alt={product.productName}
       />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold break-words whitespace-normal text-foreground">
-          {product.productName}
-        </p>
-        {shortDescription ? (
-          <p className="text-xs break-words whitespace-normal text-muted-foreground">
-            {shortDescription}
-          </p>
-        ) : null}
+        <EmptyValue
+          value={product.productName}
+          emptyLabel="No name"
+          className="font-semibold whitespace-normal"
+        />
+        <EmptyValue
+          value={shortDescription}
+          emptyLabel="No short description"
+          className="text-xs whitespace-normal text-muted-foreground"
+        />
       </div>
     </div>
   );

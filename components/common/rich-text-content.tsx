@@ -24,11 +24,11 @@ const contentClassName = cn(
 export default function RichTextContent({
   html,
   className,
-  emptyFallback = "—",
+  emptyFallback = "No content",
 }: IProps) {
   if (!hasRichTextContent(html)) {
     return (
-      <span className={cn("text-sm text-muted-foreground", className)}>
+      <span className={cn("text-sm", className, "text-muted-foreground")}>
         {emptyFallback}
       </span>
     );
