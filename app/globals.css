@@ -241,13 +241,29 @@ body {
   animation: address-default-shine 2.2s ease-in-out infinite;
 }
 
+@keyframes icon-tooltip-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.16);
+  }
+}
+
+.icon-tooltip-icon {
+  transform-origin: center;
+  animation: icon-tooltip-pulse 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .category-soon-flag,
   .category-soon-flag-shine,
   .banner-image-media,
   .banner-image-shine,
   .address-default-star,
-  .address-default-shine {
+  .address-default-shine,
+  .icon-tooltip-icon {
     animation: none;
   }
 }
