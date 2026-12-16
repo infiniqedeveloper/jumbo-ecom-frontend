@@ -51,6 +51,7 @@ export default function UserAddresses({ userId }: IProps) {
     [sortBy, sortOrder],
   );
   const { addresses, total, isLoading } = useUserAddresses(
+    userId,
     {
       page,
       limit: pageSize,
@@ -71,14 +72,6 @@ export default function UserAddresses({ userId }: IProps) {
   );
   const { isLoading: isSettingDefault, setDefaultUserAddress } =
     useSetDefaultUserAddress();
-  const addressesForUser = useMemo(
-    () => addresses.filter((address) => address.userId === userId),
-    [addresses, userId],
-  );
-  const totalForUser =
-    addressesForUser.length === addresses.length
-      ? total
-      : addressesForUser.length;
   const userName = user?.name ?? "User";
 
   const handleBack = () => {
@@ -108,9 +101,9 @@ export default function UserAddresses({ userId }: IProps) {
 
       <div className="min-w-0 px-3 py-4 sm:px-4 lg:px-5">
         <UserAddressesTable
-          addresses={addressesForUser}
+          addresses={addresses}
           loading={isLoading}
-          total={totalForUser}
+          total={total}
           page={page}
           pageSize={pageSize}
           onPageChange={setPage}
@@ -124,7 +117,7 @@ export default function UserAddresses({ userId }: IProps) {
           onEdit={(address) => setDraft(address)}
           onDelete={setAddressToDelete}
           onSetDefault={(address) => {
-            void setDefaultUserAddress(address.id);
+            void setDefaultUserAddress({ userId, addressId: address.id });
           }}
           onAdd={() => setDraft(null)}
           onOpen={setDetailAddress}
@@ -134,12 +127,15 @@ export default function UserAddresses({ userId }: IProps) {
       {detailAddress ? (
         <UserAddressDetailSheet
           address={
-            addressesForUser.find((item) => item.id === detailAddress.id) ??
+            addresses.find((item) => item.id === detailAddress.id) ??
             detailAddress
           }
           isSettingDefault={isSettingDefault}
           onSetDefault={() => {
-            void setDefaultUserAddress(detailAddress.id);
+            void setDefaultUserAddress({
+              userId,
+              addressId: detailAddress.id,
+            });
           }}
           setOpen={(open) => {
             if (!open) setDetailAddress(null);
@@ -152,20 +148,22 @@ export default function UserAddresses({ userId }: IProps) {
           setOpen={(open) => {
             if (!open) setDraft(undefined);
           }}
+          userId={userId}
           address={draft}
           userName={userName}
-          isFirstAddress={totalForUser === 0}
+          isFirstAddress={total === 0}
         />
       ) : null}
 
       {addressToDelete ? (
         <ConfirmDeleteUserAddressDialog
+          userId={userId}
           address={addressToDelete}
           setOpen={(open) => {
             if (!open) setAddressToDelete(null);
           }}
           onDeleted={() => {
-            if (addressesForUser.length === 1 && page > 1) {
+            if (addresses.length === 1 && page > 1) {
               setPage(page - 1);
             }
           }}

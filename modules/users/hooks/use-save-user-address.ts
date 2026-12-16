@@ -13,22 +13,27 @@ import {
 } from "@/services/user-addresses";
 
 interface SaveUserAddressInput {
+  userId: string;
   addressId?: string;
   values: UserAddressFormValues;
 }
 
-async function saveUserAddress({ addressId, values }: SaveUserAddressInput) {
+async function saveUserAddress({
+  userId,
+  addressId,
+  values,
+}: SaveUserAddressInput) {
   const payload = toUserAddressPayload(values);
   const saved = addressId
-    ? await updateUserAddress(addressId, payload)
-    : await createUserAddress(payload);
+    ? await updateUserAddress(userId, addressId, payload)
+    : await createUserAddress(userId, payload);
 
   if (!saved.status) {
     throw new Error(saved.message || "Failed to save the address.");
   }
 
   if (values.isDefault && !saved.data.isDefault) {
-    const nextDefault = await setDefaultUserAddress(saved.data.id);
+    const nextDefault = await setDefaultUserAddress(userId, saved.data.id);
 
     if (!nextDefault.status) {
       throw new Error(nextDefault.message || "Failed to set the default address.");

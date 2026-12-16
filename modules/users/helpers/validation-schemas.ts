@@ -49,7 +49,6 @@ export const userAddressSchema = yup.object({
   receiverContact: contactNoSchema,
   address: optionalTrimmedString.required("Address is required."),
   pincode: pincodeSchema,
-  area: optionalTrimmedString.defined(),
   city: optionalTrimmedString
     .max(100, "City must be 100 characters or fewer.")
     .required("City is required."),
@@ -70,7 +69,6 @@ export interface UserAddressFormValues {
   receiverContact: string;
   address: string;
   pincode: string;
-  area: string;
   city: string;
   state: string;
   country: string;

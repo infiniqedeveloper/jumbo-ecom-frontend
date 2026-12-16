@@ -7,12 +7,18 @@ import type {
 
 import axiosAuth from "./axios-auth";
 
+const userAddressPath = (userId: string, addressId?: string) =>
+  addressId
+    ? `/users/${userId}/user-addresses/${addressId}`
+    : `/users/${userId}/user-addresses`;
+
 export const getUserAddresses = async (
+  userId: string,
   params?: GetUserAddressesParams,
   signal?: AbortSignal,
 ): Promise<UserAddressListResponse> => {
   const response = await axiosAuth.get<UserAddressListResponse>(
-    "/user-addresses",
+    userAddressPath(userId),
     { params, signal },
   );
 
@@ -20,10 +26,11 @@ export const getUserAddresses = async (
 };
 
 export const createUserAddress = async (
+  userId: string,
   payload: SaveUserAddressRequest,
 ): Promise<UserAddressMutationResponse> => {
   const response = await axiosAuth.post<UserAddressMutationResponse>(
-    "/user-addresses",
+    userAddressPath(userId),
     payload,
   );
 
@@ -31,11 +38,12 @@ export const createUserAddress = async (
 };
 
 export const updateUserAddress = async (
+  userId: string,
   addressId: string,
   payload: SaveUserAddressRequest,
 ): Promise<UserAddressMutationResponse> => {
   const response = await axiosAuth.put<UserAddressMutationResponse>(
-    `/user-addresses/${addressId}`,
+    userAddressPath(userId, addressId),
     payload,
   );
 
@@ -43,22 +51,25 @@ export const updateUserAddress = async (
 };
 
 export const deleteUserAddress = async ({
+  userId,
   id,
 }: {
+  userId: string;
   id: string;
 }): Promise<UserAddressMutationResponse> => {
   const response = await axiosAuth.delete<UserAddressMutationResponse>(
-    `/user-addresses/${id}`,
+    userAddressPath(userId, id),
   );
 
   return response.data;
 };
 
 export const setDefaultUserAddress = async (
+  userId: string,
   addressId: string,
 ): Promise<UserAddressMutationResponse> => {
   const response = await axiosAuth.put<UserAddressMutationResponse>(
-    `/user-addresses/${addressId}/default`,
+    `${userAddressPath(userId, addressId)}/default`,
   );
 
   return response.data;

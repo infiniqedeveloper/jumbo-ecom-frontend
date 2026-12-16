@@ -5,7 +5,6 @@ import { formatUserUpdatedAt } from "@/modules/users/helpers/format-user-date";
 import { getUserAddressTitle } from "@/modules/users/helpers/address-title";
 import type { UserAddress } from "@/types/user-addresses";
 
-import UserAddressAreaDetail from "./user-address-area-detail";
 import UserAddressDefaultCell from "./user-address-default-cell";
 import UserAddressDetailField from "./user-address-detail-field";
 import UserAddressTypeCell from "./user-address-type-cell";
@@ -73,7 +72,6 @@ export default function UserAddressDetailSheet({
           value={address.pincode}
           emptyLabel="No pincode"
         />
-        <UserAddressAreaDetail pincode={address.pincode} />
         <UserAddressDetailField
           label="City"
           value={address.city}

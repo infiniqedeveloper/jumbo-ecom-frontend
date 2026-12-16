@@ -10,7 +10,6 @@ export function applyPostalLocation(
   location: PostalLocation,
 ) {
   const next = {
-    area: location.Name?.trim() ?? "",
     city: location.District?.trim() ?? "",
     state: location.State?.trim() ?? "",
     country: location.Country?.trim() || "India",

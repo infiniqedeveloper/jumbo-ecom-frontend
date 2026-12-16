@@ -13,45 +13,30 @@ interface IProps {
   getValues: UseFormGetValues<UserAddressFormValues>;
 }
 
+const PINCODE_PATTERN = /^\d{6}$/;
+
 export function usePostalAutoFill({ pincode, setValue, getValues }: IProps) {
   const { areas, isLoading } = usePostalAreas(pincode);
+  const initialPincode = useRef(pincode);
   const lastPincode = useRef(pincode);
 
   useEffect(() => {
     if (lastPincode.current === pincode) return;
 
     lastPincode.current = pincode;
-    setValue("area", "");
     setValue("city", "");
     setValue("state", "");
     setValue("country", "India");
   }, [pincode, setValue]);
 
   useEffect(() => {
-    if (!/^\d{6}$/.test(pincode) || isLoading || areas.length === 0) return;
-
-    const { area, city, state } = getValues();
-
-    if (areas.length === 1) {
-      applyPostalLocation(getValues, setValue, areas[0]);
+    if (pincode === initialPincode.current) return;
+    if (!PINCODE_PATTERN.test(pincode) || isLoading || areas.length === 0) {
       return;
     }
 
-    const selected = areas.find((item) => item.Name?.trim() === area);
-
-    if (selected) {
-      applyPostalLocation(getValues, setValue, selected);
-      return;
-    }
-
-    const matches = areas.filter(
-      (item) => item.District?.trim() === city && item.State?.trim() === state,
-    );
-
-    if (matches.length === 1) {
-      applyPostalLocation(getValues, setValue, matches[0]);
-    }
+    applyPostalLocation(getValues, setValue, areas[0]);
   }, [areas, getValues, isLoading, pincode, setValue]);
 
-  return { areas, isLoading };
+  return { isLoading };
 }

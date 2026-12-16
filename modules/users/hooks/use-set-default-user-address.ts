@@ -10,7 +10,13 @@ import { setDefaultUserAddress } from "@/services/user-addresses";
 export function useSetDefaultUserAddress() {
   const queryClient = useQueryClient();
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: setDefaultUserAddress,
+    mutationFn: ({
+      userId,
+      addressId,
+    }: {
+      userId: string;
+      addressId: string;
+    }) => setDefaultUserAddress(userId, addressId),
     onSuccess: async (response) => {
       if (response?.status) {
         toast.success("Default address updated", {

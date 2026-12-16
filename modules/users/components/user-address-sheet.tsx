@@ -11,7 +11,6 @@ import InputWrapper from "@/components/common/input-wrapper";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ADDRESS_TYPE_OPTIONS } from "@/modules/users/helpers/address-type-options";
-import { applyPostalLocation } from "@/modules/users/helpers/apply-postal-location";
 import { usePostalAutoFill } from "@/modules/users/hooks/use-postal-auto-fill";
 import { useSaveUserAddress } from "@/modules/users/hooks/use-save-user-address";
 import type { UserAddress, UserAddressType } from "@/types/user-addresses";
@@ -20,10 +19,10 @@ import {
   userAddressSchema,
   type UserAddressFormValues,
 } from "../helpers/validation-schemas";
-import UserAddressAreaField from "./user-address-area-field";
 import UserAddressTypeOption from "./user-address-type-option";
 
 interface IProps {
+  userId: string;
   setOpen: (open: boolean) => void;
   address?: UserAddress | null;
   userName: string;
@@ -31,6 +30,7 @@ interface IProps {
 }
 
 export default function UserAddressSheet({
+  userId,
   setOpen,
   address,
   userName,
@@ -48,7 +48,6 @@ export default function UserAddressSheet({
     control,
     handleSubmit,
     setValue,
-    setError,
     getValues,
     formState: { errors },
   } = useForm<UserAddressFormValues>({
@@ -62,7 +61,6 @@ export default function UserAddressSheet({
       receiverContact: address?.receiverContact ?? "",
       address: address?.address ?? "",
       pincode: address?.pincode ?? "",
-      area: "",
       city: address?.city ?? "",
       state: address?.state ?? "",
       country: address?.country ?? "India",
@@ -70,28 +68,14 @@ export default function UserAddressSheet({
       isDefault: address?.isDefault ?? isFirstAddress,
     },
   });
-  const { areas, isLoading: isLookingUp } = usePostalAutoFill({
+  const { isLoading: isLookingUp } = usePostalAutoFill({
     pincode,
     setValue,
     getValues,
   });
 
-  const handleAreaChange = (nextArea: string, onChange: (value: string) => void) => {
-    onChange(nextArea);
-    const location = areas.find((item) => item.Name?.trim() === nextArea);
-
-    if (!location) return;
-
-    applyPostalLocation(getValues, setValue, location);
-  };
-
   const onSubmit = (values: UserAddressFormValues) => {
-    if (areas.length > 1 && !values.area.trim()) {
-      setError("area", { type: "manual", message: "Select an area." });
-      return;
-    }
-
-    return saveUserAddress({ addressId: address?.id, values });
+    return saveUserAddress({ userId, addressId: address?.id, values });
   };
 
   return (
@@ -192,26 +176,14 @@ export default function UserAddressSheet({
           className="h-7 min-h-7 px-2 text-xs sm:h-8 sm:min-h-8 sm:px-3 sm:text-sm"
           {...register("pincode", {
             onChange: (event) => {
-              setPincode(event.target.value);
+              const next = event.target.value.replace(/\D/g, "").slice(0, 6);
+              event.target.value = next;
+              setValue("pincode", next);
+              setPincode(next);
             },
           })}
         />
       </InputWrapper>
-
-      <Controller
-        name="area"
-        control={control}
-        render={({ field }) => (
-          <UserAddressAreaField
-            areas={areas}
-            isLoading={isLookingUp}
-            pincode={pincode}
-            value={field.value}
-            error={errors.area?.message}
-            onChange={(nextArea) => handleAreaChange(nextArea, field.onChange)}
-          />
-        )}
-      />
 
       <InputWrapper label="City *" error={errors.city?.message}>
         <Input

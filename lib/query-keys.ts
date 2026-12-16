@@ -46,8 +46,8 @@ export const queryKeys = Object.freeze({
   },
   userAddresses: {
     all: [["user-addresses"]] as QueryKey[],
-    list: (params: GetUserAddressesParams) =>
-      ["user-addresses", "list", params] as const,
+    list: (userId: string, params: GetUserAddressesParams) =>
+      ["user-addresses", "list", userId, params] as const,
   },
   roles: {
     all: [["roles"]] as QueryKey[],

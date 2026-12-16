@@ -7,12 +7,14 @@ import type { UserAddress } from "@/types/user-addresses";
 import { useDeleteUserAddress } from "../hooks/use-delete-user-address";
 
 interface IProps {
+  userId: string;
   address: UserAddress;
   setOpen: (open: boolean) => void;
   onDeleted?: () => void;
 }
 
 export default function ConfirmDeleteUserAddressDialog({
+  userId,
   address,
   setOpen,
   onDeleted,
@@ -34,7 +36,9 @@ export default function ConfirmDeleteUserAddressDialog({
         variant: "destructive",
         isLoading,
         onClick: () => {
-          void deleteUserAddress({ id: address.id }).catch(() => undefined);
+          void deleteUserAddress({ userId, id: address.id }).catch(
+            () => undefined,
+          );
         },
       }}
     >

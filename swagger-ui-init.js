@@ -513,7 +513,7 @@ window.onload = function() {
           ]
         },
         "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name, email, and contact number. `cached` is true when the list was served from cache. Does not include password or mpin.",
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`, plus `isProfileComplete` and multi-select `roleIds`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name, email, and contact number. `cached` is true when the list was served from cache. Does not include password or mpin.",
           "operationId": "UserController_list",
           "parameters": [
             {
@@ -584,6 +584,35 @@ window.onload = function() {
                   "createdAt",
                   "updatedAt"
                 ]
+              }
+            },
+            {
+              "name": "isProfileComplete",
+              "required": false,
+              "in": "query",
+              "description": "Filter by profile completion. True only when the user has a full name and a default address.",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "roleIds",
+              "required": false,
+              "in": "query",
+              "description": "Multi-select filter: match users with any of these role ids.",
+              "schema": {
+                "example": [
+                  "11111111-1111-1111-1111-111111111111"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
               }
             },
             {
@@ -1849,6 +1878,7 @@ window.onload = function() {
       },
       "/auth/verify-otp": {
         "post": {
+          "description": "Issues tokens for an existing active user. A contact number with no account creates an end user (empty name, no email, role slug end-user) and then issues tokens.",
           "operationId": "AuthOtpController_verifyOtp",
           "parameters": [
             {
@@ -2425,10 +2455,19 @@ window.onload = function() {
           ]
         }
       },
-      "/user-addresses": {
+      "/users/{userId}/user-addresses": {
         "post": {
+          "description": "The first address is always set as default. Sending `isDefault: true` on a later address clears the previous default so exactly one default remains.",
           "operationId": "UserAddressController_create",
           "parameters": [
+            {
+              "name": "userId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
             {
               "name": "X-Source",
               "in": "header",
@@ -2495,8 +2534,8 @@ window.onload = function() {
                     }
                   },
                   "home": {
-                    "summary": "Home address",
-                    "description": "Residential address; addressName defaults to Home.",
+                    "summary": "Home address (non-default)",
+                    "description": "Residential address; addressName defaults to Home. isDefault false keeps an existing default unchanged. If this is the user's first address, it becomes default anyway.",
                     "value": {
                       "address": "12 Rose Villa, MG Road",
                       "pincode": "411001",
@@ -2511,7 +2550,7 @@ window.onload = function() {
                   },
                   "other": {
                     "summary": "Custom label (OTHER)",
-                    "description": "addressName is required when addressType is OTHER.",
+                    "description": "addressName is required when addressType is OTHER. Omitting isDefault leaves the current default unchanged (unless this is the first address).",
                     "value": {
                       "address": "Warehouse Gate 3, Industrial Area",
                       "pincode": "382405",
@@ -2560,7 +2599,7 @@ window.onload = function() {
               "bearer": []
             }
           ],
-          "summary": "Create a user address for the authenticated user",
+          "summary": "Create an address for a user",
           "tags": [
             "User Addresses"
           ]
@@ -2569,6 +2608,14 @@ window.onload = function() {
           "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches address, city, state, pincode, receiverName, receiverContact, gstNumber, and addressName. `cached` is true when the list was served from cache.",
           "operationId": "UserAddressController_list",
           "parameters": [
+            {
+              "name": "userId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
             {
               "name": "page",
               "required": false,
@@ -2724,18 +2771,26 @@ window.onload = function() {
               "bearer": []
             }
           ],
-          "summary": "List addresses for the authenticated user",
+          "summary": "List addresses for a user",
           "tags": [
             "User Addresses"
           ]
         }
       },
-      "/user-addresses/{id}": {
+      "/users/{userId}/user-addresses/{addressId}": {
         "get": {
           "operationId": "UserAddressController_findById",
           "parameters": [
             {
-              "name": "id",
+              "name": "userId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "addressId",
               "required": true,
               "in": "path",
               "schema": {
@@ -2815,16 +2870,25 @@ window.onload = function() {
               "bearer": []
             }
           ],
-          "summary": "Get an address by id for the authenticated user",
+          "summary": "Get a user address by id",
           "tags": [
             "User Addresses"
           ]
         },
         "put": {
+          "description": "Setting `isDefault: true` clears any previous default. Setting `isDefault: false` on the current default is rejected; use PUT /users/:userId/user-addresses/:addressId/default on another address instead.",
           "operationId": "UserAddressController_updatePut",
           "parameters": [
             {
-              "name": "id",
+              "name": "userId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "addressId",
               "required": true,
               "in": "path",
               "schema": {
@@ -2897,7 +2961,8 @@ window.onload = function() {
                     }
                   },
                   "replaceHome": {
-                    "summary": "Replace — home address",
+                    "summary": "Replace — home address (keep non-default)",
+                    "description": "isDefault false is only valid when this address is not already the default. To change default, send isDefault true or call PUT /users/:userId/user-addresses/:addressId/default.",
                     "value": {
                       "address": "14 Rose Villa, MG Road",
                       "pincode": "411001",
@@ -2919,6 +2984,7 @@ window.onload = function() {
                   },
                   "patchDefault": {
                     "summary": "Partial — set default",
+                    "description": "Sets this address as default and clears the previous default for the same user.",
                     "value": {
                       "isDefault": true
                     }
@@ -2965,10 +3031,19 @@ window.onload = function() {
           ]
         },
         "patch": {
+          "description": "Setting `isDefault: true` clears any previous default. Setting `isDefault: false` on the current default is rejected; use PUT /users/:userId/user-addresses/:addressId/default on another address instead.",
           "operationId": "UserAddressController_updatePatch",
           "parameters": [
             {
-              "name": "id",
+              "name": "userId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "addressId",
               "required": true,
               "in": "path",
               "schema": {
@@ -3041,7 +3116,8 @@ window.onload = function() {
                     }
                   },
                   "replaceHome": {
-                    "summary": "Replace — home address",
+                    "summary": "Replace — home address (keep non-default)",
+                    "description": "isDefault false is only valid when this address is not already the default. To change default, send isDefault true or call PUT /users/:userId/user-addresses/:addressId/default.",
                     "value": {
                       "address": "14 Rose Villa, MG Road",
                       "pincode": "411001",
@@ -3063,6 +3139,7 @@ window.onload = function() {
                   },
                   "patchDefault": {
                     "summary": "Partial — set default",
+                    "description": "Sets this address as default and clears the previous default for the same user.",
                     "value": {
                       "isDefault": true
                     }
@@ -3109,10 +3186,19 @@ window.onload = function() {
           ]
         },
         "delete": {
+          "description": "The default address cannot be deleted. Set another address as default first, then delete this one.",
           "operationId": "UserAddressController_remove",
           "parameters": [
             {
-              "name": "id",
+              "name": "userId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "addressId",
               "required": true,
               "in": "path",
               "schema": {
@@ -3198,12 +3284,20 @@ window.onload = function() {
           ]
         }
       },
-      "/user-addresses/{id}/status": {
+      "/users/{userId}/user-addresses/{addressId}/status": {
         "put": {
           "operationId": "UserAddressController_updateStatus",
           "parameters": [
             {
-              "name": "id",
+              "name": "userId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "addressId",
               "required": true,
               "in": "path",
               "schema": {
@@ -3289,12 +3383,21 @@ window.onload = function() {
           ]
         }
       },
-      "/user-addresses/{id}/default": {
+      "/users/{userId}/user-addresses/{addressId}/default": {
         "put": {
+          "description": "Marks this address as default and clears `isDefault` on every other address for the same user.",
           "operationId": "UserAddressController_setDefault",
           "parameters": [
             {
-              "name": "id",
+              "name": "userId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "addressId",
               "required": true,
               "in": "path",
               "schema": {
@@ -13116,7 +13219,7 @@ window.onload = function() {
             "isProfileComplete": {
               "type": "boolean",
               "example": false,
-              "description": "True after full name and at least one address."
+              "description": "True after full name and at least one address marked as default."
             },
             "isActive": {
               "type": "boolean"
@@ -13351,7 +13454,7 @@ window.onload = function() {
             "isProfileComplete": {
               "type": "boolean",
               "example": false,
-              "description": "True after full name and at least one address."
+              "description": "True after full name and at least one address marked as default."
             },
             "isActive": {
               "type": "boolean"
@@ -13599,7 +13702,7 @@ window.onload = function() {
             "isProfileComplete": {
               "type": "boolean",
               "example": false,
-              "description": "True after full name and at least one address."
+              "description": "True after full name and at least one address marked as default."
             }
           },
           "required": [
@@ -13992,7 +14095,8 @@ window.onload = function() {
             },
             "isDefault": {
               "type": "boolean",
-              "example": false
+              "example": false,
+              "description": "When true, this address becomes the only default (any previous default is cleared). The first address for a user is always default, even if this is omitted or false."
             }
           },
           "required": [
@@ -14066,7 +14170,8 @@ window.onload = function() {
             },
             "isDefault": {
               "type": "boolean",
-              "example": false
+              "example": false,
+              "description": "When true, this address becomes the only default (any previous default is cleared). The first address for a user is always default, even if this is omitted or false."
             }
           },
           "required": [
@@ -14140,7 +14245,8 @@ window.onload = function() {
             },
             "isDefault": {
               "type": "boolean",
-              "example": false
+              "example": false,
+              "description": "When true, this address becomes the only default (any previous default is cleared). The first address for a user is always default, even if this is omitted or false."
             }
           }
         },
