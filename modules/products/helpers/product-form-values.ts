@@ -30,6 +30,7 @@ export function toProductDetailsFormValues(
     adSellUnitId: product.adSellUnitId ?? "",
     conversionRate: product.conversionRate ?? null,
     rate: product.rate ?? null,
+    mrp: product.mrp ?? null,
     shortDescription: product.shortDescription ?? "",
     description: product.description ?? "",
     returnRefundPolicy: product.returnRefundPolicy ?? "",

@@ -435,6 +435,7 @@ window.onload = function() {
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
+                      "locationPincode": "400001",
                       "password": "Password@123"
                     }
                   },
@@ -446,6 +447,7 @@ window.onload = function() {
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
+                      "locationPincode": "400001",
                       "mpin": "1234"
                     }
                   },
@@ -457,6 +459,7 @@ window.onload = function() {
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
+                      "locationPincode": "400001",
                       "password": "Password@123",
                       "mpin": "1234"
                     }
@@ -468,7 +471,8 @@ window.onload = function() {
                       "name": "Platform Admin",
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
-                      "roleId": "11111111-1111-1111-1111-111111111111"
+                      "roleId": "11111111-1111-1111-1111-111111111111",
+                      "locationPincode": null
                     }
                   }
                 }
@@ -590,7 +594,7 @@ window.onload = function() {
               "name": "isProfileComplete",
               "required": false,
               "in": "query",
-              "description": "Filter by profile completion. True only when the user has a full name and a default address.",
+              "description": "Filter by profile completion. True when the user name is non-empty.",
               "schema": {
                 "example": true,
                 "type": "boolean"
@@ -863,7 +867,8 @@ window.onload = function() {
                       "name": "Platform Admin",
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
-                      "roleId": "11111111-1111-1111-1111-111111111111"
+                      "roleId": "11111111-1111-1111-1111-111111111111",
+                      "locationPincode": "400001"
                     }
                   },
                   "mpin": {
@@ -874,6 +879,7 @@ window.onload = function() {
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
+                      "locationPincode": "400001",
                       "mpin": "5678"
                     }
                   },
@@ -882,6 +888,13 @@ window.onload = function() {
                     "description": "PATCH example: update MPIN without other fields.",
                     "value": {
                       "mpin": "5678"
+                    }
+                  },
+                  "locationPincode": {
+                    "summary": "Partial update — location pincode",
+                    "description": "PATCH example: set locationPincode without other fields.",
+                    "value": {
+                      "locationPincode": "400001"
                     }
                   }
                 }
@@ -993,7 +1006,8 @@ window.onload = function() {
                       "name": "Platform Admin",
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
-                      "roleId": "11111111-1111-1111-1111-111111111111"
+                      "roleId": "11111111-1111-1111-1111-111111111111",
+                      "locationPincode": "400001"
                     }
                   },
                   "mpin": {
@@ -1004,6 +1018,7 @@ window.onload = function() {
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
+                      "locationPincode": "400001",
                       "mpin": "5678"
                     }
                   },
@@ -1012,6 +1027,13 @@ window.onload = function() {
                     "description": "PATCH example: update MPIN without other fields.",
                     "value": {
                       "mpin": "5678"
+                    }
+                  },
+                  "locationPincode": {
+                    "summary": "Partial update — location pincode",
+                    "description": "PATCH example: set locationPincode without other fields.",
+                    "value": {
+                      "locationPincode": "400001"
                     }
                   }
                 }
@@ -1327,6 +1349,7 @@ window.onload = function() {
       },
       "/auth/me": {
         "get": {
+          "description": "Returns the signed-in user, including locationPincode and the default address when one is set.",
           "operationId": "AuthSessionController_me",
           "parameters": [
             {
@@ -9003,6 +9026,7 @@ window.onload = function() {
                       "adSellUnitId": "44444444-4444-4444-4444-444444444444",
                       "conversionRate": 1000,
                       "rate": 55000,
+                      "mrp": 62000,
                       "shortDescription": "High-grade TMT for construction.",
                       "description": "Full product description for catalog detail pages.",
                       "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
@@ -9047,6 +9071,7 @@ window.onload = function() {
                       "adSellUnitId": "44444444-4444-4444-4444-444444444444",
                       "conversionRate": 1000,
                       "rate": 55000,
+                      "mrp": 62000,
                       "shortDescription": "High-grade TMT for construction.",
                       "description": "Full product description for catalog detail pages.",
                       "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
@@ -9081,7 +9106,8 @@ window.onload = function() {
                       "customerBuyUnitId": "33333333-3333-3333-3333-333333333333",
                       "adSellUnitId": "44444444-4444-4444-4444-444444444444",
                       "conversionRate": 1000,
-                      "rate": 55000
+                      "rate": 55000,
+                      "mrp": 62000
                     }
                   },
                   "nameAndCategory": {
@@ -9534,6 +9560,7 @@ window.onload = function() {
                       "adSellUnitId": "44444444-4444-4444-4444-444444444444",
                       "conversionRate": 1000,
                       "rate": 55000,
+                      "mrp": 62000,
                       "shortDescription": "High-grade TMT for construction.",
                       "description": "Full product description for catalog detail pages.",
                       "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours."
@@ -13216,10 +13243,15 @@ window.onload = function() {
               "nullable": true,
               "example": "11111111-1111-1111-1111-111111111111"
             },
+            "locationPincode": {
+              "type": "string",
+              "example": "400001",
+              "nullable": true
+            },
             "isProfileComplete": {
               "type": "boolean",
               "example": false,
-              "description": "True after full name and at least one address marked as default."
+              "description": "True when name is non-empty."
             },
             "isActive": {
               "type": "boolean"
@@ -13249,6 +13281,7 @@ window.onload = function() {
             "contactNo",
             "email",
             "roleId",
+            "locationPincode",
             "isProfileComplete",
             "isActive",
             "createdBy",
@@ -13278,6 +13311,12 @@ window.onload = function() {
               "format": "uuid",
               "nullable": true,
               "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "locationPincode": {
+              "type": "object",
+              "example": "400001",
+              "nullable": true,
+              "description": "Optional location pincode. Null when omitted. Must be a 6-digit Indian pincode when set."
             },
             "password": {
               "type": "string",
@@ -13319,6 +13358,12 @@ window.onload = function() {
               "nullable": true,
               "example": "11111111-1111-1111-1111-111111111111"
             },
+            "locationPincode": {
+              "type": "object",
+              "example": "400001",
+              "nullable": true,
+              "description": "Optional location pincode. Null when omitted. Must be a 6-digit Indian pincode when set."
+            },
             "mpin": {
               "type": "string",
               "example": "1234",
@@ -13351,6 +13396,12 @@ window.onload = function() {
               "format": "uuid",
               "nullable": true,
               "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "locationPincode": {
+              "type": "object",
+              "example": "400001",
+              "nullable": true,
+              "description": "Optional location pincode. Null when omitted. Must be a 6-digit Indian pincode when set."
             },
             "mpin": {
               "type": "string",
@@ -13427,6 +13478,111 @@ window.onload = function() {
             "updatedAt"
           ]
         },
+        "UserAddressResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "userId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "address": {
+              "type": "string",
+              "example": "221B Baker Street, Near City Mall"
+            },
+            "pincode": {
+              "type": "string",
+              "example": "400001"
+            },
+            "city": {
+              "type": "string",
+              "example": "Mumbai"
+            },
+            "state": {
+              "type": "string",
+              "example": "Maharashtra"
+            },
+            "country": {
+              "type": "string",
+              "example": "India"
+            },
+            "receiverName": {
+              "type": "string",
+              "example": "Rahul Sharma"
+            },
+            "receiverContact": {
+              "type": "string",
+              "example": "9876543210"
+            },
+            "addressType": {
+              "type": "string",
+              "enum": [
+                "HOME",
+                "WORK",
+                "SITE",
+                "OTHER"
+              ],
+              "example": "HOME"
+            },
+            "addressName": {
+              "type": "string",
+              "example": "Home"
+            },
+            "gstNumber": {
+              "type": "string",
+              "nullable": true,
+              "example": "27AAPFU0939F1ZV"
+            },
+            "isDefault": {
+              "type": "boolean",
+              "example": false
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "userId",
+            "address",
+            "pincode",
+            "city",
+            "state",
+            "country",
+            "receiverName",
+            "receiverContact",
+            "addressType",
+            "addressName",
+            "gstNumber",
+            "isDefault",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
         "AuthProfileResponseDto": {
           "type": "object",
           "properties": {
@@ -13451,10 +13607,25 @@ window.onload = function() {
                 }
               ]
             },
+            "locationPincode": {
+              "type": "string",
+              "example": "400001",
+              "nullable": true
+            },
+            "defaultAddress": {
+              "nullable": true,
+              "description": "The user address marked as default, or null when none is set.",
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/UserAddressResponseDto"
+                }
+              ]
+            },
             "isProfileComplete": {
               "type": "boolean",
               "example": false,
-              "description": "True after full name and at least one address marked as default."
+              "description": "True when name is non-empty."
             },
             "isActive": {
               "type": "boolean"
@@ -13483,6 +13654,8 @@ window.onload = function() {
             "name",
             "contactNo",
             "role",
+            "locationPincode",
+            "defaultAddress",
             "isProfileComplete",
             "isActive",
             "createdBy",
@@ -13702,7 +13875,7 @@ window.onload = function() {
             "isProfileComplete": {
               "type": "boolean",
               "example": false,
-              "description": "True after full name and at least one address marked as default."
+              "description": "True when name is non-empty."
             }
           },
           "required": [
@@ -13923,111 +14096,6 @@ window.onload = function() {
             "completedAt",
             "orders",
             "timeline",
-            "isActive",
-            "createdBy",
-            "updatedBy",
-            "createdAt",
-            "updatedAt"
-          ]
-        },
-        "UserAddressResponseDto": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "userId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "address": {
-              "type": "string",
-              "example": "221B Baker Street, Near City Mall"
-            },
-            "pincode": {
-              "type": "string",
-              "example": "400001"
-            },
-            "city": {
-              "type": "string",
-              "example": "Mumbai"
-            },
-            "state": {
-              "type": "string",
-              "example": "Maharashtra"
-            },
-            "country": {
-              "type": "string",
-              "example": "India"
-            },
-            "receiverName": {
-              "type": "string",
-              "example": "Rahul Sharma"
-            },
-            "receiverContact": {
-              "type": "string",
-              "example": "9876543210"
-            },
-            "addressType": {
-              "type": "string",
-              "enum": [
-                "HOME",
-                "WORK",
-                "SITE",
-                "OTHER"
-              ],
-              "example": "HOME"
-            },
-            "addressName": {
-              "type": "string",
-              "example": "Home"
-            },
-            "gstNumber": {
-              "type": "string",
-              "nullable": true,
-              "example": "27AAPFU0939F1ZV"
-            },
-            "isDefault": {
-              "type": "boolean",
-              "example": false
-            },
-            "isActive": {
-              "type": "boolean"
-            },
-            "createdBy": {
-              "type": "string",
-              "nullable": true,
-              "format": "uuid"
-            },
-            "updatedBy": {
-              "type": "string",
-              "nullable": true,
-              "format": "uuid"
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "updatedAt": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "id",
-            "userId",
-            "address",
-            "pincode",
-            "city",
-            "state",
-            "country",
-            "receiverName",
-            "receiverContact",
-            "addressType",
-            "addressName",
-            "gstNumber",
-            "isDefault",
             "isActive",
             "createdBy",
             "updatedBy",
@@ -15169,6 +15237,18 @@ window.onload = function() {
               "nullable": true,
               "description": "Base product rate."
             },
+            "mrp": {
+              "type": "number",
+              "example": 62000,
+              "nullable": true,
+              "description": "Maximum retail price."
+            },
+            "discountAmount": {
+              "type": "number",
+              "example": 7000,
+              "nullable": true,
+              "description": "Calculated as mrp - rate. Null when mrp or rate is null. Not stored."
+            },
             "description": {
               "type": "string",
               "example": "Full product description for catalog detail pages.",
@@ -15237,6 +15317,8 @@ window.onload = function() {
             "adSellUnit",
             "conversionRate",
             "rate",
+            "mrp",
+            "discountAmount",
             "description",
             "shortDescription",
             "returnRefundPolicy",
@@ -15332,6 +15414,18 @@ window.onload = function() {
               "nullable": true,
               "description": "Base product rate."
             },
+            "mrp": {
+              "type": "number",
+              "example": 62000,
+              "nullable": true,
+              "description": "Maximum retail price."
+            },
+            "discountAmount": {
+              "type": "number",
+              "example": 7000,
+              "nullable": true,
+              "description": "Calculated as mrp - rate. Null when mrp or rate is null. Not stored."
+            },
             "description": {
               "type": "string",
               "example": "Full product description for catalog detail pages.",
@@ -15400,6 +15494,8 @@ window.onload = function() {
             "adSellUnit",
             "conversionRate",
             "rate",
+            "mrp",
+            "discountAmount",
             "description",
             "shortDescription",
             "returnRefundPolicy",
@@ -15506,6 +15602,12 @@ window.onload = function() {
               "example": 55000,
               "nullable": true,
               "description": "Optional. Base product rate. Must be zero or greater when set."
+            },
+            "mrp": {
+              "type": "object",
+              "example": 62000,
+              "nullable": true,
+              "description": "Optional. Maximum retail price. Must be zero or greater when set."
             },
             "description": {
               "type": "object",
@@ -15615,6 +15717,12 @@ window.onload = function() {
               "example": 55000,
               "nullable": true,
               "description": "Optional. Base product rate. Must be zero or greater when set."
+            },
+            "mrp": {
+              "type": "object",
+              "example": 62000,
+              "nullable": true,
+              "description": "Optional. Maximum retail price. Must be zero or greater when set."
             },
             "description": {
               "type": "object",

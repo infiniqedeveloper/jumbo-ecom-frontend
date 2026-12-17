@@ -54,6 +54,8 @@ export interface Product {
   adSellUnit: Unit | null;
   conversionRate: number | null;
   rate: number | null;
+  mrp: number | null;
+  discountAmount: number | null;
   description: string | null;
   shortDescription: string | null;
   returnRefundPolicy: string | null;
@@ -81,6 +83,7 @@ export interface CreateProductRequest {
   adSellUnitId?: string;
   conversionRate?: number | null;
   rate?: number | null;
+  mrp?: number | null;
   shortDescription?: string | null;
   description?: string | null;
   returnRefundPolicy?: string | null;
@@ -102,6 +105,7 @@ export interface UpdateProductRequest {
   adSellUnitId?: string;
   conversionRate?: number | null;
   rate?: number | null;
+  mrp?: number | null;
   shortDescription?: string | null;
   description?: string | null;
   returnRefundPolicy?: string | null;

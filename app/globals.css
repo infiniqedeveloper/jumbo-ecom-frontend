@@ -241,6 +241,89 @@ body {
   animation: address-default-shine 2.2s ease-in-out infinite;
 }
 
+@keyframes product-discount-badge-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes product-discount-badge-icon {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(-12deg) scale(1.15);
+  }
+}
+
+.product-discount-badge {
+  transform-origin: center;
+  animation: product-discount-badge-pop 1.8s ease-in-out infinite;
+}
+
+.product-discount-badge-icon {
+  transform-origin: center;
+  animation: product-discount-badge-icon 1.8s ease-in-out infinite;
+}
+
+.product-discount-badge-shine {
+  animation: address-default-shine 2.2s ease-in-out infinite;
+}
+
+@keyframes product-rate-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes product-mrp-strike {
+  from {
+    transform: translateY(-50%) scaleX(0);
+  }
+  to {
+    transform: translateY(-50%) scaleX(1);
+  }
+}
+
+@keyframes product-mrp-strike-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.product-rate-reveal {
+  animation: product-rate-reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.product-mrp-strike {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform: translateY(-50%) scaleX(1);
+  transform-origin: left center;
+  border-radius: 999px;
+  background: currentColor;
+  animation:
+    product-mrp-strike 2.4s cubic-bezier(0.22, 1, 0.36, 1) both,
+    product-mrp-strike-pulse 2.4s ease-in-out 2.4s infinite;
+}
+
 @keyframes icon-tooltip-pulse {
   0%,
   100% {
@@ -263,6 +346,11 @@ body {
   .banner-image-shine,
   .address-default-star,
   .address-default-shine,
+  .product-discount-badge,
+  .product-discount-badge-icon,
+  .product-discount-badge-shine,
+  .product-rate-reveal,
+  .product-mrp-strike,
   .icon-tooltip-icon {
     animation: none;
   }

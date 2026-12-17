@@ -45,6 +45,7 @@ const EMPTY_DETAILS: ProductDetailsFormValues = {
   adSellUnitId: "",
   conversionRate: null,
   rate: null,
+  mrp: null,
   shortDescription: "",
   description: "",
   returnRefundPolicy: "",

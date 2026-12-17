@@ -18,6 +18,7 @@ export interface SavedProductDetails {
   adSellUnitId: string;
   conversionRate: number | null;
   rate: number | null;
+  mrp: number | null;
   shortDescription: string;
   description: string;
   returnRefundPolicy: string;
@@ -52,6 +53,7 @@ export function toSavedProductDetails(
     | "adSellUnitId"
     | "conversionRate"
     | "rate"
+    | "mrp"
     | "shortDescription"
     | "description"
     | "returnRefundPolicy"
@@ -74,6 +76,7 @@ export function toSavedProductDetails(
       ? toOptionalNumber(values.conversionRate)
       : null,
     rate: toOptionalNumber(values.rate),
+    mrp: toOptionalNumber(values.mrp),
     shortDescription: toOptionalText(values.shortDescription) ?? "",
     description: toOptionalRichText(values.description) ?? "",
     returnRefundPolicy: toOptionalRichText(values.returnRefundPolicy) ?? "",

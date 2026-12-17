@@ -60,6 +60,7 @@ export async function saveProduct({
       ? toOptionalNumber(values.conversionRate)
       : null,
     rate: toOptionalNumber(values.rate),
+    mrp: toOptionalNumber(values.mrp),
     shortDescription: toOptionalText(values.shortDescription),
     description: toOptionalRichText(values.description),
     returnRefundPolicy: toOptionalRichText(values.returnRefundPolicy),

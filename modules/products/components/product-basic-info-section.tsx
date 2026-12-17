@@ -85,6 +85,20 @@ export default function ProductBasicInfoSection({
             })}
           />
         </InputWrapper>
+        <InputWrapper label="MRP" error={errors.mrp?.message}>
+          <Input
+            size="sm"
+            type="number"
+            min={0}
+            placeholder="e.g., 62000"
+            disabled={disabled}
+            className={FIELD_CLASS_NAME}
+            {...register("mrp", {
+              setValueAs: (value) =>
+                value === "" || value === null ? null : Number(value),
+            })}
+          />
+        </InputWrapper>
         <InputWrapper
           label="Short Description"
           error={errors.shortDescription?.message}

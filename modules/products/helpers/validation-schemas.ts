@@ -72,6 +72,16 @@ export const productDetailsSchema = yup.object({
     .nullable()
     .required("Rate is required.")
     .min(0, "Rate cannot be negative."),
+  mrp: yup
+    .number()
+    .transform((value, originalValue) =>
+      originalValue === "" || originalValue === null || Number.isNaN(value)
+        ? null
+        : value,
+    )
+    .nullable()
+    .defined()
+    .min(0, "MRP cannot be negative."),
   shortDescription: yup
     .string()
     .trim()
@@ -203,6 +213,7 @@ export interface ProductDetailsFormValues {
   adSellUnitId: string;
   conversionRate: number | null;
   rate: number | null;
+  mrp: number | null;
   shortDescription: string;
   description: string;
   returnRefundPolicy: string;

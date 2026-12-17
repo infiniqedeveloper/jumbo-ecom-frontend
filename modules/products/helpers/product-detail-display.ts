@@ -18,6 +18,26 @@ export function sortActiveByOrder<
     .sort((left, right) => left.sortOrder - right.sortOrder);
 }
 
+export function getProductDiscount(
+  mrp: number | null | undefined,
+  discountAmount: number | null | undefined,
+) {
+  if (
+    mrp === null ||
+    mrp === undefined ||
+    discountAmount === null ||
+    discountAmount === undefined ||
+    !Number.isFinite(mrp) ||
+    !Number.isFinite(discountAmount) ||
+    mrp <= 0 ||
+    discountAmount <= 0
+  ) {
+    return null;
+  }
+
+  return discountAmount;
+}
+
 export function formatProductRate(value: number | null | undefined) {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return "";

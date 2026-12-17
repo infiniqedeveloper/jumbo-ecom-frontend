@@ -109,6 +109,7 @@ export default function ProductDetailsForm({
     setValue("brandId", nextFormValues.brandId);
     setValue("conversionRate", nextFormValues.conversionRate);
     setValue("rate", nextFormValues.rate);
+    setValue("mrp", nextFormValues.mrp);
     setValue("shortDescription", nextFormValues.shortDescription);
     setValue("description", nextFormValues.description);
     setValue("returnRefundPolicy", nextFormValues.returnRefundPolicy);

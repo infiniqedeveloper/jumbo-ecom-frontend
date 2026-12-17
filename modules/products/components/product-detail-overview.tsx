@@ -1,9 +1,12 @@
 import EmptyValue from "@/components/common/empty-value";
+import ProductDetailDiscountBadge from "@/modules/products/components/product-detail-discount-badge";
+import ProductDetailStruckPrice from "@/modules/products/components/product-detail-struck-price";
 import ProductDetailField from "@/modules/products/components/product-detail-field";
 import ProductDetailRelation from "@/modules/products/components/product-detail-relation";
 import {
   displayProductValue,
   formatProductRate,
+  getProductDiscount,
 } from "@/modules/products/helpers/product-detail-display";
 import { getRelatedImageSources } from "@/modules/products/helpers/related-image";
 import type { Product } from "@/types/products";
@@ -16,6 +19,9 @@ export default function ProductDetailOverview({ product }: IProps) {
   const shortDescription = product.shortDescription?.trim();
   const categoryName = product.category?.name ?? "";
   const brandName = product.brand?.name ?? "";
+  const rate = formatProductRate(product.rate);
+  const mrp = formatProductRate(product.mrp);
+  const discount = getProductDiscount(product.mrp, product.discountAmount);
 
   return (
     <section className="flex min-w-0 flex-col bg-card">
@@ -24,12 +30,18 @@ export default function ProductDetailOverview({ product }: IProps) {
           <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
             Rate
           </p>
-          <div className="mt-1">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <EmptyValue
-              value={formatProductRate(product.rate)}
+              value={rate}
               emptyLabel="No rate"
-              className="text-2xl font-semibold tracking-tight sm:text-3xl"
+              className={
+                rate && mrp
+                  ? "product-rate-reveal inline-block text-2xl font-semibold tracking-tight sm:text-3xl"
+                  : "text-2xl font-semibold tracking-tight sm:text-3xl"
+              }
             />
+            {mrp ? <ProductDetailStruckPrice value={mrp} /> : null}
+            {discount ? <ProductDetailDiscountBadge amount={discount} /> : null}
           </div>
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
