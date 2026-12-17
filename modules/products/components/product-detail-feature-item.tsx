@@ -24,11 +24,15 @@ export default function ProductDetailFeatureItem({
         />
       </div>
       <div className="min-w-0">
-        <EmptyValue value={title} emptyLabel="No title" className="font-semibold" />
+        <EmptyValue
+          value={title}
+          emptyLabel="No title"
+          className="block font-semibold"
+        />
         <EmptyValue
           value={description}
           emptyLabel="No description"
-          className="mt-0.5 text-xs leading-relaxed text-muted-foreground"
+          className="mt-0.5 block text-xs leading-relaxed text-muted-foreground"
         />
       </div>
     </div>

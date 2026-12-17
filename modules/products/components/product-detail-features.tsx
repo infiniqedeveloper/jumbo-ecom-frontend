@@ -22,7 +22,7 @@ export default function ProductDetailFeatures({ features }: IProps) {
           {items.map((item) => (
             <ProductDetailFeatureItem
               key={item.id}
-              icon={item.icon}
+              icon={item.icon ?? ""}
               title={item.shortTitle}
               description={item.shortDescription}
             />

@@ -7,15 +7,9 @@ import type { Product } from "@/types/products";
 
 interface IProps {
   product: Product;
-  categoryName: string;
-  brandName: string;
 }
 
-export default function ProductDetailTab({
-  product,
-  categoryName,
-  brandName,
-}: IProps) {
+export default function ProductDetailTab({ product }: IProps) {
   return (
     <div className="flex min-w-0 flex-col">
       <div className="grid min-w-0 items-stretch border-b border-border lg:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] xl:grid-cols-[minmax(280px,400px)_minmax(0,1fr)]">
@@ -23,11 +17,7 @@ export default function ProductDetailTab({
           images={product.images ?? []}
           productName={product.productName}
         />
-        <ProductDetailOverview
-          product={product}
-          categoryName={categoryName}
-          brandName={brandName}
-        />
+        <ProductDetailOverview product={product} />
       </div>
       <div className="grid min-w-0 items-stretch border-b border-border md:grid-cols-2">
         <ProductDetailSpecs specs={product.specHighlights ?? []} />

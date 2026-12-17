@@ -34,6 +34,7 @@ export const queryKeys = Object.freeze({
     all: [["products"]] as QueryKey[],
     list: (params: GetProductsParams) => ["products", "list", params] as const,
     detail: (productId: string) => ["products", "detail", productId] as const,
+    form: (productId: string) => ["products", "form", productId] as const,
     attributes: (productId: string) =>
       ["products", "attributes", productId] as const,
     variants: (productId: string) =>

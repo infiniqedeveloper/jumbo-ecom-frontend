@@ -17,8 +17,8 @@ import {
   NEW_PRODUCT_ID_STORAGE_KEY,
 } from "@/modules/products/helpers/product-flow-storage";
 import { sortActiveByOrder } from "@/modules/products/helpers/product-detail-display";
+import { formatUnitLabel } from "@/modules/products/helpers/unit-label";
 import { useProductDetail } from "@/modules/products/hooks/use-product-detail";
-import { useProductDetailLookups } from "@/modules/products/hooks/use-product-detail-lookups";
 import { useProductVariants } from "@/modules/products/hooks/use-product-variants";
 import { useProductVariationAttributes } from "@/modules/products/hooks/use-product-variation-attributes";
 import { setLocalStorageItem } from "@/lib/local-storage";
@@ -33,8 +33,6 @@ export default function ProductDetail({ productId }: IProps) {
   const { isAuthenticated } = useAuth();
   const [tab, setTab] = useState<ProductDetailTabValue>("details");
   const { product, isLoading } = useProductDetail(productId, isAuthenticated);
-  const { categoryNames, unitLabels, brandNames } =
-    useProductDetailLookups(isAuthenticated);
   const { attributes, isLoading: isLoadingAttributes } =
     useProductVariationAttributes(productId, isAuthenticated);
   const { variants, isLoading: isLoadingVariants } = useProductVariants(
@@ -56,15 +54,14 @@ export default function ProductDetail({ productId }: IProps) {
     return <ProductDetailMissing />;
   }
 
-  const categoryName = categoryNames.get(product.categoryId) ?? "";
-  const brandName = product.brandId
-    ? (brandNames.get(product.brandId) ?? "")
+  const buyUnit = product.customerBuyUnit
+    ? formatUnitLabel(
+        product.customerBuyUnit.name,
+        product.customerBuyUnit.shortCode,
+      )
     : "";
-  const buyUnit = product.customerBuyUnitId
-    ? (unitLabels.get(product.customerBuyUnitId) ?? "")
-    : "";
-  const sellUnit = product.adSellUnitId
-    ? (unitLabels.get(product.adSellUnitId) ?? "")
+  const sellUnit = product.adSellUnit
+    ? formatUnitLabel(product.adSellUnit.name, product.adSellUnit.shortCode)
     : "";
   const variationCount =
     variants.length || sortActiveByOrder(attributes).length;
@@ -87,11 +84,7 @@ export default function ProductDetail({ productId }: IProps) {
       </div>
       <div className="flex min-w-0 flex-col p-0">
       {tab === "details" ? (
-        <ProductDetailTab
-          product={product}
-          categoryName={categoryName}
-          brandName={brandName}
-        />
+        <ProductDetailTab product={product} />
       ) : null}
       {tab === "variations" ? (
         <ProductDetailVariations

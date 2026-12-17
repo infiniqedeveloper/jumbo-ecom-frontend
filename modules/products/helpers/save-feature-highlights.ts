@@ -1,9 +1,9 @@
 import type { ProductDetailsFormValues } from "@/modules/products/helpers/validation-schemas";
 import {
-  createProductFeatureHighlight,
-  deleteProductFeatureHighlight,
+  replaceProductFeatureHighlights,
   updateProductFeatureHighlight,
 } from "@/services/products";
+import type { ProductFeatureHighlight } from "@/types/products";
 
 function assertSuccess(status: boolean, message: string, fallback: string) {
   if (!status) {
@@ -11,55 +11,63 @@ function assertSuccess(status: boolean, message: string, fallback: string) {
   }
 }
 
+function findSavedFeature(
+  saved: ProductFeatureHighlight[],
+  item: ProductDetailsFormValues["featureHighlights"][number],
+  index: number,
+) {
+  if (item.id) {
+    return saved.find((row) => row.id === item.id);
+  }
+
+  return saved.find((row) => row.sortOrder === index);
+}
+
 export async function saveProductFeatureHighlights(
   productId: string,
   values: ProductDetailsFormValues,
 ) {
-  for (const id of values.removedFeatureHighlightIds) {
-    const deleted = await deleteProductFeatureHighlight(productId, id);
+  const replaced = await replaceProductFeatureHighlights(productId, {
+    items: values.featureHighlights.map((item, index) => ({
+      ...(item.id ? { id: item.id } : {}),
+      shortTitle: item.shortTitle.trim(),
+      shortDescription: item.shortDescription.trim(),
+      sortOrder: index,
+    })),
+  });
 
-    assertSuccess(
-      deleted.status,
-      deleted.message,
-      "Could not remove a feature highlight.",
-    );
-  }
+  assertSuccess(
+    replaced.status,
+    replaced.message,
+    "Could not save feature highlights.",
+  );
+
+  const saved = replaced.data ?? [];
 
   for (const [index, item] of values.featureHighlights.entries()) {
-    const shortTitle = item.shortTitle.trim();
-    const shortDescription = item.shortDescription.trim();
+    if (!(item.icon instanceof File)) continue;
 
-    if (!item.id) {
-      if (!(item.icon instanceof File)) {
-        throw new Error("Feature highlight icon is required.");
-      }
+    const savedItem = findSavedFeature(saved, item, index);
 
-      const created = await createProductFeatureHighlight(productId, {
-        icon: item.icon,
-        shortTitle,
-        shortDescription,
-        sortOrder: index,
-      });
-
-      assertSuccess(
-        created.status,
-        created.message,
-        "Could not create a feature highlight.",
-      );
-      continue;
+    if (!savedItem) {
+      throw new Error("Could not upload a feature highlight icon.");
     }
 
-    const updated = await updateProductFeatureHighlight(productId, item.id, {
-      shortTitle,
-      shortDescription,
-      sortOrder: index,
-      ...(item.icon instanceof File ? { icon: item.icon } : {}),
-    });
+    const updated = await updateProductFeatureHighlight(
+      productId,
+      savedItem.id,
+      {
+        shortTitle: item.shortTitle.trim(),
+        shortDescription: item.shortDescription.trim(),
+        sortOrder: index,
+        icon: item.icon,
+      },
+    );
 
     assertSuccess(
       updated.status,
       updated.message,
-      "Could not update a feature highlight.",
+      "Could not upload a feature highlight icon.",
     );
   }
 }

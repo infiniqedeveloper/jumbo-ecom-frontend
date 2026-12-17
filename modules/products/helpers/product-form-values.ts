@@ -80,7 +80,7 @@ export function toFeatureHighlightFormValues(
       shortTitle: item.shortTitle,
       shortDescription: item.shortDescription,
       icon: null,
-      iconUrl: item.icon,
+      iconUrl: item.icon ?? "",
     }));
 }
 

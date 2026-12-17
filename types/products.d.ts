@@ -1,4 +1,7 @@
 import type { SortOrder } from "@/types/base";
+import type { Brand } from "@/types/brands";
+import type { Category } from "@/types/categories";
+import type { Unit } from "@/types/units";
 
 export interface ProductImage {
   id: string;
@@ -14,7 +17,7 @@ export interface ProductImage {
 export interface ProductFeatureHighlight {
   id: string;
   productId: string;
-  icon: string;
+  icon: string | null;
   shortTitle: string;
   shortDescription: string;
   sortOrder: number;
@@ -42,9 +45,13 @@ export interface Product {
   id: string;
   productName: string;
   categoryId: string;
+  category: Category | null;
   brandId: string | null;
+  brand: Brand | null;
   customerBuyUnitId: string | null;
+  customerBuyUnit: Unit | null;
   adSellUnitId: string | null;
+  adSellUnit: Unit | null;
   conversionRate: number | null;
   rate: number | null;
   description: string | null;
@@ -155,6 +162,17 @@ export interface ProductFeatureHighlightsResponse {
   status: boolean;
   message: string;
   data: ProductFeatureHighlight[];
+}
+
+export interface BulkProductFeatureHighlightItem {
+  id?: string;
+  shortTitle: string;
+  shortDescription: string;
+  sortOrder: number;
+}
+
+export interface BulkReplaceProductFeatureHighlightsRequest {
+  items: BulkProductFeatureHighlightItem[];
 }
 
 export interface CreateProductFeatureHighlightRequest {

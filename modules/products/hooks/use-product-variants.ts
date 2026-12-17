@@ -10,10 +10,12 @@ export function useProductVariants(productId: string, enabled: boolean) {
     queryKey: queryKeys.products.variants(productId),
     queryFn: () => getProductVariants(productId),
     enabled: enabled && Boolean(productId),
+    refetchOnMount: "always",
   });
 
   return {
     variants: query.data?.status ? (query.data.data ?? []) : [],
-    isLoading: query.isPending && query.fetchStatus !== "idle",
+    isLoading:
+      !(enabled && productId) || query.isPending || query.isFetching,
   };
 }

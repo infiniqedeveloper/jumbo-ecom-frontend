@@ -1,23 +1,21 @@
 import EmptyValue from "@/components/common/empty-value";
 import ProductDetailField from "@/modules/products/components/product-detail-field";
+import ProductDetailRelation from "@/modules/products/components/product-detail-relation";
 import {
   displayProductValue,
   formatProductRate,
 } from "@/modules/products/helpers/product-detail-display";
+import { getRelatedImageSources } from "@/modules/products/helpers/related-image";
 import type { Product } from "@/types/products";
 
 interface IProps {
   product: Product;
-  categoryName: string;
-  brandName: string;
 }
 
-export default function ProductDetailOverview({
-  product,
-  categoryName,
-  brandName,
-}: IProps) {
+export default function ProductDetailOverview({ product }: IProps) {
   const shortDescription = product.shortDescription?.trim();
+  const categoryName = product.category?.name ?? "";
+  const brandName = product.brand?.name ?? "";
 
   return (
     <section className="flex min-w-0 flex-col bg-card">
@@ -46,14 +44,19 @@ export default function ProductDetailOverview({
           emptyLabel="No name"
           className="sm:col-span-2"
         />
-        <ProductDetailField
+        <ProductDetailRelation
           label="Category"
-          value={categoryName}
+          name={product.category?.name}
+          description={product.category?.description}
+          imageSources={getRelatedImageSources(product.category?.images)}
           emptyLabel="No category"
+          comingSoon={product.category?.isComingSoon}
         />
-        <ProductDetailField
+        <ProductDetailRelation
           label="Brand"
-          value={brandName}
+          name={product.brand?.name}
+          description={product.brand?.description}
+          imageSources={getRelatedImageSources(product.brand?.images)}
           emptyLabel="No brand"
         />
       </div>

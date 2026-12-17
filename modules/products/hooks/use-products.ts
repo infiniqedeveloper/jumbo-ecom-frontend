@@ -15,10 +15,11 @@ export function useProducts(params: GetProductsParams, enabled: boolean) {
     queryKey: queryKeys.products.list(params),
     queryFn: ({ signal }) => getProducts(params, signal),
     enabled,
+    refetchOnMount: "always",
   });
 
   return {
-    isLoading: enabled ? isFetching && !isStatusUpdating : false,
+    isLoading: !enabled || (isFetching && !isStatusUpdating),
     isPending,
     products: data?.data ?? [],
     total: data?.meta?.total ?? 0,

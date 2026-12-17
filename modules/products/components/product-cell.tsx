@@ -23,12 +23,12 @@ export default function ProductCell({ product }: IProps) {
         <EmptyValue
           value={product.productName}
           emptyLabel="No name"
-          className="font-semibold whitespace-normal"
+          className="block font-semibold whitespace-normal"
         />
         <EmptyValue
           value={shortDescription}
           emptyLabel="No short description"
-          className="text-xs whitespace-normal text-muted-foreground"
+          className="mt-0.5 block text-xs whitespace-normal text-muted-foreground"
         />
       </div>
     </div>

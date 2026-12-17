@@ -1,4 +1,5 @@
 import type {
+  BulkReplaceProductFeatureHighlightsRequest,
   CreateProductFeatureHighlightRequest,
   CreateProductRequest,
   CreateProductVariationAttributesRequest,
@@ -150,6 +151,18 @@ export const getProductFeatureHighlights = async (
 ): Promise<ProductFeatureHighlightsResponse> => {
   const response = await axiosAuth.get<ProductFeatureHighlightsResponse>(
     `/products/${productId}/feature-highlights`,
+  );
+
+  return response.data;
+};
+
+export const replaceProductFeatureHighlights = async (
+  productId: string,
+  payload: BulkReplaceProductFeatureHighlightsRequest,
+): Promise<ProductFeatureHighlightsResponse> => {
+  const response = await axiosAuth.put<ProductFeatureHighlightsResponse>(
+    `/products/${productId}/feature-highlights`,
+    payload,
   );
 
   return response.data;
