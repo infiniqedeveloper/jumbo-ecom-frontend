@@ -13,12 +13,10 @@ export function useProductVariationAttributes(
     queryKey: queryKeys.products.attributes(productId),
     queryFn: () => getProductVariationAttributes(productId),
     enabled: enabled && Boolean(productId),
-    refetchOnMount: "always",
   });
 
   return {
     attributes: query.data?.status ? (query.data.data ?? []) : [],
-    isLoading:
-      !(enabled && productId) || query.isPending || query.isFetching,
+    isLoading: query.isPending && query.fetchStatus !== "idle",
   };
 }

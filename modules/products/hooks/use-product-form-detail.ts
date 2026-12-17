@@ -10,10 +10,9 @@ export function useProductFormDetail(
   enabled: boolean,
 ) {
   const query = useQuery({
-    queryKey: queryKeys.products.form(productId ?? ""),
+    queryKey: queryKeys.products.detail(productId ?? ""),
     queryFn: () => loadProductForm(productId ?? ""),
     enabled: enabled && Boolean(productId),
-    refetchOnMount: "always",
     refetchOnWindowFocus: false,
     retry: false,
   });

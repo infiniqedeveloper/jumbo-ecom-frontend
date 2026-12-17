@@ -20,12 +20,12 @@ export default function BrandCell({ brand }: IProps) {
         <EmptyValue
           value={brand.name}
           emptyLabel="No name"
-          className="font-semibold whitespace-normal"
+          className="block font-semibold whitespace-normal"
         />
         <EmptyValue
           value={hasDescription ? brand.description : ""}
           emptyLabel="No description"
-          className="text-xs whitespace-normal text-muted-foreground"
+          className="mt-0.5 block text-xs whitespace-normal text-muted-foreground"
         />
       </div>
     </div>

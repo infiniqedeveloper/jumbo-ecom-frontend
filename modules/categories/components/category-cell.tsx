@@ -27,12 +27,12 @@ export default function CategoryCell({ category }: IProps) {
         <EmptyValue
           value={category.name}
           emptyLabel="No name"
-          className="font-semibold whitespace-normal"
+          className="block font-semibold whitespace-normal"
         />
         <EmptyValue
           value={hasDescription ? category.description : ""}
           emptyLabel="No description"
-          className="text-xs whitespace-normal text-muted-foreground"
+          className="mt-0.5 block text-xs whitespace-normal text-muted-foreground"
         />
       </div>
     </div>
