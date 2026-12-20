@@ -3,6 +3,10 @@ import type { QueryKey } from "@tanstack/react-query";
 import type { GetBannersParams } from "@/types/banners";
 import type { GetBrandsParams } from "@/types/brands";
 import type { GetCategoriesParams } from "@/types/categories";
+import type {
+  GetProductFilterAttributeNamesParams,
+  GetProductFilterConfigsParams,
+} from "@/types/product-filter-configs";
 import type { GetProductsParams } from "@/types/products";
 import type { GetRolesParams } from "@/types/roles";
 import type { GetUnitsParams } from "@/types/units";
@@ -29,6 +33,15 @@ export const queryKeys = Object.freeze({
     all: [["banners"]] as QueryKey[],
     list: (params: GetBannersParams) => ["banners", "list", params] as const,
     detail: (bannerId: string) => ["banners", "detail", bannerId] as const,
+  },
+  productFilterConfigs: {
+    all: [["product-filter-configs"]] as QueryKey[],
+    list: (params: GetProductFilterConfigsParams) =>
+      ["product-filter-configs", "list", params] as const,
+    attributeNames: (params: GetProductFilterAttributeNamesParams) =>
+      ["product-filter-configs", "attribute-names", params] as const,
+    listingPreview: (params: GetProductFilterAttributeNamesParams) =>
+      ["product-filter-configs", "listing-preview", params] as const,
   },
   products: {
     all: [["products"]] as QueryKey[],

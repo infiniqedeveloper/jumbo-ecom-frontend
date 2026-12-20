@@ -8879,6 +8879,332 @@ window.onload = function() {
           ]
         }
       },
+      "/product-filter-configs": {
+        "post": {
+          "operationId": "ProductFilterConfigController_create",
+          "parameters": [],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProductFilterConfigDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "statusCode": { "type": "number", "example": 201 },
+                      "status": { "type": "boolean", "example": true },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configuration created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [{ "bearer": [] }],
+          "summary": "Create a product filter configuration",
+          "tags": ["Product Filter Configs"]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches scopeName and scopeType. Each item includes related summary objects (`category`, `brand` with `id` + `name` only) and configured items. `cached` is true when the list was served from cache.",
+          "operationId": "ProductFilterConfigController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": { "minimum": 1, "example": 1, "type": "number" }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": { "minimum": 1, "maximum": 100, "example": 10, "type": "number" }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across scopeName and scopeType.",
+              "schema": { "example": "TMT", "type": "string" }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "statusCode": { "type": "number", "example": 200 },
+                      "status": { "type": "boolean", "example": true },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configurations fetched successfully."
+                      },
+                      "cached": { "type": "boolean", "example": false },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [{ "bearer": [] }],
+          "summary": "List product filter configurations",
+          "tags": ["Product Filter Configs"]
+        }
+      },
+      "/product-filter-configs/attribute-names": {
+        "get": {
+          "description": "Returns distinct variation attribute names from products. Pass `categoryId` or `brandId` to limit the names to that scope.",
+          "operationId": "ProductFilterConfigController_listAttributeNames",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": false,
+              "in": "query",
+              "schema": { "type": "string", "format": "uuid" }
+            },
+            {
+              "name": "brandId",
+              "required": false,
+              "in": "query",
+              "schema": { "type": "string", "format": "uuid" }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "statusCode": { "type": "number", "example": 200 },
+                      "status": { "type": "boolean", "example": true },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter attribute names fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterAttributeNamesResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [{ "bearer": [] }],
+          "summary": "List available variation attribute names",
+          "tags": ["Product Filter Configs"]
+        }
+      },
+      "/product-filter-configs/listing-preview": {
+        "get": {
+          "description": "Returns variation attributes and values from products. Pass `categoryId` or `brandId` to limit the preview to that scope.",
+          "operationId": "ProductFilterConfigController_listListingPreview",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": false,
+              "in": "query",
+              "schema": { "type": "string", "format": "uuid" }
+            },
+            {
+              "name": "brandId",
+              "required": false,
+              "in": "query",
+              "schema": { "type": "string", "format": "uuid" }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "statusCode": { "type": "number", "example": 200 },
+                      "status": { "type": "boolean", "example": true },
+                      "message": {
+                        "type": "string",
+                        "example": "Product listing filter preview fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterListingPreviewResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [{ "bearer": [] }],
+          "summary": "Preview product listing filters",
+          "tags": ["Product Filter Configs"]
+        }
+      },
+      "/product-filter-configs/{id}": {
+        "get": {
+          "operationId": "ProductFilterConfigController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": { "type": "string" }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "statusCode": { "type": "number", "example": 200 },
+                      "status": { "type": "boolean", "example": true },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configuration fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [{ "bearer": [] }],
+          "summary": "Get a product filter configuration by id",
+          "tags": ["Product Filter Configs"]
+        },
+        "put": {
+          "operationId": "ProductFilterConfigController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": { "type": "string" }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateProductFilterConfigDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": ""
+            }
+          },
+          "security": [{ "bearer": [] }],
+          "summary": "Replace a product filter configuration",
+          "tags": ["Product Filter Configs"]
+        },
+        "patch": {
+          "operationId": "ProductFilterConfigController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": { "type": "string" }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateProductFilterConfigDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": ""
+            }
+          },
+          "security": [{ "bearer": [] }],
+          "summary": "Partially update a product filter configuration",
+          "tags": ["Product Filter Configs"]
+        },
+        "delete": {
+          "operationId": "ProductFilterConfigController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": { "type": "string" }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": ""
+            }
+          },
+          "security": [{ "bearer": [] }],
+          "summary": "Soft-delete a product filter configuration",
+          "tags": ["Product Filter Configs"]
+        }
+      },
+      "/product-filter-configs/{id}/status": {
+        "put": {
+          "operationId": "ProductFilterConfigController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": { "type": "string" }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": ""
+            }
+          },
+          "security": [{ "bearer": [] }],
+          "summary": "Toggle product filter configuration active status",
+          "tags": ["Product Filter Configs"]
+        }
+      },
       "/units": {
         "post": {
           "operationId": "UnitController_create",
@@ -14781,6 +15107,119 @@ window.onload = function() {
             "contactNo",
             "mpin"
           ]
+        },
+        "CreateProductFilterConfigDto": {
+          "type": "object",
+          "properties": {
+            "scopeType": {
+              "type": "string",
+              "enum": ["category", "brand"],
+              "example": "category"
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "brandId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFilterConfigItemDto"
+              }
+            }
+          },
+          "required": ["scopeType", "items"]
+        },
+        "UpdateProductFilterConfigDto": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFilterConfigItemDto"
+              }
+            }
+          }
+        },
+        "ProductFilterConfigItemDto": {
+          "type": "object",
+          "properties": {
+            "attributeName": { "type": "string", "example": "Diameter" },
+            "sortOrder": { "type": "number", "example": 0 },
+            "isActive": { "type": "boolean", "example": true }
+          },
+          "required": ["attributeName"]
+        },
+        "ProductFilterConfigItemResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "attributeName": { "type": "string", "example": "Diameter" },
+            "sortOrder": { "type": "number", "example": 0 },
+            "isActive": { "type": "boolean", "example": true }
+          },
+          "required": ["id", "attributeName", "sortOrder", "isActive"]
+        },
+        "ProductFilterConfigResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "scopeType": {
+              "type": "string",
+              "enum": ["category", "brand"]
+            },
+            "categoryId": { "type": "string", "format": "uuid", "nullable": true },
+            "category": { "$ref": "#/components/schemas/RelatedNameDto" },
+            "brandId": { "type": "string", "format": "uuid", "nullable": true },
+            "brand": { "$ref": "#/components/schemas/RelatedNameDto" },
+            "scopeName": { "type": "string", "example": "TMT" },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFilterConfigItemResponseDto"
+              }
+            },
+            "isActive": { "type": "boolean" }
+          },
+          "required": ["id", "scopeType", "scopeName", "items", "isActive"]
+        },
+        "ProductFilterAttributeNamesResponseDto": {
+          "type": "object",
+          "properties": {
+            "attributeNames": {
+              "type": "array",
+              "items": { "type": "string" },
+              "example": ["Diameter", "Grade"]
+            }
+          },
+          "required": ["attributeNames"]
+        },
+        "ProductFilterListingPreviewAttributeResponseDto": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "example": "Diameter" },
+            "values": {
+              "type": "array",
+              "items": { "type": "string" },
+              "example": ["8mm", "10mm", "12mm"]
+            }
+          },
+          "required": ["name", "values"]
+        },
+        "ProductFilterListingPreviewResponseDto": {
+          "type": "object",
+          "properties": {
+            "attributes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFilterListingPreviewAttributeResponseDto"
+              }
+            }
+          },
+          "required": ["attributes"]
         },
         "RelatedNameDto": {
           "type": "object",
