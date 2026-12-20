@@ -8,14 +8,21 @@ import type {
   ProductFeatureHighlight,
   ProductImage,
   ProductSpecHighlight,
+  ProductVariant,
+  ProductVariantImage,
   ProductVariationAttribute,
 } from "@/types/products";
 
 export interface ProductFormDetail {
   details: ProductDetailsFormValues;
-  attributes: ProductAttributeFormValues[];
   images: ProductImage[];
-  tab: ProductFormTab;
+  unlockedIndex: number;
+}
+
+export interface ProductFormVariations {
+  attributes: ProductAttributeFormValues[];
+  variants: ProductVariant[];
+  variantImages: ProductVariantImage[];
   unlockedIndex: number;
 }
 

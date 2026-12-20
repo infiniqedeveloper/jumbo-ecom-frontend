@@ -8,15 +8,11 @@ import { useListingState } from "@/contexts/listing-context";
 import { useListingSearch } from "@/hooks/use-listing-search";
 import { useModal } from "@/hooks/use-modal";
 import { env } from "@/lib/config";
-import { setLocalStorageItem } from "@/lib/local-storage";
 import ConfirmDeleteProductDialog from "@/modules/products/components/confirm-delete-product-dialog";
 import ProductsHeader from "@/modules/products/components/products-header";
 import ProductsTable from "@/modules/products/components/products-table";
 import ProductsToolbar from "@/modules/products/components/products-toolbar";
-import {
-  clearNewProductFlowStorage,
-  NEW_PRODUCT_ID_STORAGE_KEY,
-} from "@/modules/products/helpers/product-flow-storage";
+import { clearNewProductFlowStorage } from "@/modules/products/helpers/product-flow-storage";
 import { toProductIsActive } from "@/modules/products/helpers/product-list-params";
 import { useProductListingLookups } from "@/modules/products/hooks/use-product-listing-lookups";
 import { useProducts } from "@/modules/products/hooks/use-products";
@@ -72,7 +68,8 @@ export default function Products() {
       clearNewProductFlowStorage();
 
       if (productId) {
-        setLocalStorageItem(NEW_PRODUCT_ID_STORAGE_KEY, productId);
+        router.push(`/catalog/products/${productId}/edit`);
+        return;
       }
 
       router.push("/catalog/products/new");

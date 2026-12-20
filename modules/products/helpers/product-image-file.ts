@@ -8,6 +8,16 @@ export const PRODUCT_IMAGE_ACCEPT = [
   "image/jpeg",
 ].join(",");
 
+export function getFeatureIconFileName(iconUrl: string, title: string) {
+  const fromUrl = iconUrl.split("?")[0]?.split("/").filter(Boolean).pop() ?? "";
+
+  if (/\.(png|jpe?g|webp|gif|avif)$/i.test(fromUrl)) return fromUrl;
+
+  const label = title.trim() || "feature-icon";
+
+  return `${label}.png`;
+}
+
 export function getProductImageFileKey(file: File) {
   return `${file.name}:${file.size}:${file.lastModified}`;
 }

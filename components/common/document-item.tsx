@@ -22,8 +22,14 @@ interface IProps {
   label?: string;
 }
 
-function isImageFile(fileName: string) {
-  return /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(fileName);
+function isImageFile(fileName: string, src: string) {
+  const imageName = /\.(png|jpe?g|webp|gif|avif)(\?|$)/i;
+
+  return (
+    imageName.test(fileName) ||
+    src.startsWith("data:image/") ||
+    imageName.test(src)
+  );
 }
 
 export default function DocumentItem({
@@ -39,7 +45,7 @@ export default function DocumentItem({
   label,
 }: IProps) {
   const [isDownloading, setIsDownloading] = useState(false);
-  const isImage = isImageFile(fileName);
+  const isImage = isImageFile(fileName, src);
   const displayLabel = label?.trim() || fileName;
   const canView = showView && Boolean(onView);
 

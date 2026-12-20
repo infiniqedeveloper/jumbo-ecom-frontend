@@ -13,6 +13,7 @@ interface IProps {
   isSaving: boolean;
   showBack?: boolean;
   saveLabel?: string;
+  title?: string;
   onCancel: () => void;
   onBack: () => void;
 }
@@ -21,6 +22,7 @@ export default function NewProductHeader({
   isSaving,
   showBack = false,
   saveLabel = "Save",
+  title = "Add Product",
   onCancel,
   onBack,
 }: IProps) {
@@ -30,7 +32,7 @@ export default function NewProductHeader({
         <div className="sm:hidden">
           <PageBreadcrumb
             className="flex-nowrap overflow-hidden text-[11px] leading-4"
-            items={[{ label: "Products" }, { label: "Add Product" }]}
+            items={[{ label: "Products" }, { label: title }]}
           />
         </div>
         <div className="hidden sm:block">
@@ -38,11 +40,11 @@ export default function NewProductHeader({
             items={[
               { label: "Catalog" },
               { label: "Products" },
-              { label: "Add Product" },
+              { label: title },
             ]}
           />
         </div>
-        <PageTitle className="mt-1 sm:mt-2" title="Add Product" />
+        <PageTitle className="mt-1 sm:mt-2" title={title} />
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <Button

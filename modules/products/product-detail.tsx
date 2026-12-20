@@ -12,16 +12,12 @@ import ProductDetailTabs, {
   type ProductDetailTabValue,
 } from "@/modules/products/components/product-detail-tabs";
 import ProductDetailVariations from "@/modules/products/components/product-detail-variations";
-import {
-  clearNewProductFlowStorage,
-  NEW_PRODUCT_ID_STORAGE_KEY,
-} from "@/modules/products/helpers/product-flow-storage";
+import { clearNewProductFlowStorage } from "@/modules/products/helpers/product-flow-storage";
 import { sortActiveByOrder } from "@/modules/products/helpers/product-detail-display";
 import { formatUnitLabel } from "@/modules/products/helpers/unit-label";
 import { useProductDetail } from "@/modules/products/hooks/use-product-detail";
 import { useProductVariants } from "@/modules/products/hooks/use-product-variants";
 import { useProductVariationAttributes } from "@/modules/products/hooks/use-product-variation-attributes";
-import { setLocalStorageItem } from "@/lib/local-storage";
 import { useAuth } from "@/providers/auth-provider";
 
 interface IProps {
@@ -42,8 +38,7 @@ export default function ProductDetail({ productId }: IProps) {
 
   const handleEdit = () => {
     clearNewProductFlowStorage();
-    setLocalStorageItem(NEW_PRODUCT_ID_STORAGE_KEY, productId);
-    router.push("/catalog/products/new");
+    router.push(`/catalog/products/${productId}/edit`);
   };
 
   if (isLoading) {

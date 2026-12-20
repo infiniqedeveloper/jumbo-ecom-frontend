@@ -1,4 +1,3 @@
-
 window.onload = function() {
   // Build a system
   let options = {
@@ -1349,7 +1348,7 @@ window.onload = function() {
       },
       "/auth/me": {
         "get": {
-          "description": "Returns the signed-in user, including locationPincode and the default address when one is set.",
+          "description": "Returns the signed-in user, including locationPincode, the default address when one is set, and cartItemCount.",
           "operationId": "AuthSessionController_me",
           "parameters": [
             {
@@ -3503,6 +3502,782 @@ window.onload = function() {
           "summary": "Set an address as the default for the user",
           "tags": [
             "User Addresses"
+          ]
+        }
+      },
+      "/cart": {
+        "get": {
+          "description": "Creates an empty cart when none exists. Lines use live product and variant prices. Unavailable lines stay in the cart with a reason code and are excluded from bill totals. Viewing the cart records the current unit price as lastSeenUnitPrice.",
+          "operationId": "CartController_getCart",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Cart fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CartResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get the current user cart",
+          "tags": [
+            "Cart"
+          ]
+        },
+        "delete": {
+          "operationId": "CartController_clear",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CartResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Clear every line from the cart",
+          "tags": [
+            "Cart"
+          ]
+        }
+      },
+      "/cart/items": {
+        "post": {
+          "description": "Re-adding the same product and variant increments quantity. Products with variants require variantId.",
+          "operationId": "CartController_addItem",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddCartItemDto"
+                },
+                "examples": {
+                  "withVariant": {
+                    "summary": "TMT bar with variant",
+                    "value": {
+                      "productId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                      "variantId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+                      "quantity": 3
+                    }
+                  },
+                  "withoutVariant": {
+                    "summary": "Cement bag without variant",
+                    "value": {
+                      "productId": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
+                      "quantity": 10
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CartResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Add an item to the cart",
+          "tags": [
+            "Cart"
+          ]
+        }
+      },
+      "/cart/items/{itemId}": {
+        "patch": {
+          "description": "Quantity 0 removes the line.",
+          "operationId": "CartController_updateQuantity",
+          "parameters": [
+            {
+              "name": "itemId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateCartItemQuantityDto"
+                },
+                "examples": {
+                  "change": {
+                    "summary": "Set quantity to 2",
+                    "value": {
+                      "quantity": 2
+                    }
+                  },
+                  "remove": {
+                    "summary": "Quantity 0 removes the line",
+                    "value": {
+                      "quantity": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CartResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Update cart item quantity",
+          "tags": [
+            "Cart"
+          ]
+        },
+        "put": {
+          "description": "If the target variant is already in the cart, the two lines are merged.",
+          "operationId": "CartController_editVariant",
+          "parameters": [
+            {
+              "name": "itemId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditCartItemVariantDto"
+                },
+                "examples": {
+                  "edit": {
+                    "summary": "Switch grade or form of rod",
+                    "value": {
+                      "variantId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CartResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Edit the variant on a cart line",
+          "tags": [
+            "Cart"
+          ]
+        },
+        "delete": {
+          "operationId": "CartController_removeItem",
+          "parameters": [
+            {
+              "name": "itemId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CartResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Remove one cart line",
+          "tags": [
+            "Cart"
+          ]
+        }
+      },
+      "/cart/delivery-address": {
+        "put": {
+          "description": "Stores the selected address and re-prices the cart. Until pincode serviceability exists, any active address pincode is treated as deliverable.",
+          "operationId": "CartController_setDeliveryAddress",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetCartDeliveryAddressDto"
+                },
+                "examples": {
+                  "deliverHere": {
+                    "summary": "Deliver to a saved address",
+                    "value": {
+                      "addressId": "dddddddd-dddd-dddd-dddd-dddddddddddd"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CartResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Set the cart delivery address",
+          "tags": [
+            "Cart"
+          ]
+        }
+      },
+      "/cart/validate": {
+        "post": {
+          "description": "Re-checks availability, quantity, delivery pincode, and live prices. Returns issues and the server-calculated bill. Does not update lastSeenUnitPrice; call GET /cart to acknowledge price changes.",
+          "operationId": "CartController_validate",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/CartValidateResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Validate the cart before checkout",
+          "tags": [
+            "Cart"
           ]
         }
       },
@@ -10951,6 +11726,131 @@ window.onload = function() {
           ]
         }
       },
+      "/products/{productId}/feature-highlights/icons": {
+        "post": {
+          "description": "Upload one or more icons and assign each file to a feature highlight of this product. assignments is a JSON array of { id, fileIndex }. fileIndex is the index in icons. Only assigned highlights are updated. Max 2 MB per file.",
+          "operationId": "ProductFeatureHighlightController_replaceIcons",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "icons",
+                    "assignments"
+                  ],
+                  "properties": {
+                    "icons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "binary"
+                      },
+                      "description": "PNG, JPEG, or JPG files. Max 2 MB each."
+                    },
+                    "assignments": {
+                      "type": "string",
+                      "example": "[{\"id\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"fileIndex\":0},{\"id\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"fileIndex\":1}]",
+                      "description": "JSON array. Each item assigns icons[fileIndex] to a feature highlight id. Unassigned highlights keep their current icon."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Feature highlight icons uploaded successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductFeatureHighlightResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Upload feature highlight icons",
+          "tags": [
+            "Product Feature Highlights"
+          ]
+        }
+      },
       "/products/{productId}/feature-highlights/{id}": {
         "get": {
           "operationId": "ProductFeatureHighlightController_findById",
@@ -12738,6 +13638,7 @@ window.onload = function() {
           ]
         },
         "get": {
+          "description": "Returns the product variants with options and the saved images for each variant.",
           "operationId": "ProductVariantController_list",
           "parameters": [
             {
@@ -12954,6 +13855,60 @@ window.onload = function() {
           "tags": [
             "Product Variant Images"
           ]
+        },
+        "get": {
+          "description": "Returns the active variant images for this product, including the variant each image belongs to.",
+          "operationId": "ProductVariantImageController_list",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Variant images fetched successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductVariantImageResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List variant images",
+          "tags": [
+            "Product Variant Images"
+          ]
         }
       },
       "/products/{productId}/variant-images/bulk-delete": {
@@ -13087,8 +14042,8 @@ window.onload = function() {
             },
             "actorId": {
               "type": "string",
-              "format": "uuid",
-              "nullable": true
+              "nullable": true,
+              "format": "uuid"
             },
             "action": {
               "type": "string",
@@ -13106,8 +14061,8 @@ window.onload = function() {
             },
             "resourceId": {
               "type": "string",
-              "format": "uuid",
-              "nullable": true
+              "nullable": true,
+              "format": "uuid"
             },
             "source": {
               "type": "string",
@@ -13627,6 +14582,11 @@ window.onload = function() {
               "example": false,
               "description": "True when name is non-empty."
             },
+            "cartItemCount": {
+              "type": "number",
+              "example": 3,
+              "description": "Sum of quantities in the signed-in user cart, including unavailable lines. 0 when the cart is empty."
+            },
             "isActive": {
               "type": "boolean"
             },
@@ -13657,6 +14617,7 @@ window.onload = function() {
             "locationPincode",
             "defaultAddress",
             "isProfileComplete",
+            "cartItemCount",
             "isActive",
             "createdBy",
             "updatedBy",
@@ -13860,8 +14821,8 @@ window.onload = function() {
             },
             "roleId": {
               "type": "string",
-              "format": "uuid",
-              "nullable": true
+              "nullable": true,
+              "format": "uuid"
             },
             "role": {
               "nullable": true,
@@ -13901,13 +14862,13 @@ window.onload = function() {
             },
             "orderId": {
               "type": "string",
-              "format": "uuid",
-              "nullable": true
+              "nullable": true,
+              "format": "uuid"
             },
             "parentLeadOrderId": {
               "type": "string",
-              "format": "uuid",
-              "nullable": true
+              "nullable": true,
+              "format": "uuid"
             },
             "status": {
               "type": "string",
@@ -14317,6 +15278,713 @@ window.onload = function() {
               "description": "When true, this address becomes the only default (any previous default is cleared). The first address for a user is always default, even if this is omitted or false."
             }
           }
+        },
+        "CartProductSummaryResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productName": {
+              "type": "string",
+              "example": "TMT Bar 12mm"
+            },
+            "shortDescription": {
+              "type": "string",
+              "example": "High-grade TMT for construction.",
+              "nullable": true
+            },
+            "imagePath": {
+              "type": "string",
+              "example": "https://cdn.example.com/product-images/productImage-1719000000000.jpg",
+              "nullable": true
+            },
+            "rate": {
+              "type": "number",
+              "example": 2352,
+              "nullable": true
+            },
+            "mrp": {
+              "type": "number",
+              "example": 2572,
+              "nullable": true
+            },
+            "conversionRate": {
+              "type": "number",
+              "example": 1000,
+              "nullable": true
+            },
+            "isActive": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "productName",
+            "shortDescription",
+            "imagePath",
+            "rate",
+            "mrp",
+            "conversionRate",
+            "isActive"
+          ]
+        },
+        "CartVariantOptionResponseDto": {
+          "type": "object",
+          "properties": {
+            "attributeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "attributeName": {
+              "type": "string",
+              "example": "Grade"
+            },
+            "attributeValueId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "value": {
+              "type": "string",
+              "example": "550D"
+            },
+            "adjustmentType": {
+              "type": "string",
+              "enum": [
+                "extra",
+                "lower"
+              ],
+              "example": "extra"
+            },
+            "adjustmentAmount": {
+              "type": "number",
+              "example": 150
+            }
+          },
+          "required": [
+            "attributeId",
+            "attributeName",
+            "attributeValueId",
+            "value",
+            "adjustmentType",
+            "adjustmentAmount"
+          ]
+        },
+        "CartVariantSummaryResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sku": {
+              "type": "string",
+              "example": "TMT-12-550D"
+            },
+            "name": {
+              "type": "string",
+              "example": "TMT Bar 12mm · 550D"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CartVariantOptionResponseDto"
+              }
+            },
+            "computedPriceAdjustment": {
+              "type": "number",
+              "example": 150
+            },
+            "priceAdjustmentOverride": {
+              "type": "number",
+              "example": null,
+              "nullable": true
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "isRemoved": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "sku",
+            "name",
+            "options",
+            "computedPriceAdjustment",
+            "priceAdjustmentOverride",
+            "isActive",
+            "isRemoved"
+          ]
+        },
+        "CartItemResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "product": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CartProductSummaryResponseDto"
+                }
+              ]
+            },
+            "variantId": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "variant": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/CartVariantSummaryResponseDto"
+                }
+              ]
+            },
+            "unitId": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "unit": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "customerBuyUnitId": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "customerBuyUnit": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "adSellUnitId": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "adSellUnit": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "categoryId": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "category": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "quantity": {
+              "type": "number",
+              "example": 3
+            },
+            "unitPrice": {
+              "type": "number",
+              "example": 2352,
+              "nullable": true,
+              "description": "Live unit selling price (product rate + effective variant adjustment). Null when the line has no billable rate."
+            },
+            "mrp": {
+              "type": "number",
+              "example": 2572,
+              "nullable": true
+            },
+            "lineTotal": {
+              "type": "number",
+              "example": 7056,
+              "nullable": true
+            },
+            "lineSavings": {
+              "type": "number",
+              "example": 660,
+              "nullable": true
+            },
+            "lastSeenUnitPrice": {
+              "type": "number",
+              "example": 2200,
+              "nullable": true,
+              "description": "Last unit price shown to the user. Used only for price-change warnings."
+            },
+            "priceChanged": {
+              "type": "boolean",
+              "example": false
+            },
+            "oldPrice": {
+              "type": "number",
+              "example": null,
+              "nullable": true
+            },
+            "currentPrice": {
+              "type": "number",
+              "example": null,
+              "nullable": true
+            },
+            "isAvailable": {
+              "type": "boolean",
+              "example": true
+            },
+            "unavailableReason": {
+              "type": "string",
+              "enum": [
+                "PRODUCT_NOT_FOUND",
+                "PRODUCT_INACTIVE",
+                "CATEGORY_INACTIVE",
+                "VARIANT_REQUIRED",
+                "VARIANT_NOT_FOUND",
+                "VARIANT_INACTIVE",
+                "VARIANT_REMOVED",
+                "VARIANT_MISMATCH",
+                "RATE_MISSING",
+                "UNIT_CHANGED"
+              ],
+              "nullable": true,
+              "example": null
+            },
+            "unitChanged": {
+              "type": "boolean",
+              "example": false,
+              "description": "True when the product customer-buy unit changed after the line was added."
+            },
+            "moq": {
+              "type": "number",
+              "example": null,
+              "nullable": true,
+              "description": "Null until products store a minimum order quantity."
+            },
+            "moqWarning": {
+              "type": "string",
+              "example": null,
+              "nullable": true,
+              "description": "Null until MOQ rules exist on the product or category."
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "product",
+            "variantId",
+            "variant",
+            "unitId",
+            "unit",
+            "customerBuyUnitId",
+            "customerBuyUnit",
+            "adSellUnitId",
+            "adSellUnit",
+            "categoryId",
+            "category",
+            "quantity",
+            "unitPrice",
+            "mrp",
+            "lineTotal",
+            "lineSavings",
+            "lastSeenUnitPrice",
+            "priceChanged",
+            "oldPrice",
+            "currentPrice",
+            "isAvailable",
+            "unavailableReason",
+            "unitChanged",
+            "moq",
+            "moqWarning",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CartGroupResponseDto": {
+          "type": "object",
+          "properties": {
+            "categoryId": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "category": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CartItemResponseDto"
+              }
+            }
+          },
+          "required": [
+            "categoryId",
+            "category",
+            "items"
+          ]
+        },
+        "CartSummaryResponseDto": {
+          "type": "object",
+          "properties": {
+            "itemsTotal": {
+              "type": "number",
+              "example": 7056
+            },
+            "mrpTotal": {
+              "type": "number",
+              "example": 7716
+            },
+            "productSavings": {
+              "type": "number",
+              "example": 660
+            },
+            "deliveryCharge": {
+              "type": "number",
+              "example": 0
+            },
+            "deliveryChargeMrp": {
+              "type": "number",
+              "example": 0
+            },
+            "deliverySavings": {
+              "type": "number",
+              "example": 0
+            },
+            "totalSavings": {
+              "type": "number",
+              "example": 660
+            },
+            "taxableAmount": {
+              "type": "number",
+              "example": 7056
+            },
+            "gstRate": {
+              "type": "number",
+              "example": 18
+            },
+            "gstAmount": {
+              "type": "number",
+              "example": 1270.08
+            },
+            "grandTotal": {
+              "type": "number",
+              "example": 8326.08
+            }
+          },
+          "required": [
+            "itemsTotal",
+            "mrpTotal",
+            "productSavings",
+            "deliveryCharge",
+            "deliveryChargeMrp",
+            "deliverySavings",
+            "totalSavings",
+            "taxableAmount",
+            "gstRate",
+            "gstAmount",
+            "grandTotal"
+          ]
+        },
+        "CartResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "userId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "deliveryAddressId": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "deliveryAddress": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/UserAddressResponseDto"
+                }
+              ]
+            },
+            "pincode": {
+              "type": "string",
+              "example": "400001",
+              "nullable": true
+            },
+            "pincodeSource": {
+              "type": "string",
+              "enum": [
+                "deliveryAddress",
+                "defaultAddress",
+                "locationPincode"
+              ],
+              "nullable": true,
+              "example": "deliveryAddress"
+            },
+            "isServiceable": {
+              "type": "boolean",
+              "example": true,
+              "description": "True when a pincode is resolved. Pincode-level serviceability (M09) is not enforced yet, so any resolved pincode is treated as deliverable."
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CartItemResponseDto"
+              }
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CartGroupResponseDto"
+              }
+            },
+            "summary": {
+              "$ref": "#/components/schemas/CartSummaryResponseDto"
+            },
+            "itemCount": {
+              "type": "number",
+              "example": 3,
+              "description": "Sum of quantities across every line, including unavailable lines."
+            },
+            "availableItemCount": {
+              "type": "number",
+              "example": 3
+            },
+            "hasUnavailableItems": {
+              "type": "boolean",
+              "example": false
+            },
+            "hasPriceChanges": {
+              "type": "boolean",
+              "example": false
+            },
+            "canCheckout": {
+              "type": "boolean",
+              "example": true
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "userId",
+            "deliveryAddressId",
+            "deliveryAddress",
+            "pincode",
+            "pincodeSource",
+            "isServiceable",
+            "items",
+            "groups",
+            "summary",
+            "itemCount",
+            "availableItemCount",
+            "hasUnavailableItems",
+            "hasPriceChanges",
+            "canCheckout",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CartIssueResponseDto": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "EMPTY_CART",
+                "PINCODE_REQUIRED",
+                "ADDRESS_REQUIRED",
+                "PRODUCT_NOT_FOUND",
+                "PRODUCT_INACTIVE",
+                "CATEGORY_INACTIVE",
+                "VARIANT_REQUIRED",
+                "VARIANT_NOT_FOUND",
+                "VARIANT_INACTIVE",
+                "VARIANT_REMOVED",
+                "VARIANT_MISMATCH",
+                "RATE_MISSING",
+                "UNIT_CHANGED",
+                "PRICE_CHANGED"
+              ],
+              "example": "PRICE_CHANGED"
+            },
+            "message": {
+              "type": "string",
+              "example": "Price changed since this item was last viewed."
+            },
+            "cartItemId": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "cartItemId",
+            "productId"
+          ]
+        },
+        "CartValidateResponseDto": {
+          "type": "object",
+          "properties": {
+            "canProceed": {
+              "type": "boolean",
+              "example": false
+            },
+            "issues": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CartIssueResponseDto"
+              }
+            },
+            "cart": {
+              "$ref": "#/components/schemas/CartResponseDto"
+            }
+          },
+          "required": [
+            "canProceed",
+            "issues",
+            "cart"
+          ]
+        },
+        "AddCartItemDto": {
+          "type": "object",
+          "properties": {
+            "productId": {
+              "type": "string",
+              "format": "uuid",
+              "example": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+            },
+            "variantId": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true,
+              "example": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+              "description": "Required when the product has variants. Omit or null for products without variants."
+            },
+            "quantity": {
+              "type": "number",
+              "example": 3,
+              "description": "Whole-number quantity in the product customer-buy unit. Re-adding the same product and variant increments the existing line."
+            }
+          },
+          "required": [
+            "productId",
+            "quantity"
+          ]
+        },
+        "UpdateCartItemQuantityDto": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "number",
+              "example": 2,
+              "description": "New whole-number quantity in the customer-buy unit. 0 removes the line."
+            }
+          },
+          "required": [
+            "quantity"
+          ]
+        },
+        "EditCartItemVariantDto": {
+          "type": "object",
+          "properties": {
+            "variantId": {
+              "type": "string",
+              "format": "uuid",
+              "example": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+              "description": "Replacement variant. If that variant is already in the cart, the two lines are merged."
+            }
+          },
+          "required": [
+            "variantId"
+          ]
+        },
+        "SetCartDeliveryAddressDto": {
+          "type": "object",
+          "properties": {
+            "addressId": {
+              "type": "string",
+              "format": "uuid",
+              "example": "dddddddd-dddd-dddd-dddd-dddddddddddd",
+              "description": "User address to deliver to. The cart is re-priced against this address pincode."
+            }
+          },
+          "required": [
+            "addressId"
+          ]
         },
         "CreateRoleDto": {
           "type": "object",
@@ -16202,6 +17870,12 @@ window.onload = function() {
               "type": "number",
               "example": 1
             },
+            "images": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductVariantImageResponseDto"
+              }
+            },
             "createdBy": {
               "type": "object",
               "format": "uuid",
@@ -16234,6 +17908,7 @@ window.onload = function() {
             "computedPriceAdjustment",
             "priceAdjustmentOverride",
             "imageCount",
+            "images",
             "createdBy",
             "updatedBy",
             "createdAt",

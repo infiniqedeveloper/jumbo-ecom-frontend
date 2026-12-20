@@ -134,6 +134,7 @@ export interface ProductVariant {
   computedPriceAdjustment: number;
   priceAdjustmentOverride: number | null;
   imageCount: number;
+  images: ProductVariantImage[];
   createdBy: string | null;
   updatedBy: string | null;
   createdAt: string;
@@ -145,6 +146,56 @@ export interface ProductVariantsResponse {
   status: boolean;
   message: string;
   data: ProductVariant[];
+}
+
+export interface ProductVariantGenerateResult {
+  variants: ProductVariant[];
+  created: number;
+  kept: number;
+  keptInactive: number;
+}
+
+export interface ProductVariantGenerateResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: ProductVariantGenerateResult;
+}
+
+export interface ProductVariantImage {
+  id: string;
+  productId: string;
+  variantId: string;
+  originalFileName: string;
+  fileName: string;
+  filePath: string;
+  sortOrder: number;
+  isActive: boolean;
+  createdBy: string | null;
+  updatedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductVariantImagesResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: ProductVariantImage[];
+}
+
+export interface ProductVariantImageAssignment {
+  variantId: string;
+  fileIndex: number;
+}
+
+export interface ProductVariantImageBulkDeleteResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: {
+    imageIds: string[];
+  };
 }
 
 export interface ProductImagesResponse {
@@ -166,6 +217,11 @@ export interface ProductFeatureHighlightsResponse {
   status: boolean;
   message: string;
   data: ProductFeatureHighlight[];
+}
+
+export interface ProductFeatureHighlightIconAssignment {
+  id: string;
+  fileIndex: number;
 }
 
 export interface BulkProductFeatureHighlightItem {

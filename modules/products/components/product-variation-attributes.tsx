@@ -13,6 +13,7 @@ interface IProps {
   register: UseFormRegister<ProductVariationsFormValues>;
   errors: FieldErrors<ProductVariationsFormValues>;
   disabled?: boolean;
+  onSave: () => void;
 }
 
 export default function ProductVariationAttributes({
@@ -20,6 +21,7 @@ export default function ProductVariationAttributes({
   register,
   errors,
   disabled = false,
+  onSave,
 }: IProps) {
   const { fields, append, remove, move } = useFieldArray({
     control,
@@ -34,21 +36,32 @@ export default function ProductVariationAttributes({
         <h2 className="text-sm font-semibold capitalize text-foreground sm:text-base">
           Variation Attributes
         </h2>
-        <Button
-          type="button"
-          size="sm"
-          disabled={disabled}
-          className="h-7 w-auto cursor-pointer rounded-md border border-border bg-background px-2 text-xs capitalize text-foreground shadow-none hover:bg-muted disabled:cursor-not-allowed"
-          onClick={() =>
-            append({
-              name: "",
-              values: [{ value: "", adjustmentAmount: 0, isNew: true }],
-            })
-          }
-        >
-          <Plus className="size-3.5" aria-hidden="true" />
-          Add Attribute
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            disabled={disabled}
+            className="h-7 w-auto cursor-pointer rounded-md border border-border bg-background px-2 text-xs capitalize text-foreground shadow-none hover:bg-muted disabled:cursor-not-allowed"
+            onClick={() =>
+              append({
+                name: "",
+                values: [{ value: "", adjustmentAmount: 0, isNew: true }],
+              })
+            }
+          >
+            <Plus className="size-3.5" aria-hidden="true" />
+            Add Attribute
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            disabled={disabled}
+            className="h-7 w-auto cursor-pointer rounded-md bg-brand-primary px-2 text-xs capitalize text-white hover:bg-brand-primary/90 disabled:cursor-not-allowed"
+            onClick={onSave}
+          >
+            Save
+          </Button>
+        </div>
       </div>
       <div className="flex flex-col gap-2.5 p-2.5 sm:gap-3 sm:p-4">
         {typeof errors.attributes?.message === "string" ? (

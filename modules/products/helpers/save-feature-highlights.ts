@@ -1,9 +1,12 @@
 import type { ProductDetailsFormValues } from "@/modules/products/helpers/validation-schemas";
 import {
   replaceProductFeatureHighlights,
-  updateProductFeatureHighlight,
+  uploadProductFeatureHighlightIcons,
 } from "@/services/products";
-import type { ProductFeatureHighlight } from "@/types/products";
+import type {
+  ProductFeatureHighlight,
+  ProductFeatureHighlightIconAssignment,
+} from "@/types/products";
 
 function assertSuccess(status: boolean, message: string, fallback: string) {
   if (!status) {
@@ -43,6 +46,8 @@ export async function saveProductFeatureHighlights(
   );
 
   const saved = replaced.data ?? [];
+  const icons: File[] = [];
+  const assignments: ProductFeatureHighlightIconAssignment[] = [];
 
   for (const [index, item] of values.featureHighlights.entries()) {
     if (!(item.icon instanceof File)) continue;
@@ -53,21 +58,21 @@ export async function saveProductFeatureHighlights(
       throw new Error("Could not upload a feature highlight icon.");
     }
 
-    const updated = await updateProductFeatureHighlight(
-      productId,
-      savedItem.id,
-      {
-        shortTitle: item.shortTitle.trim(),
-        shortDescription: item.shortDescription.trim(),
-        sortOrder: index,
-        icon: item.icon,
-      },
-    );
-
-    assertSuccess(
-      updated.status,
-      updated.message,
-      "Could not upload a feature highlight icon.",
-    );
+    assignments.push({ id: savedItem.id, fileIndex: icons.length });
+    icons.push(item.icon);
   }
+
+  if (icons.length === 0) return;
+
+  const uploaded = await uploadProductFeatureHighlightIcons(
+    productId,
+    icons,
+    assignments,
+  );
+
+  assertSuccess(
+    uploaded.status,
+    uploaded.message,
+    "Could not upload feature highlight icons.",
+  );
 }

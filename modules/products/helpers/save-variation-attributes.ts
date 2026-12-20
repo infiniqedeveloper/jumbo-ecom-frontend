@@ -36,4 +36,6 @@ export async function saveVariationAttributes({
     generated.message,
     "Could not generate variations.",
   );
+
+  return generated.data?.variants ?? [];
 }

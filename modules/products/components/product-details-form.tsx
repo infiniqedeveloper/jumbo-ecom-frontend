@@ -7,12 +7,6 @@ import { useForm, type Resolver } from "react-hook-form";
 import { PRODUCT_STEP_FORM_ID } from "@/modules/products/components/product-form-tabs";
 import ProductDetailsFields from "@/modules/products/components/product-details-fields";
 import {
-  getActiveProductImages,
-  toFeatureHighlightFormValues,
-  toProductDetailsFormValues,
-  toSpecHighlightFormValues,
-} from "@/modules/products/helpers/product-form-values";
-import {
   hasProductDetailsChanged,
   toSavedProductDetails,
   type SavedProductDetails,
@@ -23,7 +17,6 @@ import {
   type ProductDetailsFormValues,
 } from "@/modules/products/helpers/validation-schemas";
 import { useSaveProduct } from "@/modules/products/hooks/use-save-product";
-import { getProduct } from "@/services/products";
 import type { ProductImage } from "@/types/products";
 
 interface IProps {
@@ -70,62 +63,9 @@ export default function ProductDetailsForm({
 
   useEffect(() => {
     onSavingChange(isLoading);
+
+    return () => onSavingChange(false);
   }, [isLoading, onSavingChange]);
-
-  const refreshSavedDetails = async (
-    id: string,
-    nextValues: ProductDetailsFormValues,
-  ) => {
-    const product = await getProduct(id);
-
-    if (!product.status) {
-      const saved = toSavedProductDetails(
-        nextValues,
-        existingImages.map((image) => image.id),
-      );
-
-      onSaved({
-        values: { ...nextValues, productImages: [] },
-        images: existingImages,
-        savedDetails: saved,
-      });
-      return;
-    }
-
-    const specs = toSpecHighlightFormValues(product.data.specHighlights ?? []);
-    const features = toFeatureHighlightFormValues(
-      product.data.featureHighlights ?? [],
-    );
-    const images = getActiveProductImages(product.data.images);
-    const loaded = toProductDetailsFormValues(product.data);
-    const nextFormValues = {
-      ...loaded,
-      specHighlights: specs,
-      featureHighlights: features,
-      removedFeatureHighlightIds: [],
-      productImages: [] as ProductDetailsFormValues["productImages"],
-    };
-
-    setValue("brandId", nextFormValues.brandId);
-    setValue("conversionRate", nextFormValues.conversionRate);
-    setValue("rate", nextFormValues.rate);
-    setValue("mrp", nextFormValues.mrp);
-    setValue("shortDescription", nextFormValues.shortDescription);
-    setValue("description", nextFormValues.description);
-    setValue("returnRefundPolicy", nextFormValues.returnRefundPolicy);
-    setValue("specHighlights", specs);
-    setValue("featureHighlights", features);
-    setValue("removedFeatureHighlightIds", []);
-    setValue("productImages", []);
-    onSaved({
-      values: nextFormValues,
-      images,
-      savedDetails: toSavedProductDetails(
-        nextFormValues,
-        images.map((image) => image.id),
-      ),
-    });
-  };
 
   const onSubmit = async (nextValues: ProductDetailsFormValues) => {
     const productExists = Boolean(progress?.id || productId);
@@ -152,14 +92,25 @@ export default function ProductDetailsForm({
       return;
     }
 
-    const id = await saveProductRequest({
+    await saveProductRequest({
       values: nextValues,
       progress,
       removedImageIds,
       onProgress: onRememberProduct,
     });
 
-    await refreshSavedDetails(id, nextValues);
+    onSaved({
+      values: { ...nextValues, productImages: [] },
+      images: existingImages.filter(
+        (image) => !removedImageIds.includes(image.id),
+      ),
+      savedDetails: toSavedProductDetails(
+        nextValues,
+        existingImages
+          .filter((image) => !removedImageIds.includes(image.id))
+          .map((image) => image.id),
+      ),
+    });
   };
 
   return (

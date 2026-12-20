@@ -10,6 +10,7 @@ import EmptyValue from "@/components/common/empty-value";
 import ListingEmptyState from "@/components/common/listing-empty-state";
 import TablePagination from "@/components/common/table-pagination";
 import { formatProductUpdatedAt } from "@/modules/products/helpers/format-product-date";
+import { clearNewProductFlowStorage } from "@/modules/products/helpers/product-flow-storage";
 import { formatProductUnitPair } from "@/modules/products/helpers/product-list-lookups";
 import type { Product } from "@/types/products";
 
@@ -125,7 +126,10 @@ export default function ProductsTable({
           cell: ({ row }) => (
             <ProductRowActions
               productName={row.original.productName}
-              onEdit={() => onEditProduct(row.original)}
+              onEdit={() => {
+                clearNewProductFlowStorage();
+                onEditProduct(row.original);
+              }}
               onDelete={() => onDeleteProduct(row.original)}
             />
           ),

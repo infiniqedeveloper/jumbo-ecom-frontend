@@ -19,7 +19,8 @@ export default function ProductVariationSummary({ attributes }: IProps) {
           getVariationSummary(attributes),
           "Extra price is per customer buy unit (per bhari for TMT). 0 = no extra.",
           "Effective price = region base price + extras. A variant can override its extra.",
-          "Saving regenerates variants. Existing SKUs, images and status are kept.",
+          "Save in Variation Attributes to preview variants. Existing SKUs, images and status are kept.",
+          "Add PNG or JPG images on each variant. The main Save stores attributes and images.",
         ]}
       />
     </aside>

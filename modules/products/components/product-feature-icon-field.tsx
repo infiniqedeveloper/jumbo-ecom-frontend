@@ -2,6 +2,7 @@
 
 import FileUpload from "@/components/common/file-upload";
 import {
+  getFeatureIconFileName,
   PRODUCT_IMAGE_ACCEPT,
   PRODUCT_IMAGE_MAX_BYTES,
 } from "@/modules/products/helpers/product-image-file";
@@ -43,7 +44,7 @@ export default function ProductFeatureIconField({
               {
                 id: "feature-icon",
                 src: iconUrl,
-                fileName: title.trim() || "Feature icon",
+                fileName: getFeatureIconFileName(iconUrl, title),
               },
             ]
           : []
