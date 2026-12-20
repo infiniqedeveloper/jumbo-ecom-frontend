@@ -71,6 +71,7 @@ export default function Sidebar({
               onNavigate={onNavigate}
               activePrefix={item.activePrefix}
               activeTone={item.activeTone}
+              defaultOpen={item.defaultOpen}
             />
           )}
         </li>

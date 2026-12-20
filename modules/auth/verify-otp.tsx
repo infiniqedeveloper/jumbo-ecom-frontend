@@ -8,6 +8,7 @@ import { ROUTES } from "@/constants/routes";
 import { useAuth } from "@/providers/auth-provider";
 
 import VerifyOtpForm from "./components/verify-otp-form";
+import VerifyOtpSkeleton from "./components/verify-otp-skeleton";
 import { readContactNo } from "./helpers/contact-storage";
 import { formatIndianContactHidden } from "./helpers/format-contact";
 
@@ -34,7 +35,7 @@ export default function VerifyOtp() {
   }, [contactNo, router, setContactNo]);
 
   if (!isReady || !resolvedContactNo) {
-    return null;
+    return <VerifyOtpSkeleton />;
   }
 
   return (

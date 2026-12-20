@@ -27,6 +27,8 @@ export type MenuGroupItem = {
   activePrefix?: string;
   /** Brand treatment for the open group label. Omitted groups keep the default tone. */
   activeTone?: "brand";
+  /** Opens the group when the sidebar first renders. */
+  defaultOpen?: boolean;
 };
 
 export type MenuItem = MenuLinkItem | MenuGroupItem;
@@ -44,11 +46,12 @@ export const menuItems: MenuItem[] = [
     icon: Package,
     activePrefix: "/catalog",
     activeTone: "brand",
+    defaultOpen: true,
     children: [
-      // {
-      //   title: "Products",
-      //   href: "/catalog/products",
-      // },
+      {
+        title: "Products",
+        href: "/catalog/products",
+      },
       {
         title: "Categories",
         href: "/catalog/categories",

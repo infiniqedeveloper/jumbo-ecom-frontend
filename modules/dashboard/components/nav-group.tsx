@@ -21,6 +21,7 @@ interface IProps {
   onNavigate?: () => void;
   activePrefix?: string;
   activeTone?: MenuGroupItem["activeTone"];
+  defaultOpen?: boolean;
 }
 
 function TreeConnector({ isLast }: { isLast: boolean }) {
@@ -47,13 +48,14 @@ export default function NavGroup({
   onNavigate,
   activePrefix,
   activeTone,
+  defaultOpen = false,
 }: IProps) {
   const hasActiveChild =
     items.some((item) => isHrefActive(item.href, pathname)) ||
     (activePrefix ? isHrefActive(activePrefix, pathname) : false);
   const activeGroupClassName =
     activeTone === "brand" ? "text-brand-primary" : "text-foreground";
-  const [isOpen, setIsOpen] = useState(hasActiveChild);
+  const [isOpen, setIsOpen] = useState(defaultOpen || hasActiveChild);
 
   useEffect(() => {
     if (hasActiveChild) {
@@ -64,10 +66,10 @@ export default function NavGroup({
   useEffect(() => {
     if (collapsed) {
       setIsOpen(false);
-    } else if (hasActiveChild) {
+    } else if (defaultOpen || hasActiveChild) {
       setIsOpen(true);
     }
-  }, [collapsed, hasActiveChild]);
+  }, [collapsed, defaultOpen, hasActiveChild]);
 
   const renderItems = () => (
     <ul className="mt-0.5 ml-[19px]">

@@ -41,7 +41,7 @@ export default function SendOtp() {
 
   return (
     <form
-      className="flex w-full min-w-0 flex-col"
+      className="mx-auto flex w-full min-w-0 max-w-[420px] flex-col"
       onSubmit={handleSubmit(onSubmit)}
     >
       <div className="mb-6 flex flex-col gap-2 text-center sm:mb-8">
@@ -75,7 +75,7 @@ export default function SendOtp() {
       <Button
         type="submit"
         isLoading={isLoading}
-        className="mt-4 h-11 rounded-[10px] text-base shadow-none sm:mt-5 sm:h-[50px] sm:text-lg"
+        className="mt-4 h-10 w-full rounded-[10px] text-sm shadow-none sm:mt-5"
       >
         Continue
       </Button>

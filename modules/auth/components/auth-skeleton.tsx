@@ -1,14 +1,20 @@
+import { SkeletonStatus } from "@/components/common/base-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AuthSkeleton() {
   return (
-    <main className="flex h-dvh min-h-dvh flex-col overflow-hidden bg-background">
-      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[2fr_3fr]">
-        <Skeleton className="h-44 rounded-none sm:h-52 md:h-auto" />
-        <div className="flex items-center justify-center bg-card">
-          <Skeleton className="h-24 w-40" />
-        </div>
+    <SkeletonStatus
+      label="Loading"
+      className="mx-auto flex w-full min-w-0 max-w-[420px] flex-col"
+    >
+      <div className="mb-6 flex flex-col items-center gap-2 sm:mb-8">
+        <Skeleton className="h-7 w-52 sm:h-8 sm:w-60" />
+        <Skeleton className="h-4 w-64 max-w-full" />
       </div>
-    </main>
+
+      <Skeleton className="mb-2 h-4 w-28" />
+      <Skeleton className="h-10 w-full rounded-md sm:h-11" />
+      <Skeleton className="mt-4 h-10 w-full rounded-[10px] sm:mt-5" />
+    </SkeletonStatus>
   );
 }
