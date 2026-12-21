@@ -30,8 +30,12 @@ export function clearNewProductFlowStorage() {
 export function readProductFormStep(): ProductFormTab | null {
   const value = getLocalStorageItem(NEW_PRODUCT_STEP_STORAGE_KEY);
 
-  if (value === "details" || value === "variations" || value === "conversion") {
+  if (value === "details" || value === "variations") {
     return value;
+  }
+
+  if (value === "conversion") {
+    return "variations";
   }
 
   return null;

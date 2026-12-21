@@ -30,10 +30,7 @@ export async function loadProductVariations(
   const attributes = attributesResponse.data ?? [];
   const variants = variantsResponse.data ?? [];
   const variantImages = getActiveVariantImages(variants);
-  const progress = getProductFormProgress(
-    attributes.length > 0,
-    variants.length,
-  );
+  const progress = getProductFormProgress();
 
   return {
     attributes: toProductAttributeFormValues(attributes),

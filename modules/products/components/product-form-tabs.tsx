@@ -4,15 +4,11 @@ import type { ReactNode } from "react";
 
 import ChevronStepper from "@/components/common/chevron-stepper";
 
-export type ProductFormTab = "details" | "variations" | "conversion";
+export type ProductFormTab = "details" | "variations";
 
 export const PRODUCT_STEP_FORM_ID = "product-step-form";
 
-export const PRODUCT_FORM_STEPS: ProductFormTab[] = [
-  "details",
-  "variations",
-  "conversion",
-];
+export const PRODUCT_FORM_STEPS: ProductFormTab[] = ["details", "variations"];
 
 interface IProps {
   value: ProductFormTab;
@@ -52,13 +48,6 @@ export default function ProductFormTabs({
           description: variationsDescription,
           disabled: unlockedIndex < 1,
           completed: currentIndex !== 1 && unlockedIndex >= 1,
-        },
-        {
-          value: "conversion",
-          label: "Conversion",
-          description: "Units and rate",
-          disabled: unlockedIndex < 2,
-          completed: currentIndex !== 2 && unlockedIndex >= 2,
         },
       ]}
     >

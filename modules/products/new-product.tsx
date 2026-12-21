@@ -12,7 +12,6 @@ import {
 } from "@/lib/local-storage";
 import { queryKeys } from "@/lib/query-keys";
 import NewProductHeader from "@/modules/products/components/new-product-header";
-import ProductConversionForm from "@/modules/products/components/product-conversion-form";
 import ProductDetailsForm from "@/modules/products/components/product-details-form";
 import ProductFormTabs, {
   PRODUCT_FORM_STEPS,
@@ -240,7 +239,10 @@ export default function NewProduct({ productId: routeProductId }: IProps) {
   };
 
   const goNext = () => {
-    if (stepIndex >= PRODUCT_FORM_STEPS.length - 1) return;
+    if (stepIndex >= PRODUCT_FORM_STEPS.length - 1) {
+      handleLeave();
+      return;
+    }
 
     const nextIndex = stepIndex + 1;
 
@@ -346,16 +348,13 @@ export default function NewProduct({ productId: routeProductId }: IProps) {
                   attributes,
                   variants: nextVariants,
                   variantImages: getActiveVariantImages(nextVariants),
-                  unlockedIndex: nextVariants.length > 0 ? 2 : 1,
+                  unlockedIndex: 1,
                 },
               );
             }
             goNext();
           }}
         />
-      ) : null}
-      {tab === "conversion" ? (
-        <ProductConversionForm onSubmit={handleLeave} />
       ) : null}
       </ProductFormTabs>
     </div>

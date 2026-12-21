@@ -107,17 +107,9 @@ export function getActiveProductImages(images: ProductImage[] | undefined) {
   return (images ?? []).filter((image) => image.isActive !== false);
 }
 
-export function getProductFormProgress(
-  hasAttributes: boolean,
-  variantCount: number,
-): { tab: ProductFormTab; unlockedIndex: number } {
-  if (variantCount > 0) {
-    return { tab: "conversion", unlockedIndex: 2 };
-  }
-
-  if (hasAttributes) {
-    return { tab: "variations", unlockedIndex: 1 };
-  }
-
+export function getProductFormProgress(): {
+  tab: ProductFormTab;
+  unlockedIndex: number;
+} {
   return { tab: "variations", unlockedIndex: 1 };
 }

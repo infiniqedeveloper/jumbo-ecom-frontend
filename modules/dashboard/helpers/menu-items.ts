@@ -68,10 +68,6 @@ export const menuItems: MenuItem[] = [
         title: "Option Groups",
         href: "/catalog/option-groups",
       },
-      {
-        title: "Product Filters",
-        href: "/catalog/product-filters",
-      },
     ],
   },
   {
