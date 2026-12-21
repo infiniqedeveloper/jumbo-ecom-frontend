@@ -44,10 +44,10 @@ export default function ProductDetailHeader({
         size="sm"
         onClick={onEdit}
         aria-label="Edit Product"
-        className="size-9 shrink-0 cursor-pointer gap-2 rounded-lg bg-brand-primary px-0 text-sm text-white hover:bg-brand-primary/90 sm:h-9 sm:w-auto sm:px-3.5"
+        className="size-8 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg p-0 text-sm sm:h-8 sm:w-auto sm:px-3"
       >
-        <Pencil className="size-3.5" aria-hidden="true" />
-        <span className="hidden sm:inline">Edit Product</span>
+        <Pencil className="size-4 shrink-0" aria-hidden="true" />
+        <span className="hidden sm:inline">Edit</span>
       </Button>
     </div>
   );

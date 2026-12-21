@@ -62,6 +62,8 @@ export interface Product {
   images: ProductImage[];
   featureHighlights: ProductFeatureHighlight[];
   specHighlights: ProductSpecHighlight[];
+  variationAttributes: ProductVariationAttribute[];
+  variants: ProductVariant[];
   isActive: boolean;
   createdBy: string | null;
   updatedBy: string | null;
@@ -146,6 +148,13 @@ export interface ProductVariantsResponse {
   status: boolean;
   message: string;
   data: ProductVariant[];
+}
+
+export interface ProductVariantMutationResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: ProductVariant;
 }
 
 export interface ProductVariantGenerateResult {
@@ -266,6 +275,20 @@ export interface CreateProductVariationAttributesRequest {
   attributes: CreateProductVariationAttributeRequest[];
 }
 
+export interface ProductVariationAttributeValueImage {
+  id: string;
+  productId: string;
+  attributeValueId: string;
+  originalFileName: string;
+  fileName: string;
+  filePath: string;
+  isActive: boolean;
+  createdBy: string | null;
+  updatedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ProductVariationAttributeValue {
   id: string;
   attributeId: string;
@@ -273,6 +296,7 @@ export interface ProductVariationAttributeValue {
   adjustmentType: ProductAdjustmentType;
   adjustmentAmount: number;
   sortOrder: number;
+  image: ProductVariationAttributeValueImage | null;
   isActive: boolean;
   createdBy: string | null;
   updatedBy: string | null;
@@ -298,6 +322,27 @@ export interface ProductVariationAttributesResponse {
   status: boolean;
   message: string;
   data: ProductVariationAttribute[];
+}
+
+export interface ProductVariationAttributeValueImageAssignment {
+  attributeValueId: string;
+  fileIndex: number;
+}
+
+export interface ProductVariationAttributeValueImagesResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: ProductVariationAttributeValueImage[];
+}
+
+export interface ProductVariationAttributeValueImageBulkDeleteResponse {
+  statusCode: number;
+  status: boolean;
+  message: string;
+  data: {
+    imageIds: string[];
+  };
 }
 
 export interface ProductActionResponse {

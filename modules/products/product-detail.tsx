@@ -14,10 +14,9 @@ import ProductDetailTabs, {
 import ProductDetailVariations from "@/modules/products/components/product-detail-variations";
 import { clearNewProductFlowStorage } from "@/modules/products/helpers/product-flow-storage";
 import { sortActiveByOrder } from "@/modules/products/helpers/product-detail-display";
+import { getLiveProductVariants } from "@/modules/products/helpers/variation-attributes";
 import { formatUnitLabel } from "@/modules/products/helpers/unit-label";
 import { useProductDetail } from "@/modules/products/hooks/use-product-detail";
-import { useProductVariants } from "@/modules/products/hooks/use-product-variants";
-import { useProductVariationAttributes } from "@/modules/products/hooks/use-product-variation-attributes";
 import { useAuth } from "@/providers/auth-provider";
 
 interface IProps {
@@ -29,12 +28,6 @@ export default function ProductDetail({ productId }: IProps) {
   const { isAuthenticated } = useAuth();
   const [tab, setTab] = useState<ProductDetailTabValue>("details");
   const { product, isLoading } = useProductDetail(productId, isAuthenticated);
-  const { attributes, isLoading: isLoadingAttributes } =
-    useProductVariationAttributes(productId, isAuthenticated);
-  const { variants, isLoading: isLoadingVariants } = useProductVariants(
-    productId,
-    isAuthenticated,
-  );
 
   const handleEdit = () => {
     clearNewProductFlowStorage();
@@ -58,8 +51,11 @@ export default function ProductDetail({ productId }: IProps) {
   const sellUnit = product.adSellUnit
     ? formatUnitLabel(product.adSellUnit.name, product.adSellUnit.shortCode)
     : "";
-  const variationCount =
-    variants.length || sortActiveByOrder(attributes).length;
+  const attributes = product.variationAttributes ?? [];
+  const variants = product.variants ?? [];
+  const liveAttributes = sortActiveByOrder(attributes);
+  const liveVariants = getLiveProductVariants(variants);
+  const variationCount = liveVariants.length || liveAttributes.length;
 
   return (
     <div className="flex min-h-full w-full min-w-0 flex-col overflow-x-hidden">
@@ -83,10 +79,10 @@ export default function ProductDetail({ productId }: IProps) {
       ) : null}
       {tab === "variations" ? (
         <ProductDetailVariations
+          productId={productId}
           attributes={attributes}
           variants={variants}
-          isLoading={isLoadingAttributes}
-          isLoadingVariants={isLoadingVariants}
+          isLoading={false}
         />
       ) : null}
       {tab === "conversion" ? (

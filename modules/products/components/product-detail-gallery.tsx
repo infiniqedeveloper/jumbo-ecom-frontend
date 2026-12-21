@@ -5,10 +5,15 @@ import { useState } from "react";
 import CoolImage from "@/components/common/cool-image";
 import ProductDetailGallerySlider from "@/modules/products/components/product-detail-gallery-slider";
 import ProductDetailGalleryThumb from "@/modules/products/components/product-detail-gallery-thumb";
-import type { ProductImage } from "@/types/products";
+interface ProductDetailGalleryImage {
+  id: string;
+  filePath: string;
+  originalFileName: string;
+  isActive: boolean;
+}
 
 interface IProps {
-  images: ProductImage[];
+  images: ProductDetailGalleryImage[];
   productName: string;
 }
 

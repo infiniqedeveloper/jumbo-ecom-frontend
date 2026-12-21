@@ -25,10 +25,7 @@ import {
   NEW_PRODUCT_ID_STORAGE_KEY,
   writeProductFormStep,
 } from "@/modules/products/helpers/product-flow-storage";
-import {
-  countVariantCombinations,
-  getActiveVariantImages,
-} from "@/modules/products/helpers/variation-attributes";
+import { countVariantCombinations } from "@/modules/products/helpers/variation-attributes";
 import {
   toSavedProductAttributes,
   toSavedProductDetails,
@@ -42,11 +39,7 @@ import type {
 } from "@/modules/products/helpers/validation-schemas";
 import { useProductFormDetail } from "@/modules/products/hooks/use-product-form-detail";
 import { useProductFormVariations } from "@/modules/products/hooks/use-product-form-variations";
-import type {
-  ProductImage,
-  ProductVariant,
-  ProductVariantImage,
-} from "@/types/products";
+import type { ProductImage, ProductVariant } from "@/types/products";
 
 interface IProps {
   productId?: string;
@@ -92,7 +85,6 @@ export default function NewProduct({ productId: routeProductId }: IProps) {
   >([]);
   const [existingImages, setExistingImages] = useState<ProductImage[]>([]);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
-  const [variantImages, setVariantImages] = useState<ProductVariantImage[]>([]);
   const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
   const [savedDetails, setSavedDetails] = useState<SavedProductDetails | null>(
     null,
@@ -122,9 +114,9 @@ export default function NewProduct({ productId: routeProductId }: IProps) {
       const restoredId = routeProductId
         ? routeProductId
         : (getLocalStorageItem(NEW_PRODUCT_ID_STORAGE_KEY) ?? undefined);
-      const restoredStep = getRestoredProductFormStep(
-        PRODUCT_FORM_STEPS.length - 1,
-      );
+      const restoredStep = restoredId
+        ? getRestoredProductFormStep(PRODUCT_FORM_STEPS.length - 1)
+        : "details";
 
       setProductId(restoredId);
       setTab(restoredStep);
@@ -178,7 +170,6 @@ export default function NewProduct({ productId: routeProductId }: IProps) {
     const hydrateId = window.setTimeout(() => {
       setAttributeValues(variations.attributes);
       setVariants(variations.variants);
-      setVariantImages(variations.variantImages);
       setSavedAttributes(toSavedProductAttributes(variations.attributes));
       setUnlockedIndex((current) =>
         Math.max(current, variations.unlockedIndex),
@@ -328,29 +319,27 @@ export default function NewProduct({ productId: routeProductId }: IProps) {
           productId={productId}
           values={attributeValues}
           variants={variants}
-          variantImages={variantImages}
           savedAttributes={savedAttributes}
           onSavingChange={setIsSaving}
-          onVariantsGenerated={(attributes, nextVariants) => {
-            setAttributeValues(attributes);
-            setVariants(nextVariants);
-            setVariantImages(getActiveVariantImages(nextVariants));
-          }}
           onSaved={(attributes, nextVariants) => {
             setAttributeValues(attributes);
             setVariants(nextVariants);
             setSavedAttributes(toSavedProductAttributes(attributes));
-            setVariantImages(getActiveVariantImages(nextVariants));
             if (productId) {
               queryClient.setQueryData(
                 queryKeys.products.formVariations(productId),
                 {
                   attributes,
                   variants: nextVariants,
-                  variantImages: getActiveVariantImages(nextVariants),
                   unlockedIndex: 1,
                 },
               );
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.products.variants(productId),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.products.attributes(productId),
+              });
             }
             goNext();
           }}

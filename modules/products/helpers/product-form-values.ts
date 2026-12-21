@@ -9,20 +9,19 @@ import type {
   ProductImage,
   ProductSpecHighlight,
   ProductVariant,
-  ProductVariantImage,
   ProductVariationAttribute,
 } from "@/types/products";
 
 export interface ProductFormDetail {
   details: ProductDetailsFormValues;
   images: ProductImage[];
+  variations: ProductFormVariations;
   unlockedIndex: number;
 }
 
 export interface ProductFormVariations {
   attributes: ProductAttributeFormValues[];
   variants: ProductVariant[];
-  variantImages: ProductVariantImage[];
   unlockedIndex: number;
 }
 
@@ -71,8 +70,13 @@ export function toProductAttributeFormValues(
           .map((item) => ({
             value: item.value,
             adjustmentAmount: Number(item.adjustmentAmount) || 0,
-            adjustmentType: item.adjustmentType,
+            adjustmentType: item.adjustmentType === "lower" ? "lower" : "extra",
             isNew: false,
+            id: item.id,
+            imageId: item.image?.id ?? null,
+            imageUrl: item.image?.filePath ?? "",
+            imageFile: null,
+            removeImage: false,
           })),
       }));
 }

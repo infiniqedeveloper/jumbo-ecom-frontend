@@ -4,6 +4,7 @@ import { getProductImageFileError } from "@/modules/products/helpers/product-ima
 import { needsProductConversionRate } from "@/modules/products/helpers/product-units";
 
 const attributeValueSchema = yup.object({
+  id: yup.string().optional(),
   value: yup
     .string()
     .trim()
@@ -15,7 +16,26 @@ const attributeValueSchema = yup.object({
     .min(0, "Price cannot be negative.")
     .required("Price is required."),
   isNew: yup.boolean().defined(),
-  adjustmentType: yup.string().oneOf(["extra", "lower"]).optional(),
+  adjustmentType: yup
+    .mixed<"extra" | "lower">()
+    .oneOf(["extra", "lower"], "Choose increase or decrease.")
+    .required("Choose increase or decrease."),
+  imageId: yup.string().nullable().defined(),
+  imageUrl: yup.string().defined(),
+  imageFile: yup
+    .mixed<File>()
+    .nullable()
+    .defined()
+    .test("attribute-value-image", (file, context) => {
+      if (!(file instanceof File)) return true;
+
+      const message = getProductImageFileError(file);
+
+      if (!message) return true;
+
+      return context.createError({ message });
+    }),
+  removeImage: yup.boolean().defined(),
 });
 
 const attributeSchema = yup.object({
@@ -170,11 +190,7 @@ export const productDetailsSchema = yup.object({
 });
 
 export const productVariationsSchema = yup.object({
-  attributes: yup
-    .array()
-    .of(attributeSchema)
-    .min(1, "Add at least one attribute.")
-    .required("Add at least one attribute."),
+  attributes: yup.array().of(attributeSchema).defined(),
 });
 
 export const productConversionSchema = yup.object({});
@@ -194,10 +210,15 @@ export interface ProductFeatureHighlightFormValues {
 }
 
 export interface ProductAttributeValueFormValues {
+  id?: string;
   value: string;
   adjustmentAmount: number;
   isNew: boolean;
-  adjustmentType?: "extra" | "lower";
+  adjustmentType: "extra" | "lower";
+  imageId: string | null;
+  imageUrl: string;
+  imageFile: File | null;
+  removeImage: boolean;
 }
 
 export interface ProductAttributeFormValues {

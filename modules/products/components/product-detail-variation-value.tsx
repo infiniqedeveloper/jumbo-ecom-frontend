@@ -1,21 +1,39 @@
+import CoolImage from "@/components/common/cool-image";
 import EmptyValue from "@/components/common/empty-value";
 import { formatProductAdjustment } from "@/modules/products/helpers/product-detail-display";
 
 interface IProps {
   value: string;
+  imageUrl: string;
   adjustmentType: string;
   adjustmentAmount: number;
 }
 
 export default function ProductDetailVariationValue({
   value,
+  imageUrl,
   adjustmentType,
   adjustmentAmount,
 }: IProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/20 px-3 py-2.5 sm:gap-3">
-      <EmptyValue value={value} emptyLabel="No value" className="min-w-0 font-medium" />
-      <span className="shrink-0 rounded-full bg-background px-2 py-0.5 text-xs font-medium text-foreground">
+    <div className="flex flex-col gap-1 border-b border-border px-3 py-3 last:border-b-0 sm:px-5 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
+      <div className="flex min-w-0 items-center gap-3">
+        {imageUrl ? (
+          <CoolImage
+            src={imageUrl}
+            alt={value || "Value image"}
+            width={32}
+            height={32}
+            className="size-8 shrink-0 rounded-md object-cover"
+          />
+        ) : null}
+        <EmptyValue
+          value={value}
+          emptyLabel="No value"
+          className="min-w-0 font-medium"
+        />
+      </div>
+      <span className="shrink-0 text-sm font-medium text-foreground lg:text-right">
         {formatProductAdjustment(adjustmentType, adjustmentAmount)}
       </span>
     </div>

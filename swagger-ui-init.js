@@ -13645,7 +13645,7 @@ window.onload = function() {
       },
       "/products/{productId}/variation-attributes": {
         "post": {
-          "description": "Replaces the live attribute set for the product. Values are matched by name so existing rows keep their ids. Does not generate variants.",
+          "description": "Replaces the live attribute set for the product. Values are matched by name so existing rows keep their ids. An empty attributes array clears every live attribute. Does not generate variants.",
           "operationId": "ProductVariationAttributeController_replace",
           "parameters": [
             {
@@ -13869,11 +13869,106 @@ window.onload = function() {
           "tags": [
             "Product Variation Attributes"
           ]
+        },
+        "delete": {
+          "description": "Soft-deletes every live variation attribute and value for the product. Does not generate variants.",
+          "operationId": "ProductVariationAttributeController_clearAll",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Variation attributes cleared successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductVariationAttributeResponseDto"
+                        },
+                        "example": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Clear all variation attributes",
+          "tags": [
+            "Product Variation Attributes"
+          ]
         }
       },
       "/products/{productId}/variants": {
         "post": {
-          "description": "Builds one variant per combination of attribute values. Existing combinations keep SKU, images, status, and price override. New combinations start inactive. A removed combination with orders stays inactive.",
+          "description": "Builds one variant per combination of attribute values. Existing combinations keep SKU, images, status, and price override. New combinations start inactive. A removed combination with orders stays inactive. When the product has no live attributes, every variant without orders is removed.",
           "operationId": "ProductVariantController_generate",
           "parameters": [
             {

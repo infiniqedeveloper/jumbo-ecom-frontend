@@ -40,6 +40,10 @@ export interface SavedProductAttributes {
     value: string;
     adjustmentAmount: number;
     adjustmentType: "extra" | "lower";
+    imageId: string;
+    imageUrl: string;
+    imageKey: string;
+    removeImage: boolean;
   }[];
 }
 
@@ -106,6 +110,13 @@ export function toSavedProductAttributes(
       value: item.value.trim(),
       adjustmentAmount: Number(item.adjustmentAmount) || 0,
       adjustmentType: item.adjustmentType ?? "extra",
+      imageId: item.imageId ?? "",
+      imageUrl: item.imageUrl ?? "",
+      imageKey:
+        item.imageFile instanceof File
+          ? getProductImageFileKey(item.imageFile)
+          : "",
+      removeImage: Boolean(item.removeImage),
     })),
   }));
 }

@@ -1,42 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
 import { getErrorMessage } from "@/lib/error";
+import { queryKeys } from "@/lib/query-keys";
 import { PRODUCT_STEP_FORM_ID } from "@/modules/products/components/product-form-tabs";
 import ProductVariationsFields from "@/modules/products/components/product-variations-fields";
 import { saveProductVariations } from "@/modules/products/helpers/save-product-variations";
 import {
   hasProductAttributesChanged,
-  toSavedProductAttributes,
   type SavedProductAttributes,
 } from "@/modules/products/helpers/product-step-changes";
-import {
-  buildLocalProductVariants,
-  getActiveVariantImages,
-} from "@/modules/products/helpers/variation-attributes";
 import {
   productVariationsSchema,
   type ProductAttributeFormValues,
   type ProductVariationsFormValues,
 } from "@/modules/products/helpers/validation-schemas";
-import type { ProductVariant, ProductVariantImage } from "@/types/products";
+import type { ProductVariant } from "@/types/products";
 
 interface IProps {
   productId?: string;
   values: ProductAttributeFormValues[];
   variants: ProductVariant[];
-  variantImages: ProductVariantImage[];
   savedAttributes: SavedProductAttributes[] | null;
   onSavingChange: (isSaving: boolean) => void;
-  onVariantsGenerated: (
-    attributes: ProductAttributeFormValues[],
-    variants: ProductVariant[],
-  ) => void;
   onSaved: (
     attributes: ProductAttributeFormValues[],
     variants: ProductVariant[],
@@ -47,23 +39,12 @@ export default function ProductVariationsForm({
   productId,
   values,
   variants,
-  variantImages,
   savedAttributes,
   onSavingChange,
-  onVariantsGenerated,
   onSaved,
 }: IProps) {
+  const queryClient = useQueryClient();
   const [isSaving, setIsSaving] = useState(false);
-  const [liveVariants, setLiveVariants] = useState<ProductVariant[]>(variants);
-  const [generatedAttributes, setGeneratedAttributes] = useState<
-    SavedProductAttributes[] | null
-  >(variants.length ? toSavedProductAttributes(values) : null);
-  const [filesByVariantId, setFilesByVariantId] = useState<
-    Record<string, File[]>
-  >({});
-  const [savedImages, setSavedImages] =
-    useState<ProductVariantImage[]>(variantImages);
-  const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
   const {
     register,
     control,
@@ -84,26 +65,17 @@ export default function ProductVariationsForm({
     return () => onSavingChange(false);
   }, [isSaving, onSavingChange]);
 
-  const generateLocalVariants = (nextValues: ProductVariationsFormValues) => {
+  const refreshVariantQueries = async () => {
     if (!productId) return;
 
-    const nextVariants = buildLocalProductVariants({
-      productId,
-      attributes: nextValues.attributes,
-      existingVariants: variants,
-    });
-    const liveIds = new Set(nextVariants.map((variant) => variant.id));
-    const nextImages = getActiveVariantImages(nextVariants);
-
-    setLiveVariants(nextVariants);
-    setSavedImages(nextImages);
-    setGeneratedAttributes(toSavedProductAttributes(nextValues.attributes));
-    setFilesByVariantId((current) =>
-      Object.fromEntries(
-        Object.entries(current).filter(([variantId]) => liveIds.has(variantId)),
-      ),
-    );
-    onVariantsGenerated(nextValues.attributes, nextVariants);
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.products.form(productId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.products.detail(productId),
+      }),
+    ]);
   };
 
   const onSubmit = async (nextValues: ProductVariationsFormValues) => {
@@ -114,26 +86,13 @@ export default function ProductVariationsForm({
       values: attribute.values.map((item) => ({ ...item, isNew: false })),
     }));
 
-    if (
-      liveVariants.length === 0 ||
-      hasProductAttributesChanged(saved, generatedAttributes)
-    ) {
-      toast.error("Save variation attributes", {
-        description: "Generate the variants before saving this step.",
-      });
-      return;
-    }
-
-    const shouldSaveAttributes =
+    const shouldPersist =
       hasProductAttributesChanged(saved, savedAttributes) ||
       variants.length === 0;
-    const hasImageChanges =
-      removedImageIds.length > 0 ||
-      Object.values(filesByVariantId).some((files) => files.length > 0);
 
-    if (!shouldSaveAttributes && !hasImageChanges) {
+    if (!shouldPersist) {
       setValue("attributes", saved);
-      onSaved(saved, liveVariants);
+      onSaved(saved, variants);
       return;
     }
 
@@ -143,16 +102,10 @@ export default function ProductVariationsForm({
       const result = await saveProductVariations({
         productId,
         attributes: saved,
-        localVariants: liveVariants,
-        filesByVariantId,
-        removedImageIds,
-        shouldSaveAttributes,
       });
 
       setValue("attributes", saved);
-      setLiveVariants(result.variants);
-      setFilesByVariantId({});
-      setRemovedImageIds([]);
+      await refreshVariantQueries();
       onSaved(saved, result.variants);
     } catch (error) {
       toast.error("Could not save variations", {
@@ -178,30 +131,11 @@ export default function ProductVariationsForm({
     >
       <ProductVariationsFields
         attributes={attributes ?? []}
-        variants={liveVariants}
-        filesByVariantId={filesByVariantId}
-        savedImages={savedImages}
         control={control}
         register={register}
+        setValue={setValue}
         errors={errors}
         disabled={isSaving}
-        onSaveAttributes={() => {
-          void handleSubmit(generateLocalVariants)();
-        }}
-        onFilesChange={(variantId, files) => {
-          setFilesByVariantId((current) => ({
-            ...current,
-            [variantId]: files,
-          }));
-        }}
-        onRemoveSaved={(imageId) => {
-          setSavedImages((current) =>
-            current.filter((image) => image.id !== imageId),
-          );
-          setRemovedImageIds((current) =>
-            current.includes(imageId) ? current : [...current, imageId],
-          );
-        }}
       />
     </form>
   );

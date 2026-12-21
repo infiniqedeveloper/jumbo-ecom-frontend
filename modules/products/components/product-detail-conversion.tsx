@@ -13,12 +13,10 @@ export default function ProductDetailConversion({
   sellUnit,
 }: IProps) {
   return (
-    <div className="min-w-0 px-3 py-4 sm:px-4">
-      <ProductDetailUnits
-        product={product}
-        buyUnit={buyUnit}
-        sellUnit={sellUnit}
-      />
-    </div>
+    <ProductDetailUnits
+      product={product}
+      buyUnit={buyUnit}
+      sellUnit={sellUnit}
+    />
   );
 }

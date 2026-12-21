@@ -7,13 +7,17 @@ import type { Swiper as SwiperClass } from "swiper";
 import "swiper/css";
 
 import CoolImage from "@/components/common/cool-image";
-import type { ProductImage } from "@/types/products";
-
 const SLIDE_INTERVAL_MS = 3000;
 const SLIDE_SPEED_MS = 650;
 
+interface ProductDetailGallerySliderImage {
+  id: string;
+  filePath: string;
+  originalFileName: string;
+}
+
 interface IProps {
-  images: ProductImage[];
+  images: ProductDetailGallerySliderImage[];
   productName: string;
   selectedIndex: number;
   onIndexChange: (index: number) => void;

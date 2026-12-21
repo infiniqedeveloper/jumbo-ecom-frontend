@@ -8,6 +8,7 @@ import {
   type Control,
   type FieldErrors,
   type UseFormRegister,
+  type UseFormSetValue,
 } from "react-hook-form";
 
 import ActionButton from "@/components/common/action-button";
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import ProductVariationValueRow from "@/modules/products/components/product-variation-value-row";
+import { createEmptyAttributeValue } from "@/modules/products/helpers/variation-attributes";
 import type { ProductVariationsFormValues } from "@/modules/products/helpers/validation-schemas";
 
 const FIELD_CLASS_NAME = "h-7 min-h-7 w-full px-2 text-xs";
@@ -23,6 +25,7 @@ interface IProps {
   index: number;
   control: Control<ProductVariationsFormValues>;
   register: UseFormRegister<ProductVariationsFormValues>;
+  setValue: UseFormSetValue<ProductVariationsFormValues>;
   errors: FieldErrors<ProductVariationsFormValues>;
   onRemove: () => void;
   disabled?: boolean;
@@ -38,6 +41,7 @@ export default function ProductVariationAttributeCard({
   index,
   control,
   register,
+  setValue,
   errors,
   onRemove,
   disabled = false,
@@ -66,7 +70,7 @@ export default function ProductVariationAttributeCard({
   return (
     <div
       ref={cardRef}
-      className={`rounded-lg border p-2.5 sm:p-3 md:p-4 ${
+      className={`@container min-w-0 rounded-lg border p-2.5 sm:p-3 md:p-4 ${
         isDropTarget
           ? "border-brand-primary bg-brand-primary/5"
           : "border-border"
@@ -100,13 +104,13 @@ export default function ProductVariationAttributeCard({
         onDrop?.();
       }}
     >
-      <div className="flex items-start gap-2">
+      <div className="flex min-w-0 flex-wrap items-start gap-2">
         <button
           type="button"
           draggable={canSort && !disabled}
           aria-label="Reorder Attribute"
           disabled={disabled}
-          className="hidden size-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex"
+          className="hidden size-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-60 @min-[40rem]:inline-flex"
           onDragStart={(event) => {
             if (!canSort) return;
             event.dataTransfer.effectAllowed = "move";
@@ -129,7 +133,7 @@ export default function ProductVariationAttributeCard({
         >
           <GripVertical className="size-3.5 sm:size-4" aria-hidden="true" />
         </button>
-        <div className="min-w-0 flex-1 sm:w-56 sm:flex-none">
+        <div className="min-w-0 flex-1 basis-40">
           <Input
             size="xs"
             maxLength={100}
@@ -142,7 +146,7 @@ export default function ProductVariationAttributeCard({
             <p className="mt-1 text-[11px] font-medium text-destructive sm:text-xs">{nameError}</p>
           ) : null}
         </div>
-        <p className="hidden h-7 items-center text-xs text-muted-foreground sm:flex">
+        <p className="hidden h-7 min-w-0 items-center text-xs text-muted-foreground @min-[40rem]:flex">
           Customer picks one value
         </p>
         <ActionButton
@@ -154,32 +158,24 @@ export default function ProductVariationAttributeCard({
           aria-label="Remove Attribute"
           disabled={disabled}
           onClick={onRemove}
-          className="ml-auto size-7 bg-transparent text-foreground hover:bg-transparent hover:text-destructive"
+          className="ml-auto size-7 shrink-0 bg-transparent text-foreground hover:bg-transparent hover:text-destructive"
           iconClassName="size-3.5"
         />
       </div>
-      <p className="mt-1 text-xs text-muted-foreground sm:hidden">
+      <p className="mt-1 text-xs text-muted-foreground @min-[40rem]:hidden">
         Customer picks one value
       </p>
 
-      <div className="mt-3 hidden items-center gap-2 sm:mt-4 sm:flex">
-        <span className="size-7 shrink-0" aria-hidden="true" />
-        <p className="w-44 shrink-0 text-xs font-medium capitalize text-muted-foreground">
-          Value
-        </p>
-        <p className="min-w-0 text-xs font-medium capitalize text-muted-foreground">
-          Extra Price (₹ Per Customer Buy Unit = Bhari)
-        </p>
-      </div>
-
-      <div className="mt-2 flex flex-col gap-1.5 sm:gap-2">
+      <div className="mt-2 flex min-w-0 flex-col gap-2">
         {fields.map((field, valueIndex) => (
           <ProductVariationValueRow
             key={field.id}
             attributeIndex={index}
             valueIndex={valueIndex}
             isNew={Boolean(values?.[valueIndex]?.isNew)}
+            control={control}
             register={register}
+            setValue={setValue}
             errors={errors}
             disabled={disabled}
             onRemove={() => remove(valueIndex)}
@@ -236,9 +232,9 @@ export default function ProductVariationAttributeCard({
         type="button"
         size="xs"
         disabled={disabled}
-        className="mt-3 h-7 w-auto cursor-pointer rounded-md border border-border bg-background px-2 text-xs capitalize text-foreground shadow-none hover:bg-muted disabled:cursor-not-allowed sm:ml-9"
+        className="mt-3 h-7 w-auto cursor-pointer rounded-md border border-border bg-background px-2 text-xs capitalize text-foreground shadow-none hover:bg-muted disabled:cursor-not-allowed @min-[40rem]:ml-9"
         onClick={() =>
-          append({ value: "", adjustmentAmount: 0, isNew: true })
+          append(createEmptyAttributeValue())
         }
       >
         <Plus className="size-3.5" aria-hidden="true" />

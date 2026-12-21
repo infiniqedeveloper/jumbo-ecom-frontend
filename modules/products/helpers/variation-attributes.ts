@@ -1,10 +1,25 @@
-import type { ProductAttributeFormValues } from "@/modules/products/helpers/validation-schemas";
+import type {
+  ProductAttributeFormValues,
+  ProductAttributeValueFormValues,
+} from "@/modules/products/helpers/validation-schemas";
 import type {
   CreateProductVariationAttributesRequest,
   ProductVariant,
-  ProductVariantImage,
   ProductVariantOption,
 } from "@/types/products";
+
+export function createEmptyAttributeValue(): ProductAttributeValueFormValues {
+  return {
+    value: "",
+    adjustmentAmount: 0,
+    adjustmentType: "extra",
+    isNew: true,
+    imageId: null,
+    imageUrl: "",
+    imageFile: null,
+    removeImage: false,
+  };
+}
 
 export function countVariantCombinations(
   attributes: ProductAttributeFormValues[],
@@ -58,7 +73,37 @@ export function getVariantSignature(
     .join("|");
 }
 
-function cartesianAttributeValues(attributes: ProductAttributeFormValues[]) {
+export function getLiveProductVariants(variants: ProductVariant[]) {
+  return variants.filter(
+    (variant) => !variant.isRemoved && !variant.id.startsWith("local:"),
+  );
+}
+
+export function syncVariantsToAttributes({
+  productId,
+  attributes,
+  variants,
+}: {
+  productId: string;
+  attributes: ProductAttributeFormValues[];
+  variants: ProductVariant[];
+}) {
+  const hasValues = attributes.some((attribute) =>
+    attribute.values.some((item) => item.value.trim()),
+  );
+
+  if (!hasValues) return [];
+
+  return buildLocalProductVariants({
+    productId,
+    attributes,
+    existingVariants: variants.filter((variant) => !variant.isRemoved),
+  });
+}
+
+function cartesianAttributeValues(
+  attributes: Pick<ProductAttributeFormValues, "name" | "values">[],
+) {
   return attributes.reduce<
     {
       attributeName: string;
@@ -147,72 +192,6 @@ export function buildLocalProductVariants({
       updatedBy: null,
       createdAt: now,
       updatedAt: now,
-    };
-  });
-}
-
-export function remapVariantFileAssignments({
-  filesByVariantId,
-  localVariants,
-  savedVariants,
-}: {
-  filesByVariantId: Record<string, File[]>;
-  localVariants: ProductVariant[];
-  savedVariants: ProductVariant[];
-}) {
-  const savedBySignature = new Map(
-    savedVariants.map((variant) => [
-      getVariantSignature(variant.options),
-      variant,
-    ]),
-  );
-  const remapped: Record<string, File[]> = {};
-
-  for (const variant of localVariants) {
-    const files = filesByVariantId[variant.id] ?? [];
-    if (!files.length) continue;
-
-    const saved = savedBySignature.get(getVariantSignature(variant.options));
-    if (!saved) {
-      throw new Error("Could not match a variant for image upload.");
-    }
-
-    remapped[saved.id] = files;
-  }
-
-  return remapped;
-}
-
-export function getActiveVariantImages(variants: ProductVariant[]) {
-  return variants.flatMap((variant) =>
-    (variant.images ?? []).filter((image) => image.isActive !== false),
-  );
-}
-
-export function applyVariantImageChanges({
-  variants,
-  uploadedImages,
-  removedImageIds,
-}: {
-  variants: ProductVariant[];
-  uploadedImages: ProductVariantImage[];
-  removedImageIds: string[];
-}): ProductVariant[] {
-  const removed = new Set(removedImageIds);
-
-  return variants.map((variant) => {
-    const kept = (variant.images ?? []).filter(
-      (image) => image.isActive !== false && !removed.has(image.id),
-    );
-    const uploaded = uploadedImages.filter(
-      (image) => image.variantId === variant.id && image.isActive !== false,
-    );
-    const images = [...kept, ...uploaded];
-
-    return {
-      ...variant,
-      images,
-      imageCount: images.length,
     };
   });
 }

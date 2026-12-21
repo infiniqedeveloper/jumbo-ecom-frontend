@@ -8,6 +8,7 @@ import type {
   ProductFeatureHighlightIconAssignment,
   ProductFeatureHighlightMutationResponse,
   ProductVariantGenerateResponse,
+  ProductVariantMutationResponse,
   ProductVariantImageAssignment,
   ProductVariantImageBulkDeleteResponse,
   ProductVariantImagesResponse,
@@ -16,6 +17,9 @@ import type {
   ProductListResponse,
   ProductMutationResponse,
   ProductVariationAttributesResponse,
+  ProductVariationAttributeValueImageAssignment,
+  ProductVariationAttributeValueImageBulkDeleteResponse,
+  ProductVariationAttributeValueImagesResponse,
   ProductVariantsResponse,
   UpdateProductFeatureHighlightRequest,
   UpdateProductRequest,
@@ -121,6 +125,20 @@ export const getProductVariants = async (
   return response.data;
 };
 
+export const updateProductVariantStatus = async ({
+  productId,
+  variantId,
+}: {
+  productId: string;
+  variantId: string;
+}): Promise<ProductVariantMutationResponse> => {
+  const response = await axiosAuth.put<ProductVariantMutationResponse>(
+    `/products/${productId}/variants/${variantId}/status`,
+  );
+
+  return response.data;
+};
+
 export const uploadProductImages = async (
   productId: string,
   images: File[],
@@ -146,6 +164,16 @@ export const replaceProductVariationAttributes = async (
   const response = await axiosAuth.post<ProductVariationAttributesResponse>(
     `/products/${productId}/variation-attributes`,
     payload,
+  );
+
+  return response.data;
+};
+
+export const deleteProductVariationAttributes = async (
+  productId: string,
+): Promise<ProductVariationAttributesResponse> => {
+  const response = await axiosAuth.delete<ProductVariationAttributesResponse>(
+    `/products/${productId}/variation-attributes`,
   );
 
   return response.data;
@@ -291,6 +319,40 @@ export const uploadProductVariantImages = async (
     `/products/${productId}/variant-images`,
     formData,
   );
+
+  return response.data;
+};
+
+export const uploadProductVariationAttributeValueImages = async (
+  productId: string,
+  images: File[],
+  assignments: ProductVariationAttributeValueImageAssignment[],
+): Promise<ProductVariationAttributeValueImagesResponse> => {
+  const formData = new FormData();
+
+  images.forEach((image) => {
+    formData.append("images", image);
+  });
+  formData.append("assignments", JSON.stringify(assignments));
+
+  const response =
+    await axiosAuth.post<ProductVariationAttributeValueImagesResponse>(
+      `/products/${productId}/variation-attribute-value-images`,
+      formData,
+    );
+
+  return response.data;
+};
+
+export const deleteProductVariationAttributeValueImages = async (
+  productId: string,
+  imageIds: string[],
+): Promise<ProductVariationAttributeValueImageBulkDeleteResponse> => {
+  const response =
+    await axiosAuth.post<ProductVariationAttributeValueImageBulkDeleteResponse>(
+      `/products/${productId}/variation-attribute-value-images/bulk-delete`,
+      { imageIds },
+    );
 
   return response.data;
 };

@@ -1,9 +1,10 @@
 import { toVariationAttributesPayload } from "@/modules/products/helpers/variation-attributes";
 import type { ProductAttributeFormValues } from "@/modules/products/helpers/validation-schemas";
 import {
-  generateProductVariants,
+  deleteProductVariationAttributes,
   replaceProductVariationAttributes,
 } from "@/services/products";
+import type { ProductVariationAttribute } from "@/types/products";
 
 function assertSuccess(status: boolean, message: string, fallback: string) {
   if (!status) {
@@ -17,11 +18,13 @@ export async function saveVariationAttributes({
 }: {
   productId: string;
   attributes: ProductAttributeFormValues[];
-}) {
-  const saved = await replaceProductVariationAttributes(
-    productId,
-    toVariationAttributesPayload(attributes),
-  );
+}): Promise<ProductVariationAttribute[]> {
+  const saved = attributes.length
+    ? await replaceProductVariationAttributes(
+        productId,
+        toVariationAttributesPayload(attributes),
+      )
+    : await deleteProductVariationAttributes(productId);
 
   assertSuccess(
     saved.status,
@@ -29,13 +32,5 @@ export async function saveVariationAttributes({
     "Could not save variation attributes.",
   );
 
-  const generated = await generateProductVariants(productId);
-
-  assertSuccess(
-    generated.status,
-    generated.message,
-    "Could not generate variations.",
-  );
-
-  return generated.data?.variants ?? [];
+  return saved.data ?? [];
 }
