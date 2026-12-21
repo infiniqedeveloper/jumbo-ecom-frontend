@@ -322,6 +322,10 @@ export interface GetProductsParams {
   isActive?: boolean;
   sortBy?: ProductSortBy;
   sortOrder?: SortOrder;
+  brandIds?: string[];
+  categoryIds?: string[];
+  adSellUnitIds?: string[];
+  customerBuyUnitIds?: string[];
 }
 
 export interface ProductListMeta {

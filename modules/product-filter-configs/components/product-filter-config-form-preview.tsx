@@ -37,6 +37,8 @@ export default function ProductFilterConfigFormPreview() {
     <ProductFilterListingPreview
       attributes={previewAttributes}
       isLoading={isLoading}
+      categoryId={scopeType === "category" ? categoryId : null}
+      brandId={scopeType === "brand" ? brandId : null}
     />
   );
 }

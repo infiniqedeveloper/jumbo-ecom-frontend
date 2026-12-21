@@ -35,12 +35,17 @@ export default function ProductFilterConfigPreviewDialog({
       open
       setOpen={setOpen}
       title={`Listing filters for ${config.scopeName}`}
-      className="sm:max-w-lg"
+      className="max-h-[85vh] sm:max-w-xl"
+      bodyClassName="max-h-[calc(85vh-3.5rem)] overflow-y-auto"
     >
       <ProductFilterListingPreview
         attributes={previewAttributes}
         isLoading={isLoading}
         isInactive={!config.isActive}
+        categoryId={config.categoryId}
+        categoryName={config.category?.name}
+        brandId={config.brandId}
+        brandName={config.brand?.name}
       />
     </CommonDialog>
   );
