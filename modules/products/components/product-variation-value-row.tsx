@@ -57,6 +57,9 @@ export default function ProductVariationValueRow({
 }: IProps) {
   const valueError =
     errors.attributes?.[attributeIndex]?.values?.[valueIndex]?.value?.message;
+  const hintError =
+    errors.attributes?.[attributeIndex]?.values?.[valueIndex]?.hintText
+      ?.message;
   const amountError =
     errors.attributes?.[attributeIndex]?.values?.[valueIndex]?.adjustmentAmount
       ?.message;
@@ -161,6 +164,24 @@ export default function ProductVariationValueRow({
             {valueError ? (
               <p className="mt-1 text-[11px] font-medium text-destructive sm:text-xs">
                 {valueError}
+              </p>
+            ) : null}
+            <p className="mt-2 mb-1 text-xs font-medium capitalize text-muted-foreground">
+              Hint Text
+            </p>
+            <Input
+              size="xs"
+              maxLength={255}
+              placeholder="e.g., High tensile strength"
+              disabled={disabled}
+              className={`${FIELD_CLASS_NAME} w-full`}
+              {...register(
+                `attributes.${attributeIndex}.values.${valueIndex}.hintText`,
+              )}
+            />
+            {hintError ? (
+              <p className="mt-1 text-[11px] font-medium text-destructive sm:text-xs">
+                {hintError}
               </p>
             ) : null}
           </div>

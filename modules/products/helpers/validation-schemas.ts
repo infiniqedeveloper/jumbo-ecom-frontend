@@ -10,6 +10,11 @@ const attributeValueSchema = yup.object({
     .trim()
     .required("Value is required.")
     .max(100, "Value must be 100 characters or fewer."),
+  hintText: yup
+    .string()
+    .trim()
+    .max(255, "Hint text must be 255 characters or fewer.")
+    .defined(),
   adjustmentAmount: yup
     .number()
     .typeError("Enter a price.")
@@ -212,6 +217,7 @@ export interface ProductFeatureHighlightFormValues {
 export interface ProductAttributeValueFormValues {
   id?: string;
   value: string;
+  hintText: string;
   adjustmentAmount: number;
   isNew: boolean;
   adjustmentType: "extra" | "lower";

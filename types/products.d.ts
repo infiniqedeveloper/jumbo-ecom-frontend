@@ -119,6 +119,7 @@ export interface ProductVariantOption {
   attributeName: string;
   attributeValueId: string;
   value: string;
+  hintText: string | null;
   adjustmentType: ProductAdjustmentType;
   adjustmentAmount: number;
 }
@@ -262,6 +263,7 @@ export type ProductAdjustmentType = "extra" | "lower";
 
 export interface CreateProductVariationAttributeValueRequest {
   value: string;
+  hintText: string | null;
   adjustmentType: ProductAdjustmentType;
   adjustmentAmount: number;
 }
@@ -293,6 +295,7 @@ export interface ProductVariationAttributeValue {
   id: string;
   attributeId: string;
   value: string;
+  hintText: string | null;
   adjustmentType: ProductAdjustmentType;
   adjustmentAmount: number;
   sortOrder: number;

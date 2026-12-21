@@ -38,6 +38,7 @@ export interface SavedProductAttributes {
   name: string;
   values: {
     value: string;
+    hintText: string;
     adjustmentAmount: number;
     adjustmentType: "extra" | "lower";
     imageId: string;
@@ -108,6 +109,7 @@ export function toSavedProductAttributes(
     name: attribute.name.trim(),
     values: attribute.values.map((item) => ({
       value: item.value.trim(),
+      hintText: (item.hintText ?? "").trim(),
       adjustmentAmount: Number(item.adjustmentAmount) || 0,
       adjustmentType: item.adjustmentType ?? "extra",
       imageId: item.imageId ?? "",

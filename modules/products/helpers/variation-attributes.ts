@@ -11,6 +11,7 @@ import type {
 export function createEmptyAttributeValue(): ProductAttributeValueFormValues {
   return {
     value: "",
+    hintText: "",
     adjustmentAmount: 0,
     adjustmentType: "extra",
     isNew: true,
@@ -108,6 +109,7 @@ function cartesianAttributeValues(
     {
       attributeName: string;
       value: string;
+      hintText: string;
       adjustmentType: "extra" | "lower";
       adjustmentAmount: number;
     }[][]
@@ -121,6 +123,7 @@ function cartesianAttributeValues(
             {
               attributeName: attribute.name.trim(),
               value: item.value.trim(),
+              hintText: item.hintText?.trim() ?? "",
               adjustmentType: item.adjustmentType ?? "extra",
               adjustmentAmount: Number(item.adjustmentAmount) || 0,
             },
@@ -152,6 +155,7 @@ export function buildLocalProductVariants({
       attributeName: item.attributeName,
       attributeValueId: "",
       value: item.value,
+      hintText: item.hintText || null,
       adjustmentType: item.adjustmentType,
       adjustmentAmount: item.adjustmentAmount,
     }));
@@ -204,6 +208,7 @@ export function toVariationAttributesPayload(
       name: attribute.name.trim(),
       values: attribute.values.map((item) => ({
         value: item.value.trim(),
+        hintText: (item.hintText ?? "").trim() || null,
         adjustmentType: item.adjustmentType ?? "extra",
         adjustmentAmount: Number(item.adjustmentAmount) || 0,
       })),

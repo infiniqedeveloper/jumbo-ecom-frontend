@@ -69,6 +69,7 @@ export function toProductAttributeFormValues(
           .sort((left, right) => left.sortOrder - right.sortOrder)
           .map((item) => ({
             value: item.value,
+            hintText: item.hintText ?? "",
             adjustmentAmount: Number(item.adjustmentAmount) || 0,
             adjustmentType: item.adjustmentType === "lower" ? "lower" : "extra",
             isNew: false,

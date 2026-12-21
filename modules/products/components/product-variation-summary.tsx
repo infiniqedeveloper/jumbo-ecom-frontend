@@ -21,6 +21,7 @@ export default function ProductVariationSummary({ attributes }: IProps) {
           "Effective price = region base price plus or minus rate adjustments.",
           "Save stores the attributes and generates the matching combinations. Removed attributes also remove their combinations.",
           "Disable a combination from the product detail page if a SKU should not sell. Inactive combinations cannot be added to cart.",
+          "Add optional hint text on each value. The main Save stores attributes, hints, and value images.",
           "Add a PNG or JPG image on each value. The main Save stores attributes and value images.",
         ]}
       />

@@ -23,6 +23,7 @@ export default function ProductDetailVariationCard({ attribute }: IProps) {
             <ProductDetailVariationValue
               key={item.id}
               value={item.value}
+              hintText={item.hintText ?? ""}
               imageUrl={item.image?.filePath ?? ""}
               adjustmentType={item.adjustmentType}
               adjustmentAmount={item.adjustmentAmount}

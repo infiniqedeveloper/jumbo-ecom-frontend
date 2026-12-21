@@ -4,6 +4,7 @@ import { formatProductAdjustment } from "@/modules/products/helpers/product-deta
 
 interface IProps {
   value: string;
+  hintText: string;
   imageUrl: string;
   adjustmentType: string;
   adjustmentAmount: number;
@@ -11,6 +12,7 @@ interface IProps {
 
 export default function ProductDetailVariationValue({
   value,
+  hintText,
   imageUrl,
   adjustmentType,
   adjustmentAmount,
@@ -27,11 +29,18 @@ export default function ProductDetailVariationValue({
             className="size-8 shrink-0 rounded-md object-cover"
           />
         ) : null}
-        <EmptyValue
-          value={value}
-          emptyLabel="No value"
-          className="min-w-0 font-medium"
-        />
+        <div className="min-w-0">
+          <EmptyValue
+            value={value}
+            emptyLabel="No value"
+            className="min-w-0 font-medium"
+          />
+          {hintText.trim() ? (
+            <p className="mt-0.5 text-xs break-words text-muted-foreground">
+              {hintText}
+            </p>
+          ) : null}
+        </div>
       </div>
       <span className="shrink-0 text-sm font-medium text-foreground lg:text-right">
         {formatProductAdjustment(adjustmentType, adjustmentAmount)}
