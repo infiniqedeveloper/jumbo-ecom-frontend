@@ -17126,11 +17126,1714 @@ window.onload = function() {
             "Search"
           ]
         }
+      },
+      "/app-versions/check": {
+        "get": {
+          "description": "Public. Evaluates `X-Platform` and `X-Version` with precedence MAINTENANCE > FORCE_UPDATE > OPTIONAL_UPDATE > OK. `X-Platform: web` always returns OK. Other endpoints called with `X-Source: app` return 503 with `data.reasonCode = APP_MAINTENANCE` or 426 with `data.reasonCode = APP_FORCE_UPDATE`, carrying these same fields in `data` (see `AppVersionBlockResponseDto`).",
+          "operationId": "AppVersionCheckController_check",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App version checked successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppVersionCheckResponseDto"
+                      }
+                    }
+                  },
+                  "examples": {
+                    "ok": {
+                      "summary": "Up to date",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "App version checked successfully.",
+                        "data": {
+                          "status": "OK",
+                          "latestVersion": "1.2.0",
+                          "minSupportedVersion": "1.0.0",
+                          "updateType": "OPTIONAL",
+                          "storeUrl": "https://play.google.com/store/apps/details?id=com.jumbo.ecom",
+                          "title": null,
+                          "message": null,
+                          "badgeLabel": null,
+                          "primaryButtonLabel": null,
+                          "secondaryButtonLabel": null,
+                          "retryButtonLabel": null,
+                          "releaseNotes": null,
+                          "reminderIntervalHours": null,
+                          "storeErrorMessage": null,
+                          "maintenanceEndsAt": null,
+                          "maintenanceEndLabel": null,
+                          "maintenanceNotice": null,
+                          "profileUpdate": null,
+                          "serverTime": "2026-12-29T10:00:00.000Z"
+                        }
+                      }
+                    },
+                    "optionalUpdate": {
+                      "summary": "Optional update",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "App version checked successfully.",
+                        "data": {
+                          "status": "OPTIONAL_UPDATE",
+                          "latestVersion": "1.2.0",
+                          "minSupportedVersion": "1.0.0",
+                          "updateType": "OPTIONAL",
+                          "storeUrl": "https://play.google.com/store/apps/details?id=com.jumbo.ecom",
+                          "title": "New Update Available",
+                          "message": "A new version of Jumbo Ecom is ready with important updates and improvements.",
+                          "badgeLabel": "NEW VERSION",
+                          "primaryButtonLabel": "Update Now",
+                          "secondaryButtonLabel": "Remind Me Later",
+                          "retryButtonLabel": null,
+                          "releaseNotes": "Faster checkout and bug fixes.",
+                          "reminderIntervalHours": 24,
+                          "storeErrorMessage": "Unable to open the store. Please try again later.",
+                          "maintenanceEndsAt": null,
+                          "maintenanceEndLabel": null,
+                          "maintenanceNotice": null,
+                          "profileUpdate": {
+                            "title": "Update Available",
+                            "message": "Enjoy a more seamless shopping experience",
+                            "badgeLabel": "NEW"
+                          },
+                          "serverTime": "2026-12-29T10:00:00.000Z"
+                        }
+                      }
+                    },
+                    "forceUpdate": {
+                      "summary": "Required update",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "App version checked successfully.",
+                        "data": {
+                          "status": "FORCE_UPDATE",
+                          "latestVersion": "1.2.0",
+                          "minSupportedVersion": "1.0.0",
+                          "updateType": "FORCE",
+                          "storeUrl": "https://play.google.com/store/apps/details?id=com.jumbo.ecom",
+                          "title": "Update Required",
+                          "message": "A new version of Jumbo Ecom is ready with important updates and improvements. Please update now to continue.",
+                          "badgeLabel": "REQUIRED UPDATE",
+                          "primaryButtonLabel": "Update Now",
+                          "secondaryButtonLabel": null,
+                          "retryButtonLabel": null,
+                          "releaseNotes": null,
+                          "reminderIntervalHours": null,
+                          "storeErrorMessage": "Unable to open the store. Please try again later.",
+                          "maintenanceEndsAt": null,
+                          "maintenanceEndLabel": null,
+                          "maintenanceNotice": null,
+                          "profileUpdate": null,
+                          "serverTime": "2026-12-29T10:00:00.000Z"
+                        }
+                      }
+                    },
+                    "maintenance": {
+                      "summary": "Maintenance",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "App version checked successfully.",
+                        "data": {
+                          "status": "MAINTENANCE",
+                          "latestVersion": "1.2.0",
+                          "minSupportedVersion": "1.0.0",
+                          "updateType": "OPTIONAL",
+                          "storeUrl": "https://play.google.com/store/apps/details?id=com.jumbo.ecom",
+                          "title": "We'll Be Back Soon",
+                          "message": "Jumbo Ecom is currently undergoing scheduled maintenance to serve you better. Thank you for your patience.",
+                          "badgeLabel": null,
+                          "primaryButtonLabel": null,
+                          "secondaryButtonLabel": "Close App",
+                          "retryButtonLabel": "Try Again",
+                          "releaseNotes": null,
+                          "reminderIntervalHours": null,
+                          "storeErrorMessage": null,
+                          "maintenanceEndsAt": "2026-12-29T12:00:00.000Z",
+                          "maintenanceEndLabel": "Expected back by",
+                          "maintenanceNotice": null,
+                          "profileUpdate": null,
+                          "serverTime": "2026-12-29T10:00:00.000Z"
+                        }
+                      }
+                    },
+                    "upcomingMaintenance": {
+                      "summary": "Up to date with upcoming maintenance notice",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "App version checked successfully.",
+                        "data": {
+                          "status": "OK",
+                          "latestVersion": "1.2.0",
+                          "minSupportedVersion": "1.0.0",
+                          "updateType": "OPTIONAL",
+                          "storeUrl": "https://play.google.com/store/apps/details?id=com.jumbo.ecom",
+                          "title": null,
+                          "message": null,
+                          "badgeLabel": null,
+                          "primaryButtonLabel": null,
+                          "secondaryButtonLabel": null,
+                          "retryButtonLabel": null,
+                          "releaseNotes": null,
+                          "reminderIntervalHours": null,
+                          "storeErrorMessage": null,
+                          "maintenanceEndsAt": null,
+                          "maintenanceEndLabel": null,
+                          "maintenanceNotice": {
+                            "message": "Scheduled maintenance tonight from 2:00 AM to 4:00 AM IST.",
+                            "startsAt": "2026-12-29T20:30:00.000Z",
+                            "endsAt": "2026-12-29T22:30:00.000Z"
+                          },
+                          "profileUpdate": null,
+                          "serverTime": "2026-12-29T10:00:00.000Z"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "description": ""
+            }
+          },
+          "summary": "Check app version and maintenance status",
+          "tags": [
+            "App Versions"
+          ]
+        }
+      },
+      "/app-versions": {
+        "post": {
+          "description": "`version` must be unique per platform and at least the platform `minSupportedVersion`. Created INACTIVE unless `activateOnSave` is true.",
+          "operationId": "AppVersionController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAppVersionDto"
+                },
+                "examples": {
+                  "optional": {
+                    "summary": "Optional Android release",
+                    "value": {
+                      "platform": "android",
+                      "version": "1.2.0",
+                      "buildNumber": 12,
+                      "updateType": "OPTIONAL",
+                      "title": "New Update Available",
+                      "message": "A new version of Jumbo Ecom is ready with important updates and improvements.",
+                      "badgeLabel": "NEW VERSION",
+                      "primaryButtonLabel": "Update Now",
+                      "secondaryButtonLabel": "Remind Me Later",
+                      "releaseNotes": "Faster checkout and bug fixes.",
+                      "releasedAt": "2026-12-29T10:00:00.000Z"
+                    }
+                  },
+                  "forceAndActivate": {
+                    "summary": "Forced iOS release activated on save",
+                    "value": {
+                      "platform": "ios",
+                      "version": "1.3.0",
+                      "buildNumber": 13,
+                      "updateType": "FORCE",
+                      "title": "Update Required",
+                      "message": "A new version of Jumbo Ecom is ready with important updates and improvements. Please update now to continue.",
+                      "badgeLabel": "REQUIRED UPDATE",
+                      "primaryButtonLabel": "Update Now",
+                      "releaseNotes": "Security fixes.",
+                      "activateOnSave": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App version created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppVersionResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create an app version",
+          "tags": [
+            "App Versions"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`, `platform`, `status`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches version, title, message, and releaseNotes. `cached` is true when the list was served from cache.",
+          "operationId": "AppVersionController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across version, title, message, and releaseNotes.",
+              "schema": {
+                "example": "1.2",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "description": "`version` is sorted numerically by major, minor, and patch.",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "platform",
+                  "version",
+                  "buildNumber",
+                  "updateType",
+                  "status",
+                  "releasedAt",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "platform",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "android",
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios"
+                ]
+              }
+            },
+            {
+              "name": "status",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "ACTIVE",
+                "type": "string",
+                "enum": [
+                  "ACTIVE",
+                  "INACTIVE"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App versions fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/AppVersionResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List app versions",
+          "tags": [
+            "App Versions"
+          ]
+        }
+      },
+      "/app-versions/{id}": {
+        "get": {
+          "operationId": "AppVersionController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App version fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppVersionResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get an app version by id",
+          "tags": [
+            "App Versions"
+          ]
+        },
+        "put": {
+          "operationId": "AppVersionController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaceAppVersionDto"
+                },
+                "examples": {
+                  "replace": {
+                    "summary": "Replace release",
+                    "value": {
+                      "version": "1.2.0",
+                      "buildNumber": 12,
+                      "updateType": "OPTIONAL",
+                      "title": "New Update Available",
+                      "message": "A new version of Jumbo Ecom is ready with important updates and improvements.",
+                      "badgeLabel": "NEW VERSION",
+                      "primaryButtonLabel": "Update Now",
+                      "secondaryButtonLabel": "Remind Me Later",
+                      "releaseNotes": "Faster checkout and bug fixes.",
+                      "releasedAt": "2026-12-29T10:00:00.000Z"
+                    }
+                  },
+                  "replaceAndActivate": {
+                    "summary": "Replace and activate release",
+                    "value": {
+                      "version": "1.3.0",
+                      "buildNumber": 13,
+                      "updateType": "FORCE",
+                      "title": "Update Required",
+                      "message": "A new version of Jumbo Ecom is ready with important updates and improvements. Please update now to continue.",
+                      "badgeLabel": "REQUIRED UPDATE",
+                      "primaryButtonLabel": "Update Now",
+                      "releaseNotes": "Security fixes.",
+                      "activateOnSave": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App version updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppVersionResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace an app version",
+          "tags": [
+            "App Versions"
+          ]
+        },
+        "patch": {
+          "operationId": "AppVersionController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateAppVersionDto"
+                },
+                "examples": {
+                  "patchCopy": {
+                    "summary": "Patch update copy",
+                    "value": {
+                      "title": "Fresh Update",
+                      "message": "Update for a faster checkout."
+                    }
+                  },
+                  "patchForce": {
+                    "summary": "Make the release mandatory",
+                    "value": {
+                      "updateType": "FORCE",
+                      "title": "Update Required",
+                      "badgeLabel": "REQUIRED UPDATE",
+                      "secondaryButtonLabel": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App version updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppVersionResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update an app version",
+          "tags": [
+            "App Versions"
+          ]
+        },
+        "delete": {
+          "description": "Returns 409 when the release is ACTIVE.",
+          "operationId": "AppVersionController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App version deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppVersionResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete an inactive app version",
+          "tags": [
+            "App Versions"
+          ]
+        }
+      },
+      "/app-versions/{id}/activate": {
+        "put": {
+          "description": "Makes this release ACTIVE and deactivates the previously active release of the same platform in one transaction.",
+          "operationId": "AppVersionController_activate",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App version activated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppVersionResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Activate or roll back to an app version",
+          "tags": [
+            "App Versions"
+          ]
+        }
+      },
+      "/app-platform-configs": {
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches platform, storeUrl, and minSupportedVersion. Each row includes the live `maintenanceState`.",
+          "operationId": "AppPlatformConfigController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across platform, storeUrl, and minSupportedVersion.",
+              "schema": {
+                "example": "android",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "platform",
+                "type": "string",
+                "enum": [
+                  "platform",
+                  "isMaintenanceMode",
+                  "maintenanceStartAt",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App platform configs fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/AppPlatformConfigResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List app platform configs",
+          "tags": [
+            "App Platform Configs"
+          ]
+        }
+      },
+      "/app-platform-configs/{platform}": {
+        "get": {
+          "operationId": "AppPlatformConfigController_findByPlatform",
+          "parameters": [
+            {
+              "name": "platform",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "enum": [
+                  "android",
+                  "ios"
+                ],
+                "type": "string",
+                "example": "android"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App platform config fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppPlatformConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get an app platform config",
+          "tags": [
+            "App Platform Configs"
+          ]
+        },
+        "put": {
+          "description": "Omitted optional fields keep their current values.",
+          "operationId": "AppPlatformConfigController_updatePut",
+          "parameters": [
+            {
+              "name": "platform",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "enum": [
+                  "android",
+                  "ios"
+                ],
+                "type": "string",
+                "example": "android"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaceAppPlatformConfigDto"
+                },
+                "examples": {
+                  "replace": {
+                    "summary": "Replace Android platform config",
+                    "value": {
+                      "storeUrl": "https://play.google.com/store/apps/details?id=com.jumbo.ecom",
+                      "minSupportedVersion": "1.0.0",
+                      "optionalReminderIntervalHours": 24,
+                      "isMaintenanceMode": false,
+                      "maintenanceTitle": "We'll Be Back Soon",
+                      "maintenanceMessage": "Jumbo Ecom is currently undergoing scheduled maintenance to serve you better. Thank you for your patience.",
+                      "maintenanceStartAt": null,
+                      "maintenanceEndAt": null
+                    }
+                  },
+                  "replaceIos": {
+                    "summary": "Replace iOS platform config",
+                    "value": {
+                      "storeUrl": "https://apps.apple.com/in/app/jumbo-ecom/id1234567890",
+                      "minSupportedVersion": "1.0.0",
+                      "optionalReminderIntervalHours": 24,
+                      "isMaintenanceMode": false,
+                      "maintenanceTitle": "We'll Be Back Soon",
+                      "maintenanceMessage": "Jumbo Ecom is currently undergoing scheduled maintenance to serve you better. Thank you for your patience.",
+                      "maintenanceStartAt": null,
+                      "maintenanceEndAt": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App platform config updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppPlatformConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace an app platform config",
+          "tags": [
+            "App Platform Configs"
+          ]
+        },
+        "patch": {
+          "operationId": "AppPlatformConfigController_updatePatch",
+          "parameters": [
+            {
+              "name": "platform",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "enum": [
+                  "android",
+                  "ios"
+                ],
+                "type": "string",
+                "example": "android"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateAppPlatformConfigDto"
+                },
+                "examples": {
+                  "raiseMinimum": {
+                    "summary": "Raise minimum supported version",
+                    "value": {
+                      "minSupportedVersion": "1.1.0"
+                    }
+                  },
+                  "scheduleMaintenance": {
+                    "summary": "Schedule maintenance",
+                    "value": {
+                      "maintenanceStartAt": "2026-12-30T02:00:00+05:30",
+                      "maintenanceEndAt": "2026-12-30T04:00:00+05:30",
+                      "maintenanceNoticeMessage": "Scheduled maintenance tonight from 2:00 AM to 4:00 AM IST."
+                    }
+                  },
+                  "clearSchedule": {
+                    "summary": "Clear maintenance schedule",
+                    "value": {
+                      "maintenanceStartAt": null,
+                      "maintenanceEndAt": null,
+                      "maintenanceNoticeMessage": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "App platform config updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppPlatformConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update an app platform config",
+          "tags": [
+            "App Platform Configs"
+          ]
+        }
+      },
+      "/app-platform-configs/{platform}/maintenance": {
+        "put": {
+          "operationId": "AppPlatformConfigController_toggleMaintenance",
+          "parameters": [
+            {
+              "name": "platform",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "enum": [
+                  "android",
+                  "ios"
+                ],
+                "type": "string",
+                "example": "android"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Maintenance mode updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/AppPlatformConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle maintenance mode for a platform",
+          "tags": [
+            "App Platform Configs"
+          ]
+        }
       }
     },
     "info": {
       "title": "Jumbo Ecom Backend API",
-      "description": "Jumbo Ecom Backend API. A successful login, verify-otp, or verify-mpin response authorizes this page with the access token. Logout removes it.",
+      "description": "Jumbo Ecom Backend API. A successful login, verify-otp, or verify-mpin response authorizes this page with the access token. Logout removes it. Requests with X-Source: app may receive 503 (data.reasonCode APP_MAINTENANCE) or 426 (data.reasonCode APP_FORCE_UPDATE); data follows AppVersionBlockResponseDto.",
       "version": "1.0",
       "contact": {}
     },
@@ -21956,6 +23659,1138 @@ window.onload = function() {
           "required": [
             "items"
           ]
+        },
+        "AppMaintenanceNoticeResponseDto": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string",
+              "example": "Scheduled maintenance tonight from 2:00 AM to 4:00 AM IST."
+            },
+            "startsAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "endsAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "message",
+            "startsAt",
+            "endsAt"
+          ]
+        },
+        "AppProfileUpdateResponseDto": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "example": "Update Available"
+            },
+            "message": {
+              "type": "string",
+              "example": "Enjoy a more seamless shopping experience"
+            },
+            "badgeLabel": {
+              "type": "string",
+              "example": "NEW"
+            }
+          },
+          "required": [
+            "title",
+            "message",
+            "badgeLabel"
+          ]
+        },
+        "AppVersionCheckResponseDto": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "OPTIONAL_UPDATE",
+                "FORCE_UPDATE",
+                "MAINTENANCE"
+              ],
+              "example": "OPTIONAL_UPDATE"
+            },
+            "latestVersion": {
+              "type": "string",
+              "nullable": true,
+              "example": "1.2.0"
+            },
+            "minSupportedVersion": {
+              "type": "string",
+              "nullable": true,
+              "example": "1.0.0"
+            },
+            "updateType": {
+              "type": "string",
+              "enum": [
+                "NONE",
+                "OPTIONAL",
+                "FORCE"
+              ],
+              "nullable": true,
+              "example": "OPTIONAL"
+            },
+            "storeUrl": {
+              "type": "string",
+              "nullable": true,
+              "example": "https://play.google.com/store/apps/details?id=com.jumbo.ecom"
+            },
+            "title": {
+              "type": "string",
+              "nullable": true,
+              "example": "New Update Available"
+            },
+            "message": {
+              "type": "string",
+              "nullable": true,
+              "example": "A new version of Jumbo Ecom is ready with important updates and improvements."
+            },
+            "badgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "NEW VERSION"
+            },
+            "primaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Now"
+            },
+            "secondaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Remind Me Later",
+              "description": "Remind Me Later on OPTIONAL_UPDATE; Close App on MAINTENANCE."
+            },
+            "retryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": null,
+              "description": "Try Again label on MAINTENANCE."
+            },
+            "releaseNotes": {
+              "type": "string",
+              "nullable": true,
+              "example": "Faster checkout and bug fixes."
+            },
+            "reminderIntervalHours": {
+              "type": "number",
+              "nullable": true,
+              "example": 24
+            },
+            "storeErrorMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Unable to open the store. Please try again later."
+            },
+            "maintenanceEndsAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": null
+            },
+            "maintenanceEndLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": null
+            },
+            "maintenanceNotice": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AppMaintenanceNoticeResponseDto"
+                }
+              ]
+            },
+            "profileUpdate": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AppProfileUpdateResponseDto"
+                }
+              ]
+            },
+            "serverTime": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "status",
+            "latestVersion",
+            "minSupportedVersion",
+            "updateType",
+            "storeUrl",
+            "title",
+            "message",
+            "badgeLabel",
+            "primaryButtonLabel",
+            "secondaryButtonLabel",
+            "retryButtonLabel",
+            "releaseNotes",
+            "reminderIntervalHours",
+            "storeErrorMessage",
+            "maintenanceEndsAt",
+            "maintenanceEndLabel",
+            "maintenanceNotice",
+            "profileUpdate",
+            "serverTime"
+          ]
+        },
+        "AppVersionBlockResponseDto": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "OPTIONAL_UPDATE",
+                "FORCE_UPDATE",
+                "MAINTENANCE"
+              ],
+              "example": "OPTIONAL_UPDATE"
+            },
+            "latestVersion": {
+              "type": "string",
+              "nullable": true,
+              "example": "1.2.0"
+            },
+            "minSupportedVersion": {
+              "type": "string",
+              "nullable": true,
+              "example": "1.0.0"
+            },
+            "updateType": {
+              "type": "string",
+              "enum": [
+                "NONE",
+                "OPTIONAL",
+                "FORCE"
+              ],
+              "nullable": true,
+              "example": "OPTIONAL"
+            },
+            "storeUrl": {
+              "type": "string",
+              "nullable": true,
+              "example": "https://play.google.com/store/apps/details?id=com.jumbo.ecom"
+            },
+            "title": {
+              "type": "string",
+              "nullable": true,
+              "example": "New Update Available"
+            },
+            "message": {
+              "type": "string",
+              "nullable": true,
+              "example": "A new version of Jumbo Ecom is ready with important updates and improvements."
+            },
+            "badgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "NEW VERSION"
+            },
+            "primaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Now"
+            },
+            "secondaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Remind Me Later",
+              "description": "Remind Me Later on OPTIONAL_UPDATE; Close App on MAINTENANCE."
+            },
+            "retryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": null,
+              "description": "Try Again label on MAINTENANCE."
+            },
+            "releaseNotes": {
+              "type": "string",
+              "nullable": true,
+              "example": "Faster checkout and bug fixes."
+            },
+            "reminderIntervalHours": {
+              "type": "number",
+              "nullable": true,
+              "example": 24
+            },
+            "storeErrorMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Unable to open the store. Please try again later."
+            },
+            "maintenanceEndsAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": null
+            },
+            "maintenanceEndLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": null
+            },
+            "maintenanceNotice": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AppMaintenanceNoticeResponseDto"
+                }
+              ]
+            },
+            "profileUpdate": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AppProfileUpdateResponseDto"
+                }
+              ]
+            },
+            "serverTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "reasonCode": {
+              "type": "string",
+              "enum": [
+                "APP_MAINTENANCE",
+                "APP_FORCE_UPDATE"
+              ],
+              "example": "APP_MAINTENANCE"
+            }
+          },
+          "required": [
+            "status",
+            "latestVersion",
+            "minSupportedVersion",
+            "updateType",
+            "storeUrl",
+            "title",
+            "message",
+            "badgeLabel",
+            "primaryButtonLabel",
+            "secondaryButtonLabel",
+            "retryButtonLabel",
+            "releaseNotes",
+            "reminderIntervalHours",
+            "storeErrorMessage",
+            "maintenanceEndsAt",
+            "maintenanceEndLabel",
+            "maintenanceNotice",
+            "profileUpdate",
+            "serverTime",
+            "reasonCode"
+          ]
+        },
+        "AppVersionResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "platform": {
+              "type": "string",
+              "enum": [
+                "android",
+                "ios"
+              ],
+              "example": "android"
+            },
+            "version": {
+              "type": "string",
+              "example": "1.2.0"
+            },
+            "buildNumber": {
+              "type": "number",
+              "nullable": true,
+              "example": 12
+            },
+            "updateType": {
+              "type": "string",
+              "enum": [
+                "NONE",
+                "OPTIONAL",
+                "FORCE"
+              ],
+              "example": "OPTIONAL"
+            },
+            "title": {
+              "type": "string",
+              "example": "New Update Available"
+            },
+            "message": {
+              "type": "string",
+              "example": "A new version of Jumbo Ecom is ready with important updates and improvements."
+            },
+            "badgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "NEW VERSION"
+            },
+            "primaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Now"
+            },
+            "secondaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Remind Me Later"
+            },
+            "releaseNotes": {
+              "type": "string",
+              "nullable": true,
+              "example": "Faster checkout and bug fixes."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "INACTIVE"
+              ],
+              "example": "ACTIVE"
+            },
+            "releasedAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": "2026-12-29T10:00:00.000Z"
+            },
+            "isActive": {
+              "type": "boolean",
+              "example": true
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "platform",
+            "version",
+            "buildNumber",
+            "updateType",
+            "title",
+            "message",
+            "badgeLabel",
+            "primaryButtonLabel",
+            "secondaryButtonLabel",
+            "releaseNotes",
+            "status",
+            "releasedAt",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "CreateAppVersionDto": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string",
+              "example": "1.2.0",
+              "description": "Release version. Unique per platform."
+            },
+            "buildNumber": {
+              "type": "number",
+              "nullable": true,
+              "example": 12,
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "Android versionCode or iOS build number. Stored as metadata only."
+            },
+            "updateType": {
+              "type": "string",
+              "enum": [
+                "NONE",
+                "OPTIONAL",
+                "FORCE"
+              ],
+              "example": "OPTIONAL"
+            },
+            "title": {
+              "type": "string",
+              "example": "New Update Available",
+              "maxLength": 150
+            },
+            "message": {
+              "type": "string",
+              "example": "A new version of Jumbo Ecom is ready with important updates and improvements.",
+              "maxLength": 2000
+            },
+            "badgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "NEW VERSION",
+              "maxLength": 60
+            },
+            "primaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Now",
+              "maxLength": 60
+            },
+            "secondaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Remind Me Later",
+              "maxLength": 60
+            },
+            "releaseNotes": {
+              "type": "string",
+              "nullable": true,
+              "example": "Faster checkout and bug fixes.",
+              "maxLength": 5000
+            },
+            "releasedAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": "2026-12-29T10:00:00.000Z",
+              "description": "Release publish timestamp. ISO 8601 with Z or a UTC offset."
+            },
+            "activateOnSave": {
+              "type": "boolean",
+              "example": false,
+              "description": "When true, activates this release in the same transaction."
+            },
+            "platform": {
+              "type": "string",
+              "enum": [
+                "android",
+                "ios"
+              ],
+              "example": "android"
+            }
+          },
+          "required": [
+            "version",
+            "updateType",
+            "title",
+            "message",
+            "platform"
+          ]
+        },
+        "ReplaceAppVersionDto": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string",
+              "example": "1.2.0",
+              "description": "Release version. Unique per platform."
+            },
+            "buildNumber": {
+              "type": "number",
+              "nullable": true,
+              "example": 12,
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "Android versionCode or iOS build number. Stored as metadata only."
+            },
+            "updateType": {
+              "type": "string",
+              "enum": [
+                "NONE",
+                "OPTIONAL",
+                "FORCE"
+              ],
+              "example": "OPTIONAL"
+            },
+            "title": {
+              "type": "string",
+              "example": "New Update Available",
+              "maxLength": 150
+            },
+            "message": {
+              "type": "string",
+              "example": "A new version of Jumbo Ecom is ready with important updates and improvements.",
+              "maxLength": 2000
+            },
+            "badgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "NEW VERSION",
+              "maxLength": 60
+            },
+            "primaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Now",
+              "maxLength": 60
+            },
+            "secondaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Remind Me Later",
+              "maxLength": 60
+            },
+            "releaseNotes": {
+              "type": "string",
+              "nullable": true,
+              "example": "Faster checkout and bug fixes.",
+              "maxLength": 5000
+            },
+            "releasedAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": "2026-12-29T10:00:00.000Z",
+              "description": "Release publish timestamp. ISO 8601 with Z or a UTC offset."
+            },
+            "activateOnSave": {
+              "type": "boolean",
+              "example": false,
+              "description": "When true, activates this release in the same transaction."
+            }
+          },
+          "required": [
+            "version",
+            "updateType",
+            "title",
+            "message"
+          ]
+        },
+        "UpdateAppVersionDto": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string",
+              "example": "1.2.0",
+              "description": "Release version. Unique per platform."
+            },
+            "buildNumber": {
+              "type": "number",
+              "nullable": true,
+              "example": 12,
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "Android versionCode or iOS build number. Stored as metadata only."
+            },
+            "updateType": {
+              "type": "string",
+              "enum": [
+                "NONE",
+                "OPTIONAL",
+                "FORCE"
+              ],
+              "example": "OPTIONAL"
+            },
+            "title": {
+              "type": "string",
+              "example": "New Update Available",
+              "maxLength": 150
+            },
+            "message": {
+              "type": "string",
+              "example": "A new version of Jumbo Ecom is ready with important updates and improvements.",
+              "maxLength": 2000
+            },
+            "badgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "NEW VERSION",
+              "maxLength": 60
+            },
+            "primaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Now",
+              "maxLength": 60
+            },
+            "secondaryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Remind Me Later",
+              "maxLength": 60
+            },
+            "releaseNotes": {
+              "type": "string",
+              "nullable": true,
+              "example": "Faster checkout and bug fixes.",
+              "maxLength": 5000
+            },
+            "releasedAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": "2026-12-29T10:00:00.000Z",
+              "description": "Release publish timestamp. ISO 8601 with Z or a UTC offset."
+            },
+            "activateOnSave": {
+              "type": "boolean",
+              "example": false,
+              "description": "When true, activates this release in the same transaction."
+            }
+          }
+        },
+        "AppPlatformConfigResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "platform": {
+              "type": "string",
+              "enum": [
+                "android",
+                "ios"
+              ],
+              "example": "android"
+            },
+            "storeUrl": {
+              "type": "string",
+              "nullable": true,
+              "example": "https://play.google.com/store/apps/details?id=com.jumbo.ecom"
+            },
+            "minSupportedVersion": {
+              "type": "string",
+              "example": "1.0.0"
+            },
+            "optionalReminderIntervalHours": {
+              "type": "number",
+              "nullable": true,
+              "example": 24
+            },
+            "isMaintenanceMode": {
+              "type": "boolean",
+              "example": false
+            },
+            "maintenanceState": {
+              "type": "string",
+              "enum": [
+                "OFF",
+                "SCHEDULED",
+                "ACTIVE"
+              ],
+              "example": "OFF",
+              "description": "Live maintenance state computed from the toggle and schedule."
+            },
+            "maintenanceTitle": {
+              "type": "string",
+              "nullable": true,
+              "example": "We'll Be Back Soon"
+            },
+            "maintenanceMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Jumbo Ecom is currently undergoing scheduled maintenance to serve you better. Thank you for your patience."
+            },
+            "maintenanceStartAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": null
+            },
+            "maintenanceEndAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": null
+            },
+            "maintenanceNoticeMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": null
+            },
+            "maintenanceRetryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Try Again"
+            },
+            "maintenanceCloseButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Close App"
+            },
+            "maintenanceEndLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Expected back by"
+            },
+            "profileUpdateTitle": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Available"
+            },
+            "profileUpdateMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Enjoy a more seamless shopping experience"
+            },
+            "profileUpdateBadgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "NEW"
+            },
+            "fallbackForceUpdateTitle": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Required"
+            },
+            "fallbackForceUpdateMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "A new version of Jumbo Ecom is ready with important updates and improvements. Please update now to continue."
+            },
+            "fallbackForceUpdateBadgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "REQUIRED UPDATE"
+            },
+            "fallbackUpdateButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Now"
+            },
+            "fallbackStoreErrorMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Unable to open the store. Please try again later."
+            },
+            "isActive": {
+              "type": "boolean",
+              "example": true
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "platform",
+            "storeUrl",
+            "minSupportedVersion",
+            "optionalReminderIntervalHours",
+            "isMaintenanceMode",
+            "maintenanceState",
+            "maintenanceTitle",
+            "maintenanceMessage",
+            "maintenanceStartAt",
+            "maintenanceEndAt",
+            "maintenanceNoticeMessage",
+            "maintenanceRetryButtonLabel",
+            "maintenanceCloseButtonLabel",
+            "maintenanceEndLabel",
+            "profileUpdateTitle",
+            "profileUpdateMessage",
+            "profileUpdateBadgeLabel",
+            "fallbackForceUpdateTitle",
+            "fallbackForceUpdateMessage",
+            "fallbackForceUpdateBadgeLabel",
+            "fallbackUpdateButtonLabel",
+            "fallbackStoreErrorMessage",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ReplaceAppPlatformConfigDto": {
+          "type": "object",
+          "properties": {
+            "storeUrl": {
+              "type": "string",
+              "example": "https://play.google.com/store/apps/details?id=com.jumbo.ecom",
+              "description": "https Play Store URL for android or App Store URL for ios."
+            },
+            "minSupportedVersion": {
+              "type": "string",
+              "example": "1.0.0",
+              "description": "Installed versions below this always receive FORCE_UPDATE."
+            },
+            "optionalReminderIntervalHours": {
+              "type": "number",
+              "nullable": true,
+              "example": 24,
+              "minimum": 1,
+              "maximum": 8760,
+              "description": "Cooldown after Remind Me Later. Null uses 24."
+            },
+            "isMaintenanceMode": {
+              "type": "boolean",
+              "example": false,
+              "description": "Manual maintenance toggle for this platform."
+            },
+            "maintenanceTitle": {
+              "type": "string",
+              "nullable": true,
+              "example": "We'll Be Back Soon",
+              "maxLength": 150
+            },
+            "maintenanceMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Jumbo Ecom is currently undergoing scheduled maintenance to serve you better. Thank you for your patience.",
+              "maxLength": 2000
+            },
+            "maintenanceStartAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": "2026-12-30T02:00:00+05:30",
+              "description": "Scheduled maintenance start. Send together with maintenanceEndAt. ISO 8601 with Z or a UTC offset."
+            },
+            "maintenanceEndAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": "2026-12-30T04:00:00+05:30",
+              "description": "Scheduled maintenance end. Must be after maintenanceStartAt. ISO 8601 with Z or a UTC offset."
+            },
+            "maintenanceNoticeMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Scheduled maintenance tonight from 2:00 AM to 4:00 AM IST.",
+              "maxLength": 2000,
+              "description": "Upcoming-maintenance banner text shown before maintenanceStartAt."
+            },
+            "maintenanceRetryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Try Again",
+              "maxLength": 60
+            },
+            "maintenanceCloseButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Close App",
+              "maxLength": 60
+            },
+            "maintenanceEndLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Expected back by",
+              "maxLength": 60
+            },
+            "profileUpdateTitle": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Available",
+              "maxLength": 150
+            },
+            "profileUpdateMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Enjoy a more seamless shopping experience",
+              "maxLength": 2000
+            },
+            "profileUpdateBadgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "NEW",
+              "maxLength": 60
+            },
+            "fallbackForceUpdateTitle": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Required",
+              "maxLength": 150
+            },
+            "fallbackForceUpdateMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "A new version of Jumbo Ecom is ready with important updates and improvements. Please update now to continue.",
+              "maxLength": 2000
+            },
+            "fallbackForceUpdateBadgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "REQUIRED UPDATE",
+              "maxLength": 60
+            },
+            "fallbackUpdateButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Now",
+              "maxLength": 60
+            },
+            "fallbackStoreErrorMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Unable to open the store. Please try again later.",
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "storeUrl",
+            "minSupportedVersion",
+            "isMaintenanceMode"
+          ]
+        },
+        "UpdateAppPlatformConfigDto": {
+          "type": "object",
+          "properties": {
+            "storeUrl": {
+              "type": "string",
+              "example": "https://play.google.com/store/apps/details?id=com.jumbo.ecom",
+              "description": "https Play Store URL for android or App Store URL for ios."
+            },
+            "minSupportedVersion": {
+              "type": "string",
+              "example": "1.0.0",
+              "description": "Installed versions below this always receive FORCE_UPDATE."
+            },
+            "optionalReminderIntervalHours": {
+              "type": "number",
+              "nullable": true,
+              "example": 24,
+              "minimum": 1,
+              "maximum": 8760,
+              "description": "Cooldown after Remind Me Later. Null uses 24."
+            },
+            "isMaintenanceMode": {
+              "type": "boolean",
+              "example": false,
+              "description": "Manual maintenance toggle for this platform."
+            },
+            "maintenanceTitle": {
+              "type": "string",
+              "nullable": true,
+              "example": "We'll Be Back Soon",
+              "maxLength": 150
+            },
+            "maintenanceMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Jumbo Ecom is currently undergoing scheduled maintenance to serve you better. Thank you for your patience.",
+              "maxLength": 2000
+            },
+            "maintenanceStartAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": "2026-12-30T02:00:00+05:30",
+              "description": "Scheduled maintenance start. Send together with maintenanceEndAt. ISO 8601 with Z or a UTC offset."
+            },
+            "maintenanceEndAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true,
+              "example": "2026-12-30T04:00:00+05:30",
+              "description": "Scheduled maintenance end. Must be after maintenanceStartAt. ISO 8601 with Z or a UTC offset."
+            },
+            "maintenanceNoticeMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Scheduled maintenance tonight from 2:00 AM to 4:00 AM IST.",
+              "maxLength": 2000,
+              "description": "Upcoming-maintenance banner text shown before maintenanceStartAt."
+            },
+            "maintenanceRetryButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Try Again",
+              "maxLength": 60
+            },
+            "maintenanceCloseButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Close App",
+              "maxLength": 60
+            },
+            "maintenanceEndLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Expected back by",
+              "maxLength": 60
+            },
+            "profileUpdateTitle": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Available",
+              "maxLength": 150
+            },
+            "profileUpdateMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Enjoy a more seamless shopping experience",
+              "maxLength": 2000
+            },
+            "profileUpdateBadgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "NEW",
+              "maxLength": 60
+            },
+            "fallbackForceUpdateTitle": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Required",
+              "maxLength": 150
+            },
+            "fallbackForceUpdateMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "A new version of Jumbo Ecom is ready with important updates and improvements. Please update now to continue.",
+              "maxLength": 2000
+            },
+            "fallbackForceUpdateBadgeLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "REQUIRED UPDATE",
+              "maxLength": 60
+            },
+            "fallbackUpdateButtonLabel": {
+              "type": "string",
+              "nullable": true,
+              "example": "Update Now",
+              "maxLength": 60
+            },
+            "fallbackStoreErrorMessage": {
+              "type": "string",
+              "nullable": true,
+              "example": "Unable to open the store. Please try again later.",
+              "maxLength": 2000
+            }
+          }
         }
       }
     }
