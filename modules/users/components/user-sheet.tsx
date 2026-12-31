@@ -9,6 +9,7 @@ import CustomSelect from "@/components/common/custom-select";
 import FormSheet from "@/components/common/form-sheet";
 import InputWrapper from "@/components/common/input-wrapper";
 import { Input } from "@/components/ui/input";
+import { getErrorMessage } from "@/lib/error";
 import { useRoles } from "@/modules/users/hooks/use-roles";
 import { useSaveUser } from "@/modules/users/hooks/use-save-user";
 import { useVerifyGstin } from "@/modules/users/hooks/use-verify-gstin";
@@ -16,6 +17,8 @@ import type { User } from "@/types/users";
 
 import {
   formatGstin,
+  getGstBusinessName,
+  getGstinFailureMessage,
   getInitialVerifiedGstin,
   isValidGstin,
 } from "../helpers/gstin";
@@ -113,18 +116,23 @@ export default function UserSheet({ setOpen, user }: IProps) {
         if (gstFormatted !== verifiedGstin) {
           resetGstDetails();
         }
+        setError("gstNo", {
+          type: "manual",
+          message: getGstinFailureMessage(response),
+        });
         return;
       }
 
-      const gstBusinessName = response.data?.lgnm?.trim() ?? "";
+      const gstBusinessName = getGstBusinessName(response.data);
       const gstRegisteredAddress = response.data?.pradr?.adr?.trim() ?? "";
 
       if (!gstBusinessName || !gstRegisteredAddress) {
         if (gstFormatted !== verifiedGstin) {
           resetGstDetails();
         }
-        toast.error("Could not verify GST", {
-          description:
+        setError("gstNo", {
+          type: "manual",
+          message:
             "GST details were incomplete. Business name and registered address are required.",
         });
         return;
@@ -133,10 +141,17 @@ export default function UserSheet({ setOpen, user }: IProps) {
       setValue("gstBusinessName", gstBusinessName);
       setValue("gstRegisteredAddress", gstRegisteredAddress);
       setVerifiedGstin(gstFormatted);
-    } catch {
+    } catch (error) {
       if (gstFormatted !== verifiedGstin) {
         resetGstDetails();
       }
+      setError("gstNo", {
+        type: "manual",
+        message: getErrorMessage(
+          error,
+          "Could not verify the GST number. Please try again.",
+        ),
+      });
     }
   };
 

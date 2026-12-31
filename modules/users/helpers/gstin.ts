@@ -13,6 +13,26 @@ export function isValidGstin(value: string): boolean {
   return GSTIN_PATTERN.test(formatGstin(value));
 }
 
+export function getGstBusinessName(data?: {
+  tradeNam?: string | null;
+  lgnm?: string | null;
+} | null): string {
+  return data?.tradeNam?.trim() || data?.lgnm?.trim() || "";
+}
+
+export function getGstinFailureMessage(response: {
+  message?: string | null;
+  errorMsg?: string | null;
+  data?: { errorMsg?: string | null } | null;
+}): string {
+  return (
+    response.data?.errorMsg?.trim() ||
+    response.errorMsg?.trim() ||
+    response.message?.trim() ||
+    "GST number could not be verified."
+  );
+}
+
 export function getInitialVerifiedGstin(user?: {
   gstNo?: string | null;
   gstBusinessName?: string | null;

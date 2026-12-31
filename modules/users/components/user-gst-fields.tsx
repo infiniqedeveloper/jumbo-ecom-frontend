@@ -44,9 +44,10 @@ export default function UserGstFields({
         error={errors.gstNo?.message}
         helperText={
           isVerified
-            ? "GST number verified."
+            ? "GST number verified"
             : "Verify a GST number to fill the business details."
         }
+        helperTone={isVerified ? "success" : "muted"}
       >
         <div className="flex items-start gap-2">
           <Input
