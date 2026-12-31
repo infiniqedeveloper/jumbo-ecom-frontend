@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Image, { type ImageProps } from "next/image";
+import { User } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 interface IProps extends Omit<ImageProps, "src" | "alt"> {
   src?: string | null;
   alt: string;
+  fallback?: "initials" | "user";
 }
 
 function getInitials(alt: string) {
@@ -26,12 +28,29 @@ export default function CoolImage({
   className,
   fill,
   onError,
+  fallback = "initials",
   ...props
 }: IProps) {
-  const [hasError, setHasError] = useState(false);
-  const showFallback = !src || hasError;
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showFallback = !src || failedSrc === src;
 
   if (showFallback) {
+    if (fallback === "user") {
+      return (
+        <div
+          role="img"
+          aria-label={alt}
+          className={cn(
+            "flex items-center justify-center rounded-full bg-muted text-muted-foreground",
+            fill && "absolute inset-0",
+            className,
+          )}
+        >
+          <User className="size-[42%] min-h-3.5 min-w-3.5" aria-hidden />
+        </div>
+      );
+    }
+
     return (
       <div
         role="img"
@@ -62,7 +81,7 @@ export default function CoolImage({
       unoptimized={isRemoteOrBlob}
       className={className}
       onError={(event) => {
-        setHasError(true);
+        setFailedSrc(src);
         onError?.(event);
       }}
       {...props}

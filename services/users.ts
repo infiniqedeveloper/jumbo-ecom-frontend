@@ -1,6 +1,7 @@
 import type {
   CreateUserRequest,
   GetUsersParams,
+  PatchUserRequest,
   UpdateUserRequest,
   UserListResponse,
   UserMutationResponse,
@@ -33,7 +34,7 @@ export const getUser = async (
 };
 
 export const createUser = async (
-  payload: CreateUserRequest,
+  payload: CreateUserRequest | FormData,
 ): Promise<UserMutationResponse> => {
   const response = await axiosAuth.post<UserMutationResponse>(
     "/users",
@@ -45,9 +46,21 @@ export const createUser = async (
 
 export const updateUser = async (
   userId: string,
-  payload: UpdateUserRequest,
+  payload: UpdateUserRequest | FormData,
 ): Promise<UserMutationResponse> => {
   const response = await axiosAuth.put<UserMutationResponse>(
+    `/users/${userId}`,
+    payload,
+  );
+
+  return response.data;
+};
+
+export const patchUser = async (
+  userId: string,
+  payload: PatchUserRequest,
+): Promise<UserMutationResponse> => {
+  const response = await axiosAuth.patch<UserMutationResponse>(
     `/users/${userId}`,
     payload,
   );

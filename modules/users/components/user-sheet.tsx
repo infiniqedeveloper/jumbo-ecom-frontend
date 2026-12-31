@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Controller, useForm, type Resolver } from "react-hook-form";
+import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
 import CustomSelect from "@/components/common/custom-select";
+import FileUpload from "@/components/common/file-upload";
 import FormSheet from "@/components/common/form-sheet";
 import InputWrapper from "@/components/common/input-wrapper";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,10 @@ import {
   getInitialVerifiedGstin,
   isValidGstin,
 } from "../helpers/gstin";
+import {
+  PROFILE_IMAGE_ACCEPT,
+  PROFILE_IMAGE_MAX_BYTES,
+} from "../helpers/profile-image-file";
 import {
   userSchema,
   type UserFormValues,
@@ -61,8 +66,23 @@ export default function UserSheet({ setOpen, user }: IProps) {
       gstNo: formatGstin(user?.gstNo ?? ""),
       gstBusinessName: user?.gstBusinessName ?? "",
       gstRegisteredAddress: user?.gstRegisteredAddress ?? "",
+      profileImage: null,
+      profileImageUrl: user?.profileImage ?? "",
+      profileImageRemoved: false,
     },
   });
+  const profileImage = useWatch({ control, name: "profileImage" });
+  const profileImageUrl = useWatch({ control, name: "profileImageUrl" });
+  const profileImageRemoved = useWatch({
+    control,
+    name: "profileImageRemoved",
+  });
+  const profileImageValue =
+    profileImage instanceof File
+      ? profileImage
+      : profileImageRemoved
+        ? null
+        : profileImageUrl || null;
   const roleOptions = roles
     .filter((role) => role.isActive || role.id === user?.roleId)
     .map((role) => ({
@@ -169,7 +189,11 @@ export default function UserSheet({ setOpen, user }: IProps) {
       return;
     }
 
-    return saveUser({ userId: user?.id, values });
+    return saveUser({
+      userId: user?.id,
+      existingProfileImage: user?.profileImage ?? null,
+      values,
+    });
   };
 
   return (
@@ -195,6 +219,57 @@ export default function UserSheet({ setOpen, user }: IProps) {
       }
     >
       <div className="flex flex-col gap-5">
+        <InputWrapper
+          error={
+            typeof errors.profileImage?.message === "string"
+              ? errors.profileImage.message
+              : undefined
+          }
+        >
+          <Controller
+            name="profileImage"
+            control={control}
+            render={({ field }) => (
+              <FileUpload
+                variant="avatar"
+                value={profileImageValue}
+                accept={PROFILE_IMAGE_ACCEPT}
+                formatLabel="PNG, JPG"
+                maxSize={PROFILE_IMAGE_MAX_BYTES}
+                disabled={isLoading}
+                alt={user?.name || "User"}
+                onChange={(next) => {
+                  if (next instanceof File) {
+                    field.onChange(next);
+                    setValue("profileImageRemoved", false);
+                    clearErrors("profileImage");
+                    return;
+                  }
+
+                  field.onChange(null);
+                  setValue(
+                    "profileImageRemoved",
+                    Boolean(user?.profileImage?.trim()),
+                  );
+                  clearErrors("profileImage");
+                }}
+                onError={(message) => {
+                  if (!message) {
+                    clearErrors("profileImage");
+                    return;
+                  }
+
+                  setError("profileImage", {
+                    type: "manual",
+                    message,
+                  });
+                }}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
+        </InputWrapper>
+
         <InputWrapper label="Name *" error={errors.name?.message}>
           <Input
             size="sm"

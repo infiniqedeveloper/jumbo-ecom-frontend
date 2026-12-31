@@ -61,7 +61,7 @@ export default function UsersTable({
       columnHelper.columns([
         columnHelper.accessor("name", {
           header: "Name",
-          meta: { width: "220px", className: "whitespace-normal" },
+          meta: { width: "260px", className: "whitespace-normal" },
           cell: ({ row }) => <UserNameCell user={row.original} />,
         }),
         columnHelper.accessor("contactNo", {
