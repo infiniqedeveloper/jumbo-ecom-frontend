@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Controller, useForm, type Resolver } from "react-hook-form";
+import { toast } from "sonner";
 
 import CustomSelect from "@/components/common/custom-select";
 import FormSheet from "@/components/common/form-sheet";
@@ -9,12 +11,19 @@ import InputWrapper from "@/components/common/input-wrapper";
 import { Input } from "@/components/ui/input";
 import { useRoles } from "@/modules/users/hooks/use-roles";
 import { useSaveUser } from "@/modules/users/hooks/use-save-user";
+import { useVerifyGstin } from "@/modules/users/hooks/use-verify-gstin";
 import type { User } from "@/types/users";
 
+import {
+  formatGstin,
+  getInitialVerifiedGstin,
+  isValidGstin,
+} from "../helpers/gstin";
 import {
   userSchema,
   type UserFormValues,
 } from "../helpers/validation-schemas";
+import UserGstFields from "./user-gst-fields";
 
 interface IProps {
   setOpen: (open: boolean) => void;
@@ -26,10 +35,18 @@ export default function UserSheet({ setOpen, user }: IProps) {
   const title = isEditing ? "Edit User" : "Add User";
   const { roles, isLoading: isRolesLoading } = useRoles(true);
   const { isLoading, saveUser } = useSaveUser(() => setOpen(false));
+  const { isLoading: isVerifying, verifyGstin } = useVerifyGstin();
+  const [verifiedGstin, setVerifiedGstin] = useState(() =>
+    getInitialVerifiedGstin(user),
+  );
   const {
     register,
     control,
     handleSubmit,
+    getValues,
+    setValue,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<UserFormValues>({
     resolver: yupResolver(userSchema) as unknown as Resolver<UserFormValues>,
@@ -38,6 +55,9 @@ export default function UserSheet({ setOpen, user }: IProps) {
       contactNo: user?.contactNo ?? "",
       email: user?.email ?? "",
       roleId: user?.roleId ?? "",
+      gstNo: formatGstin(user?.gstNo ?? ""),
+      gstBusinessName: user?.gstBusinessName ?? "",
+      gstRegisteredAddress: user?.gstRegisteredAddress ?? "",
     },
   });
   const roleOptions = roles
@@ -47,7 +67,93 @@ export default function UserSheet({ setOpen, user }: IProps) {
       value: role.id,
     }));
 
+  const resetGstDetails = () => {
+    setVerifiedGstin("");
+    setValue("gstBusinessName", "");
+    setValue("gstRegisteredAddress", "");
+  };
+
+  const handleGstNoChange = (gstNo: string) => {
+    if (gstNo === verifiedGstin) return;
+
+    resetGstDetails();
+    clearErrors("gstNo");
+  };
+
+  const handleVerifyGstin = async () => {
+    const gstFormatted = formatGstin(getValues("gstNo"));
+    setValue("gstNo", gstFormatted);
+
+    if (!gstFormatted) {
+      setError("gstNo", {
+        type: "manual",
+        message: "Enter a GST number to verify.",
+      });
+      return;
+    }
+
+    if (!isValidGstin(gstFormatted)) {
+      setError("gstNo", {
+        type: "manual",
+        message: "Enter a valid 15-character GST number.",
+      });
+      return;
+    }
+
+    clearErrors("gstNo");
+
+    try {
+      const response = await verifyGstin(gstFormatted);
+
+      if (formatGstin(getValues("gstNo")) !== gstFormatted) {
+        return;
+      }
+
+      if (!response.flag) {
+        if (gstFormatted !== verifiedGstin) {
+          resetGstDetails();
+        }
+        return;
+      }
+
+      const gstBusinessName = response.data?.lgnm?.trim() ?? "";
+      const gstRegisteredAddress = response.data?.pradr?.adr?.trim() ?? "";
+
+      if (!gstBusinessName || !gstRegisteredAddress) {
+        if (gstFormatted !== verifiedGstin) {
+          resetGstDetails();
+        }
+        toast.error("Could not verify GST", {
+          description:
+            "GST details were incomplete. Business name and registered address are required.",
+        });
+        return;
+      }
+
+      setValue("gstBusinessName", gstBusinessName);
+      setValue("gstRegisteredAddress", gstRegisteredAddress);
+      setVerifiedGstin(gstFormatted);
+    } catch {
+      if (gstFormatted !== verifiedGstin) {
+        resetGstDetails();
+      }
+    }
+  };
+
   const onSubmit = (values: UserFormValues) => {
+    const gstNo = formatGstin(values.gstNo);
+
+    if (gstNo && gstNo !== verifiedGstin) {
+      setError("gstNo", {
+        type: "manual",
+        message: "Verify the GST number before saving.",
+      });
+      toast.error("Could not save user", {
+        description: "Verify the GST number before saving.",
+      });
+      return;
+    }
+
     return saveUser({ userId: user?.id, values });
   };
 
@@ -57,7 +163,7 @@ export default function UserSheet({ setOpen, user }: IProps) {
       setOpen={setOpen}
       title={title}
       submitLabel="Save User"
-      isLoading={isLoading}
+      isLoading={isLoading || isVerifying}
       className="data-[side=right]:w-full data-[side=right]:max-w-none data-[side=right]:sm:max-w-[420px]"
       onSubmit={handleSubmit(onSubmit)}
       header={
@@ -124,6 +230,18 @@ export default function UserSheet({ setOpen, user }: IProps) {
             )}
           />
         </InputWrapper>
+
+        <UserGstFields
+          register={register}
+          setValue={setValue}
+          errors={errors}
+          isVerifying={isVerifying}
+          isVerified={Boolean(verifiedGstin)}
+          onGstNoChange={handleGstNoChange}
+          onVerify={() => {
+            void handleVerifyGstin();
+          }}
+        />
       </div>
     </FormSheet>
   );

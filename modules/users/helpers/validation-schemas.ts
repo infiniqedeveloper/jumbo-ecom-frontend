@@ -2,6 +2,8 @@ import * as yup from "yup";
 
 import { contactNoSchema, optionalTrimmedString } from "@/lib/yup";
 
+import { GSTIN_PATTERN, formatGstin } from "./gstin";
+
 const pincodeSchema = optionalTrimmedString
   .required("Pincode is required.")
   .matches(/^\d{6}$/, "Enter a valid 6-digit pincode.");
@@ -20,6 +22,18 @@ export const userSchema = yup.object({
     })
     .defined(),
   roleId: optionalTrimmedString.required("Role is required."),
+  gstNo: optionalTrimmedString
+    .transform((value) =>
+      typeof value === "string" ? formatGstin(value) : value,
+    )
+    .test("gstin", "Enter a valid 15-character GST number.", (value) => {
+      if (!value) return true;
+
+      return GSTIN_PATTERN.test(value);
+    })
+    .defined(),
+  gstBusinessName: optionalTrimmedString.defined(),
+  gstRegisteredAddress: optionalTrimmedString.defined(),
 });
 
 export interface UserFormValues {
@@ -27,6 +41,9 @@ export interface UserFormValues {
   contactNo: string;
   email: string;
   roleId: string;
+  gstNo: string;
+  gstBusinessName: string;
+  gstRegisteredAddress: string;
 }
 
 export const userAddressSchema = yup.object({
