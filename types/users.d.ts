@@ -6,6 +6,9 @@ export interface User {
   contactNo: string;
   email: string | null;
   roleId: string | null;
+  gstNo: string | null;
+  gstBusinessName: string | null;
+  gstRegisteredAddress: string | null;
   isProfileComplete: boolean;
   isActive: boolean;
   createdBy: string | null;
@@ -45,6 +48,9 @@ export interface CreateUserRequest {
   contactNo: string;
   email?: string | null;
   roleId?: string | null;
+  gstNo?: string | null;
+  gstBusinessName?: string | null;
+  gstRegisteredAddress?: string | null;
   password?: string;
   mpin?: string;
 }
@@ -54,6 +60,9 @@ export interface UpdateUserRequest {
   contactNo: string;
   email?: string | null;
   roleId?: string | null;
+  gstNo?: string | null;
+  gstBusinessName?: string | null;
+  gstRegisteredAddress?: string | null;
   mpin?: string;
 }
 

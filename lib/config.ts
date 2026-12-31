@@ -5,6 +5,7 @@ export const env = {
   headerSource: process.env.NEXT_PUBLIC_HEADER_SOURCE || "admin",
   headerVersion: process.env.NEXT_PUBLIC_HEADER_VERSION || "1.0.0",
   headerPlatform: process.env.NEXT_PUBLIC_HEADER_PLATFORM || "web",
+  gstinApiKey: process.env.NEXT_PUBLIC_GSTIN_API_KEY || "",
 } as const;
 
 export const apiHeaders = {

@@ -9,9 +9,32 @@ interface IProps {
 }
 
 export default function UserNameCell({ user }: IProps) {
+  const gstBusinessName = user.gstBusinessName?.trim() ?? "";
+
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <EmptyValue value={user.name} emptyLabel="No name" className="font-medium" />
+      <div className="min-w-0">
+        {gstBusinessName ? (
+          <>
+            <EmptyValue
+              value={gstBusinessName}
+              emptyLabel="No GST business name"
+              className="block font-medium"
+            />
+            <EmptyValue
+              value={user.name}
+              emptyLabel="No name"
+              className="mt-0.5 block text-xs whitespace-normal text-muted-foreground"
+            />
+          </>
+        ) : (
+          <EmptyValue
+            value={user.name}
+            emptyLabel="No name"
+            className="font-medium"
+          />
+        )}
+      </div>
       {user.isProfileComplete ? null : (
         <IconTooltip
           icon={BadgeX}
