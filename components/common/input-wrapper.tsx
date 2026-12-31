@@ -8,7 +8,7 @@ interface IProps {
   label?: string;
   error?: string;
   helperText?: string;
-  helperTone?: "muted" | "success";
+  helperTone?: "muted" | "success" | "error";
   children: React.ReactNode;
   className?: string;
   prefix?: React.ReactNode;
@@ -92,7 +92,11 @@ export default function InputWrapper({
       <div
         className={cn(
           "flex items-start gap-1.5 text-xs leading-4",
-          helperTone === "success" ? "text-emerald-700" : "text-muted-foreground",
+          helperTone === "success"
+            ? "text-emerald-700"
+            : helperTone === "error"
+              ? "text-destructive"
+              : "text-muted-foreground",
         )}
       >
         <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />

@@ -37,17 +37,24 @@ export default function UserGstFields({
   onGstNoChange,
   onVerify,
 }: IProps) {
+  const gstNoError = errors.gstNo?.message;
+  const gstHelperText = gstNoError
+    ? gstNoError
+    : isVerified
+      ? "GST number verified"
+      : "Verify a GST number to fill the business details.";
+  const gstHelperTone = gstNoError
+    ? "error"
+    : isVerified
+      ? "success"
+      : "muted";
+
   return (
     <>
       <InputWrapper
         label="GST Number"
-        error={errors.gstNo?.message}
-        helperText={
-          isVerified
-            ? "GST number verified"
-            : "Verify a GST number to fill the business details."
-        }
-        helperTone={isVerified ? "success" : "muted"}
+        helperText={gstHelperText}
+        helperTone={gstHelperTone}
       >
         <div className="flex items-start gap-2">
           <Input
