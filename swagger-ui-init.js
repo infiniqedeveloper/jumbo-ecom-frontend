@@ -1,3 +1,4 @@
+
 window.onload = function() {
   // Build a system
   let options = {
@@ -374,7 +375,7 @@ window.onload = function() {
       },
       "/users": {
         "post": {
-          "description": "`password` and `mpin` are optional. Send the credentials the client login uses. Responses never include password or mpin.",
+          "description": "Multipart form. `password` and `mpin` are optional. Send the credentials the client login uses. `profileImage` is an optional PNG, JPEG, or JPG file up to 2 MB. JSON is accepted when no image is uploaded. Responses never include password or mpin.",
           "operationId": "UserController_create",
           "parameters": [
             {
@@ -421,9 +422,67 @@ window.onload = function() {
           "requestBody": {
             "required": true,
             "content": {
-              "application/json": {
+              "multipart/form-data": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateUserDto"
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "contactNo"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "example": "Platform Admin"
+                    },
+                    "contactNo": {
+                      "type": "string",
+                      "example": "9876543210"
+                    },
+                    "email": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "admin@example.com"
+                    },
+                    "roleId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true,
+                      "example": "11111111-1111-1111-1111-111111111111"
+                    },
+                    "locationPincode": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "400001"
+                    },
+                    "gstNo": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "27AAPFU0939F1ZV"
+                    },
+                    "gstBusinessName": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "Jumbo Steel Traders"
+                    },
+                    "gstRegisteredAddress": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093"
+                    },
+                    "password": {
+                      "type": "string",
+                      "example": "Password@123"
+                    },
+                    "mpin": {
+                      "type": "string",
+                      "example": "1234"
+                    },
+                    "profileImage": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Optional profile image (PNG, JPEG/JPG). Max 2 MB. Omit to leave the image unset or unchanged."
+                    }
+                  }
                 },
                 "examples": {
                   "password": {
@@ -435,6 +494,9 @@ window.onload = function() {
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
                       "locationPincode": "400001",
+                      "gstNo": "27AAPFU0939F1ZV",
+                      "gstBusinessName": "Jumbo Steel Traders",
+                      "gstRegisteredAddress": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093",
                       "password": "Password@123"
                     }
                   },
@@ -447,6 +509,9 @@ window.onload = function() {
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
                       "locationPincode": "400001",
+                      "gstNo": "27AAPFU0939F1ZV",
+                      "gstBusinessName": "Jumbo Steel Traders",
+                      "gstRegisteredAddress": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093",
                       "mpin": "1234"
                     }
                   },
@@ -459,6 +524,9 @@ window.onload = function() {
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
                       "locationPincode": "400001",
+                      "gstNo": "27AAPFU0939F1ZV",
+                      "gstBusinessName": "Jumbo Steel Traders",
+                      "gstRegisteredAddress": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093",
                       "password": "Password@123",
                       "mpin": "1234"
                     }
@@ -471,7 +539,10 @@ window.onload = function() {
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
-                      "locationPincode": null
+                      "locationPincode": null,
+                      "gstNo": null,
+                      "gstBusinessName": null,
+                      "gstRegisteredAddress": null
                     }
                   }
                 }
@@ -516,7 +587,7 @@ window.onload = function() {
           ]
         },
         "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`, plus `isProfileComplete` and multi-select `roleIds`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name, email, and contact number. `cached` is true when the list was served from cache. Does not include password or mpin.",
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`, plus `isProfileComplete` and multi-select `roleIds`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name, email, contact number, gstNo, and gstBusinessName. `cached` is true when the list was served from cache. Does not include password or mpin.",
           "operationId": "UserController_list",
           "parameters": [
             {
@@ -566,7 +637,7 @@ window.onload = function() {
               "name": "search",
               "required": false,
               "in": "query",
-              "description": "Case-insensitive match across name, email, and contactNo.",
+              "description": "Case-insensitive match across name, email, contactNo, gstNo, and gstBusinessName.",
               "schema": {
                 "example": "admin",
                 "type": "string"
@@ -583,6 +654,8 @@ window.onload = function() {
                   "name",
                   "email",
                   "contactNo",
+                  "gstNo",
+                  "gstBusinessName",
                   "isActive",
                   "createdAt",
                   "updatedAt"
@@ -799,7 +872,7 @@ window.onload = function() {
           ]
         },
         "put": {
-          "description": "Does not accept `password`. Change a password with POST /auth/forgot-password, POST /auth/reset-password, or POST /auth/change-password. `mpin` is optional.",
+          "description": "Multipart form. Does not accept `password`. Change a password with POST /auth/forgot-password, POST /auth/reset-password, or POST /auth/change-password. `mpin` is optional. Optional `profileImage` replaces the current image; omit it to keep the current image. JSON is accepted when the image is not being replaced.",
           "operationId": "UserController_updatePut",
           "parameters": [
             {
@@ -854,9 +927,63 @@ window.onload = function() {
           "requestBody": {
             "required": true,
             "content": {
-              "application/json": {
+              "multipart/form-data": {
                 "schema": {
-                  "$ref": "#/components/schemas/UpdateUserDto"
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "contactNo"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "example": "Platform Admin"
+                    },
+                    "contactNo": {
+                      "type": "string",
+                      "example": "9876543210"
+                    },
+                    "email": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "admin@example.com"
+                    },
+                    "roleId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true,
+                      "example": "11111111-1111-1111-1111-111111111111"
+                    },
+                    "locationPincode": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "400001"
+                    },
+                    "gstNo": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "27AAPFU0939F1ZV"
+                    },
+                    "gstBusinessName": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "Jumbo Steel Traders"
+                    },
+                    "gstRegisteredAddress": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093"
+                    },
+                    "mpin": {
+                      "type": "string",
+                      "example": "5678"
+                    },
+                    "profileImage": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Optional profile image (PNG, JPEG/JPG). Max 2 MB. Omit to leave the image unset or unchanged."
+                    }
+                  }
                 },
                 "examples": {
                   "profile": {
@@ -867,7 +994,10 @@ window.onload = function() {
                       "contactNo": "9876543210",
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
-                      "locationPincode": "400001"
+                      "locationPincode": "400001",
+                      "gstNo": "27AAPFU0939F1ZV",
+                      "gstBusinessName": "Jumbo Steel Traders",
+                      "gstRegisteredAddress": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093"
                     }
                   },
                   "mpin": {
@@ -879,6 +1009,9 @@ window.onload = function() {
                       "email": "admin@example.com",
                       "roleId": "11111111-1111-1111-1111-111111111111",
                       "locationPincode": "400001",
+                      "gstNo": "27AAPFU0939F1ZV",
+                      "gstBusinessName": "Jumbo Steel Traders",
+                      "gstRegisteredAddress": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093",
                       "mpin": "5678"
                     }
                   },
@@ -894,6 +1027,21 @@ window.onload = function() {
                     "description": "PATCH example: set locationPincode without other fields.",
                     "value": {
                       "locationPincode": "400001"
+                    }
+                  },
+                  "gstNo": {
+                    "summary": "Partial update — GSTIN",
+                    "description": "PATCH example: set gstNo without other fields.",
+                    "value": {
+                      "gstNo": "27AAPFU0939F1ZV"
+                    }
+                  },
+                  "gstBusinessDetails": {
+                    "summary": "Partial update — GST business name and registered address",
+                    "description": "PATCH example: set gstBusinessName and gstRegisteredAddress without other fields.",
+                    "value": {
+                      "gstBusinessName": "Jumbo Steel Traders",
+                      "gstRegisteredAddress": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093"
                     }
                   }
                 }
@@ -938,7 +1086,7 @@ window.onload = function() {
           ]
         },
         "patch": {
-          "description": "All fields optional. Does not accept `password`. `mpin` can still be updated.",
+          "description": "Supports `application/json` and `multipart/form-data`. Use JSON when no media file is uploaded, for example `{ \"locationPincode\": \"400001\" }`. Send `multipart/form-data` and a `profileImage` file to add or replace the image. All fields optional. Does not accept `password`. `mpin` can still be updated. Send `profileImage: null` in JSON to remove the current image. Send `gstNo` to add or replace the GSTIN. Send `gstBusinessName` and `gstRegisteredAddress` to add or replace GST business details. Omit a field to leave it unchanged.",
           "operationId": "UserController_updatePatch",
           "parameters": [
             {
@@ -995,44 +1143,171 @@ window.onload = function() {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PatchUserDto"
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "example": "Platform Admin"
+                    },
+                    "contactNo": {
+                      "type": "string",
+                      "example": "9876543210"
+                    },
+                    "email": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "admin@example.com"
+                    },
+                    "roleId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true,
+                      "example": "11111111-1111-1111-1111-111111111111"
+                    },
+                    "locationPincode": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "400001"
+                    },
+                    "gstNo": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "29AABCU9603R1ZM"
+                    },
+                    "gstBusinessName": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "Jumbo Steel Traders"
+                    },
+                    "gstRegisteredAddress": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093"
+                    },
+                    "mpin": {
+                      "type": "string",
+                      "example": "5678"
+                    },
+                    "profileImage": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": null,
+                      "description": "Send null to remove the current profile image. Omit to leave it unchanged. To upload a file, use multipart/form-data."
+                    }
+                  }
                 },
                 "examples": {
-                  "profile": {
-                    "summary": "Profile fields",
-                    "description": "Password is not accepted. Use the auth password routes to change it.",
+                  "locationPincode": {
+                    "summary": "Partial update — location pincode",
+                    "description": "JSON example: update a single field without uploading a file. Use application/json when no media file is sent.",
                     "value": {
-                      "name": "Platform Admin",
-                      "contactNo": "9876543210",
-                      "email": "admin@example.com",
-                      "roleId": "11111111-1111-1111-1111-111111111111",
                       "locationPincode": "400001"
                     }
                   },
-                  "mpin": {
-                    "summary": "Set or change MPIN",
-                    "description": "Send mpin only when changing it.",
+                  "removeProfile": {
+                    "summary": "Remove User Profile",
+                    "description": "Clear the existing profile image by sending profileImage as null. Other fields stay unchanged.",
                     "value": {
-                      "name": "Platform Admin",
-                      "contactNo": "9876543210",
-                      "email": "admin@example.com",
-                      "roleId": "11111111-1111-1111-1111-111111111111",
-                      "locationPincode": "400001",
-                      "mpin": "5678"
+                      "profileImage": null
                     }
                   },
-                  "mpinOnly": {
-                    "summary": "Partial update — MPIN only",
-                    "description": "PATCH example: update MPIN without other fields.",
+                  "addOrUpdateGstNo": {
+                    "summary": "Add / Update GST Number",
+                    "description": "Set gstNo to add a GSTIN when none is stored, or send a different valid GSTIN to replace the current one.",
                     "value": {
-                      "mpin": "5678"
+                      "gstNo": "29AABCU9603R1ZM"
                     }
+                  },
+                  "addOrUpdateGstBusinessDetails": {
+                    "summary": "Add / Update GST Business Name and Registered Address",
+                    "description": "Set gstBusinessName and gstRegisteredAddress to add GST business details, or send new values to replace the current ones. Send null to clear either field.",
+                    "value": {
+                      "gstBusinessName": "Jumbo Steel Traders",
+                      "gstRegisteredAddress": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093"
+                    }
+                  }
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "example": "Platform Admin"
+                    },
+                    "contactNo": {
+                      "type": "string",
+                      "example": "9876543210"
+                    },
+                    "email": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "admin@example.com"
+                    },
+                    "roleId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true,
+                      "example": "11111111-1111-1111-1111-111111111111"
+                    },
+                    "locationPincode": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "400001"
+                    },
+                    "gstNo": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "29AABCU9603R1ZM"
+                    },
+                    "gstBusinessName": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "Jumbo Steel Traders"
+                    },
+                    "gstRegisteredAddress": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093"
+                    },
+                    "mpin": {
+                      "type": "string",
+                      "example": "5678"
+                    },
+                    "profileImage": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Upload a PNG, JPEG, or JPG file to add or replace the profile image. Max 2 MB. Omit to leave the current image unchanged."
+                    }
+                  }
+                },
+                "examples": {
+                  "addOrUpdateProfile": {
+                    "summary": "Add / Update User Profile",
+                    "description": "Use multipart/form-data and upload a PNG or JPEG/JPG file in profileImage. The same request adds a new image or replaces the current one. Max 2 MB.",
+                    "value": {}
                   },
                   "locationPincode": {
                     "summary": "Partial update — location pincode",
-                    "description": "PATCH example: set locationPincode without other fields.",
+                    "description": "JSON example: update a single field without uploading a file. Use application/json when no media file is sent.",
                     "value": {
                       "locationPincode": "400001"
+                    }
+                  },
+                  "addOrUpdateGstNo": {
+                    "summary": "Add / Update GST Number",
+                    "description": "Set gstNo to add a GSTIN when none is stored, or send a different valid GSTIN to replace the current one.",
+                    "value": {
+                      "gstNo": "29AABCU9603R1ZM"
+                    }
+                  },
+                  "addOrUpdateGstBusinessDetails": {
+                    "summary": "Add / Update GST Business Name and Registered Address",
+                    "description": "Set gstBusinessName and gstRegisteredAddress to add GST business details, or send new values to replace the current ones. Send null to clear either field.",
+                    "value": {
+                      "gstBusinessName": "Jumbo Steel Traders",
+                      "gstRegisteredAddress": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093"
                     }
                   }
                 }
@@ -1077,6 +1352,7 @@ window.onload = function() {
           ]
         },
         "delete": {
+          "description": "Soft-deletes the user and removes the profile image file from storage when one is set.",
           "operationId": "UserController_remove",
           "parameters": [
             {
@@ -1257,6 +1533,208 @@ window.onload = function() {
           ]
         }
       },
+      "/users/{id}/profile-image": {
+        "put": {
+          "description": "Multipart form with required `profileImage` (PNG, JPEG/JPG, max 2 MB). Replaces any existing profile image.",
+          "operationId": "UserController_updateProfileImage",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "profileImage"
+                  ],
+                  "properties": {
+                    "profileImage": {
+                      "type": "string",
+                      "format": "binary",
+                      "description": "Profile image file (PNG, JPEG/JPG). Max 2 MB."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Set or replace a user profile image",
+          "tags": [
+            "Users"
+          ]
+        },
+        "delete": {
+          "description": "Clears the optional profile image and deletes the stored file. Returns 404 when the user has no profile image.",
+          "operationId": "UserController_removeProfileImage",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/UserResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Remove a user profile image",
+          "tags": [
+            "Users"
+          ]
+        }
+      },
       "/auth/refresh-token": {
         "post": {
           "description": "Issues a new access token. Returns the same refresh token with its original expiry; the refresh token is not rotated.",
@@ -1348,7 +1826,7 @@ window.onload = function() {
       },
       "/auth/me": {
         "get": {
-          "description": "Returns the signed-in user, including locationPincode, the default address when one is set, and cartItemCount.",
+          "description": "Returns the signed-in user, including locationPincode, gstNo, gstBusinessName, gstRegisteredAddress, profileImage, the default address when one is set, and cartItemCount.",
           "operationId": "AuthSessionController_me",
           "parameters": [
             {
@@ -5062,7 +5540,8 @@ window.onload = function() {
                     "value": {
                       "name": "TMT",
                       "description": "TMT bars, sold by size",
-                      "isComingSoon": false
+                      "isComingSoon": false,
+                      "sortOrder": 0
                     }
                   },
                   "comingSoon": {
@@ -5070,7 +5549,8 @@ window.onload = function() {
                     "value": {
                       "name": "Pipes",
                       "description": "Coming soon to catalog.",
-                      "isComingSoon": true
+                      "isComingSoon": true,
+                      "sortOrder": 1
                     }
                   },
                   "nameOnly": {
@@ -5122,7 +5602,7 @@ window.onload = function() {
           ]
         },
         "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and description. Each item includes associated `images` and `productsCount` (non-deleted products). `cached` is true when the list was served from cache.",
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. Default sort is `sortOrder` ASC. `search` matches name and description. Each item includes associated `images` and `productsCount` (non-deleted products). `cached` is true when the list was served from cache. When `X-Source` is `app`, `isActive` defaults to `true` and results are ordered by `sortOrder` ASC.",
           "operationId": "CategoryController_list",
           "parameters": [
             {
@@ -5183,10 +5663,11 @@ window.onload = function() {
               "required": false,
               "in": "query",
               "schema": {
-                "example": "createdAt",
+                "example": "sortOrder",
                 "type": "string",
                 "enum": [
                   "name",
+                  "sortOrder",
                   "isActive",
                   "createdAt",
                   "updatedAt"
@@ -5525,7 +6006,8 @@ window.onload = function() {
                     "value": {
                       "name": "TMT",
                       "description": "TMT bars, sold by size",
-                      "isComingSoon": false
+                      "isComingSoon": false,
+                      "sortOrder": 0
                     }
                   }
                 }
@@ -6551,7 +7033,8 @@ window.onload = function() {
                     "summary": "With description",
                     "value": {
                       "name": "Jumbo TMT",
-                      "description": "Explore all products"
+                      "description": "Explore all products",
+                      "sortOrder": 0
                     }
                   },
                   "nameOnly": {
@@ -6603,7 +7086,7 @@ window.onload = function() {
           ]
         },
         "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches name and description. Each item includes associated `images` and `productsCount` (non-deleted products). `cached` is true when the list was served from cache.",
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. Default sort is `sortOrder` ASC. `search` matches name and description. Each item includes associated `images` and `productsCount` (non-deleted products). `cached` is true when the list was served from cache. When `X-Source` is `app`, `isActive` defaults to `true` and results are ordered by `sortOrder` ASC.",
           "operationId": "BrandController_list",
           "parameters": [
             {
@@ -6664,10 +7147,11 @@ window.onload = function() {
               "required": false,
               "in": "query",
               "schema": {
-                "example": "createdAt",
+                "example": "sortOrder",
                 "type": "string",
                 "enum": [
                   "name",
+                  "sortOrder",
                   "isActive",
                   "createdAt",
                   "updatedAt"
@@ -7005,7 +7489,8 @@ window.onload = function() {
                     "summary": "Replace brand",
                     "value": {
                       "name": "Jumbo TMT",
-                      "description": "Explore all products"
+                      "description": "Explore all products",
+                      "sortOrder": 0
                     }
                   }
                 }
@@ -8088,7 +8573,7 @@ window.onload = function() {
           ]
         },
         "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Default sort is `sortOrder` ASC. `search` matches name.",
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Default sort is `sortOrder` ASC. `search` matches name. When `X-Source` is `app`, `isActive` defaults to `true` and results are ordered by `sortOrder` ASC.",
           "operationId": "BannerController_list",
           "parameters": [
             {
@@ -8877,332 +9362,6 @@ window.onload = function() {
           "tags": [
             "Banners"
           ]
-        }
-      },
-      "/product-filter-configs": {
-        "post": {
-          "operationId": "ProductFilterConfigController_create",
-          "parameters": [],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateProductFilterConfigDto"
-                }
-              }
-            }
-          },
-          "responses": {
-            "201": {
-              "description": "",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "statusCode": { "type": "number", "example": 201 },
-                      "status": { "type": "boolean", "example": true },
-                      "message": {
-                        "type": "string",
-                        "example": "Product filter configuration created successfully."
-                      },
-                      "data": {
-                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "security": [{ "bearer": [] }],
-          "summary": "Create a product filter configuration",
-          "tags": ["Product Filter Configs"]
-        },
-        "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches scopeName and scopeType. Each item includes related summary objects (`category`, `brand` with `id` + `name` only) and configured items. `cached` is true when the list was served from cache.",
-          "operationId": "ProductFilterConfigController_list",
-          "parameters": [
-            {
-              "name": "page",
-              "required": false,
-              "in": "query",
-              "schema": { "minimum": 1, "example": 1, "type": "number" }
-            },
-            {
-              "name": "limit",
-              "required": false,
-              "in": "query",
-              "schema": { "minimum": 1, "maximum": 100, "example": 10, "type": "number" }
-            },
-            {
-              "name": "search",
-              "required": false,
-              "in": "query",
-              "description": "Case-insensitive match across scopeName and scopeType.",
-              "schema": { "example": "TMT", "type": "string" }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "statusCode": { "type": "number", "example": 200 },
-                      "status": { "type": "boolean", "example": true },
-                      "message": {
-                        "type": "string",
-                        "example": "Product filter configurations fetched successfully."
-                      },
-                      "cached": { "type": "boolean", "example": false },
-                      "data": {
-                        "type": "array",
-                        "items": {
-                          "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "security": [{ "bearer": [] }],
-          "summary": "List product filter configurations",
-          "tags": ["Product Filter Configs"]
-        }
-      },
-      "/product-filter-configs/attribute-names": {
-        "get": {
-          "description": "Returns distinct variation attribute names from products. Pass `categoryId` or `brandId` to limit the names to that scope.",
-          "operationId": "ProductFilterConfigController_listAttributeNames",
-          "parameters": [
-            {
-              "name": "categoryId",
-              "required": false,
-              "in": "query",
-              "schema": { "type": "string", "format": "uuid" }
-            },
-            {
-              "name": "brandId",
-              "required": false,
-              "in": "query",
-              "schema": { "type": "string", "format": "uuid" }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "statusCode": { "type": "number", "example": 200 },
-                      "status": { "type": "boolean", "example": true },
-                      "message": {
-                        "type": "string",
-                        "example": "Product filter attribute names fetched successfully."
-                      },
-                      "data": {
-                        "$ref": "#/components/schemas/ProductFilterAttributeNamesResponseDto"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "security": [{ "bearer": [] }],
-          "summary": "List available variation attribute names",
-          "tags": ["Product Filter Configs"]
-        }
-      },
-      "/product-filter-configs/listing-preview": {
-        "get": {
-          "description": "Returns variation attributes and values from products. Pass `categoryId` or `brandId` to limit the preview to that scope.",
-          "operationId": "ProductFilterConfigController_listListingPreview",
-          "parameters": [
-            {
-              "name": "categoryId",
-              "required": false,
-              "in": "query",
-              "schema": { "type": "string", "format": "uuid" }
-            },
-            {
-              "name": "brandId",
-              "required": false,
-              "in": "query",
-              "schema": { "type": "string", "format": "uuid" }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "statusCode": { "type": "number", "example": 200 },
-                      "status": { "type": "boolean", "example": true },
-                      "message": {
-                        "type": "string",
-                        "example": "Product listing filter preview fetched successfully."
-                      },
-                      "data": {
-                        "$ref": "#/components/schemas/ProductFilterListingPreviewResponseDto"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "security": [{ "bearer": [] }],
-          "summary": "Preview product listing filters",
-          "tags": ["Product Filter Configs"]
-        }
-      },
-      "/product-filter-configs/{id}": {
-        "get": {
-          "operationId": "ProductFilterConfigController_findById",
-          "parameters": [
-            {
-              "name": "id",
-              "required": true,
-              "in": "path",
-              "schema": { "type": "string" }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "type": "object",
-                    "properties": {
-                      "statusCode": { "type": "number", "example": 200 },
-                      "status": { "type": "boolean", "example": true },
-                      "message": {
-                        "type": "string",
-                        "example": "Product filter configuration fetched successfully."
-                      },
-                      "data": {
-                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "security": [{ "bearer": [] }],
-          "summary": "Get a product filter configuration by id",
-          "tags": ["Product Filter Configs"]
-        },
-        "put": {
-          "operationId": "ProductFilterConfigController_updatePut",
-          "parameters": [
-            {
-              "name": "id",
-              "required": true,
-              "in": "path",
-              "schema": { "type": "string" }
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateProductFilterConfigDto"
-                }
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": ""
-            }
-          },
-          "security": [{ "bearer": [] }],
-          "summary": "Replace a product filter configuration",
-          "tags": ["Product Filter Configs"]
-        },
-        "patch": {
-          "operationId": "ProductFilterConfigController_updatePatch",
-          "parameters": [
-            {
-              "name": "id",
-              "required": true,
-              "in": "path",
-              "schema": { "type": "string" }
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateProductFilterConfigDto"
-                }
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": ""
-            }
-          },
-          "security": [{ "bearer": [] }],
-          "summary": "Partially update a product filter configuration",
-          "tags": ["Product Filter Configs"]
-        },
-        "delete": {
-          "operationId": "ProductFilterConfigController_remove",
-          "parameters": [
-            {
-              "name": "id",
-              "required": true,
-              "in": "path",
-              "schema": { "type": "string" }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": ""
-            }
-          },
-          "security": [{ "bearer": [] }],
-          "summary": "Soft-delete a product filter configuration",
-          "tags": ["Product Filter Configs"]
-        }
-      },
-      "/product-filter-configs/{id}/status": {
-        "put": {
-          "operationId": "ProductFilterConfigController_updateStatus",
-          "parameters": [
-            {
-              "name": "id",
-              "required": true,
-              "in": "path",
-              "schema": { "type": "string" }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": ""
-            }
-          },
-          "security": [{ "bearer": [] }],
-          "summary": "Toggle product filter configuration active status",
-          "tags": ["Product Filter Configs"]
         }
       },
       "/units": {
@@ -10261,7 +10420,7 @@ window.onload = function() {
           ]
         },
         "get": {
-          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`, plus multi-select `brandIds`, `categoryIds`, `adSellUnitIds`, `customerBuyUnitIds`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches productName, shortDescription, and description. Each item includes related summary objects (`category`, `brand`, `customerBuyUnit`, `adSellUnit` with `id` + `name` only) plus product `images`, `featureHighlights`, and `specHighlights`. `cached` is true when the list was served from cache.",
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`, plus multi-select `brandIds`, `categoryIds`, `productIds`, `adSellUnitIds`, `customerBuyUnitIds`, and `variationFilters`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches productName, shortDescription, and description. `variationFilters` is a JSON array of `{ name, values }`. Only extra attributes enabled in the active brand or category filter configuration are applied. Each item includes related summary objects (`category`, `brand`, `customerBuyUnit`, `adSellUnit` with `id` + `name` only) plus product `images`, `featureHighlights`, `specHighlights`, and `optionsCount` (live variants that are not removed). `cached` is true when the list was served from cache.",
           "operationId": "ProductController_list",
           "parameters": [
             {
@@ -10410,6 +10569,35 @@ window.onload = function() {
               }
             },
             {
+              "name": "productIds",
+              "required": false,
+              "in": "query",
+              "description": "Multi-select filter: match any of these products.",
+              "schema": {
+                "example": [
+                  "55555555-5555-5555-5555-555555555555"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "variationFilters",
+              "required": false,
+              "in": "query",
+              "description": "JSON array of variation filters. Each item has `name` and `values`. Values in one attribute are matched with OR. Different attributes are matched with AND. Only attributes enabled in the active brand or category filter configuration are applied.",
+              "schema": {
+                "example": "[{\"name\":\"Diameter\",\"values\":[\"12mm\",\"16mm\"]}]",
+                "type": "string"
+              }
+            },
+            {
               "name": "X-Source",
               "in": "header",
               "required": true,
@@ -10499,9 +10687,160 @@ window.onload = function() {
           ]
         }
       },
+      "/products/filters": {
+        "get": {
+          "description": "Returns default listing filters (`categories`, `brands`, `products`, `customerBuyUnits`, `adSellUnits`) for matching products. Extra variation `attributes` come from the active brand or category filter configuration. Brand configurations win over category configurations. When neither is configured, `attributes` is empty and `appliedScope` is `none`. Pass `categoryIds`, `brandIds`, `productIds`, and `isActive` to narrow the options.",
+          "operationId": "ProductController_listFilters",
+          "parameters": [
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "categoryIds",
+              "required": false,
+              "in": "query",
+              "description": "Limit filter options to products in any of these categories.",
+              "schema": {
+                "example": [
+                  "11111111-1111-1111-1111-111111111111"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "brandIds",
+              "required": false,
+              "in": "query",
+              "description": "Limit filter options to products in any of these brands.",
+              "schema": {
+                "example": [
+                  "22222222-2222-2222-2222-222222222222"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "productIds",
+              "required": false,
+              "in": "query",
+              "description": "Limit filter options to these products.",
+              "schema": {
+                "example": [
+                  "55555555-5555-5555-5555-555555555555"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filters fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFiltersResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get product listing filters",
+          "tags": [
+            "Products"
+          ]
+        }
+      },
       "/products/{id}": {
         "get": {
-          "description": "Includes product `images`, `featureHighlights`, and `specHighlights`, plus full related objects for `category`, `brand`, `customerBuyUnit`, and `adSellUnit` (category/brand include nested images).",
+          "description": "Includes product `images`, `featureHighlights`, `specHighlights`, `variationAttributes`, and `variants`, plus full related objects for `category`, `brand`, `customerBuyUnit`, and `adSellUnit` (category/brand include nested images). `variationAttributes` matches GET /products/:productId/variation-attributes. `variants` matches GET /products/:productId/variants.",
           "operationId": "ProductController_findById",
           "parameters": [
             {
@@ -13714,22 +14053,31 @@ window.onload = function() {
                           "values": [
                             {
                               "value": "550D",
+                              "hintText": "High tensile strength for heavy structures.",
                               "adjustmentType": "extra",
                               "adjustmentAmount": 1500
                             },
                             {
                               "value": "500",
+                              "hintText": "Standard grade for general construction.",
                               "adjustmentType": "lower",
                               "adjustmentAmount": 0
                             },
                             {
                               "value": "600",
+                              "hintText": "Higher strength for demanding loads.",
                               "adjustmentType": "extra",
                               "adjustmentAmount": 2000
                             }
                           ]
                         }
                       ]
+                    }
+                  },
+                  "clear": {
+                    "summary": "Clear every variation attribute",
+                    "value": {
+                      "attributes": []
                     }
                   }
                 }
@@ -13966,9 +14314,237 @@ window.onload = function() {
           ]
         }
       },
+      "/products/{productId}/variation-attribute-value-images": {
+        "post": {
+          "description": "Upload one or more images and assign each file to one attribute value of this product. assignments is a JSON array of { attributeValueId, fileIndex }. Each value keeps one image; a new upload replaces the previous image. Max 2 MB per file.",
+          "operationId": "ProductVariationAttributeValueImageController_upload",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "images",
+                    "assignments"
+                  ],
+                  "properties": {
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "binary"
+                      },
+                      "description": "PNG, JPEG, or JPG files. Max 2 MB each."
+                    },
+                    "assignments": {
+                      "type": "string",
+                      "example": "[{\"attributeValueId\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"fileIndex\":0},{\"attributeValueId\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"fileIndex\":1}]",
+                      "description": "JSON array. Each item assigns images[fileIndex] to attributeValueId. One value can appear only once."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Attribute value images uploaded successfully."
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductVariationAttributeValueImageResponseDto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Upload images onto multiple attribute values",
+          "tags": [
+            "Product Variation Attribute Value Images"
+          ]
+        }
+      },
+      "/products/{productId}/variation-attribute-value-images/bulk-delete": {
+        "post": {
+          "description": "Soft-deletes every image in imageIds for this product and removes the files. Image ids may belong to different attribute values. If any id is missing, already deleted, or belongs to another product, nothing in the batch is deleted.",
+          "operationId": "ProductVariationAttributeValueImageController_bulkRemove",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteProductVariationAttributeValueImagesDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Attribute value images deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductVariationAttributeValueImageBulkDeleteResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Remove images from multiple attribute values",
+          "tags": [
+            "Product Variation Attribute Value Images"
+          ]
+        }
+      },
       "/products/{productId}/variants": {
         "post": {
-          "description": "Builds one variant per combination of attribute values. Existing combinations keep SKU, images, status, and price override. New combinations start inactive. A removed combination with orders stays inactive. When the product has no live attributes, every variant without orders is removed.",
+          "description": "Builds one variant per combination of attribute values. Existing combinations keep SKU, images, status, and price override. New combinations start active. A removed combination with orders stays inactive. When the product has no live attributes, every variant without orders is removed.",
           "operationId": "ProductVariantController_generate",
           "parameters": [
             {
@@ -14153,6 +14729,107 @@ window.onload = function() {
           ]
         }
       },
+      "/products/{productId}/variants/{variantId}/status": {
+        "put": {
+          "description": "Enables or disables one live combination. Inactive combinations stay visible to admin and cannot be added to cart. Removed combinations cannot change status.",
+          "operationId": "ProductVariantController_updateStatus",
+          "parameters": [
+            {
+              "name": "productId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "variantId",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product variant status updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductVariantResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle variant active status",
+          "tags": [
+            "Product Variants"
+          ]
+        }
+      },
       "/products/{productId}/variant-images": {
         "post": {
           "description": "Upload one or more images and assign each file to a variant of this product. assignments is a JSON array of { variantId, fileIndex }. fileIndex is the index in images. Max 2 MB per file.",
@@ -14287,6 +14964,46 @@ window.onload = function() {
               "in": "path",
               "schema": {
                 "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
               }
             }
           ],
@@ -14434,6 +15151,1981 @@ window.onload = function() {
             "Product Variant Images"
           ]
         }
+      },
+      "/product-filter-configs": {
+        "post": {
+          "operationId": "ProductFilterConfigController_create",
+          "parameters": [
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProductFilterConfigDto"
+                },
+                "examples": {
+                  "category": {
+                    "summary": "Category filters for TMT",
+                    "value": {
+                      "scopeType": "category",
+                      "categoryId": "11111111-1111-1111-1111-111111111111",
+                      "items": [
+                        {
+                          "attributeName": "Diameter",
+                          "sortOrder": 0,
+                          "isActive": true
+                        },
+                        {
+                          "attributeName": "Grade",
+                          "sortOrder": 1,
+                          "isActive": true
+                        }
+                      ]
+                    }
+                  },
+                  "brand": {
+                    "summary": "Brand filters for Jumbo",
+                    "value": {
+                      "scopeType": "brand",
+                      "brandId": "22222222-2222-2222-2222-222222222222",
+                      "items": [
+                        {
+                          "attributeName": "Grade",
+                          "sortOrder": 0,
+                          "isActive": true
+                        },
+                        {
+                          "attributeName": "Length",
+                          "sortOrder": 1,
+                          "isActive": false
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 201
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configuration created successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Create a product filter configuration",
+          "tags": [
+            "Product Filter Configs"
+          ]
+        },
+        "get": {
+          "description": "Query: `page`, `limit`, `search`, `isActive`, `sortBy`, `sortOrder`. Omit `page` and `limit` to return every match without `meta`. Send both to paginate. `search` matches scopeName and scopeType. Each item includes related summary objects (`category`, `brand` with `id` + `name` only) and configured items. `cached` is true when the list was served from cache.",
+          "operationId": "ProductFilterConfigController_list",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": false,
+              "in": "query",
+              "description": "Case-insensitive match across scopeName and scopeType.",
+              "schema": {
+                "example": "TMT",
+                "type": "string"
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "createdAt",
+                "type": "string",
+                "enum": [
+                  "scopeName",
+                  "scopeType",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configurations fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                        }
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List product filter configurations",
+          "tags": [
+            "Product Filter Configs"
+          ]
+        }
+      },
+      "/product-filter-configs/attribute-names": {
+        "get": {
+          "description": "Returns distinct variation attribute names from products. Pass `categoryId` or `brandId` to limit the names to that scope.",
+          "operationId": "ProductFilterConfigController_listAttributeNames",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "format": "uuid",
+                "example": "11111111-1111-1111-1111-111111111111",
+                "type": "string"
+              }
+            },
+            {
+              "name": "brandId",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "format": "uuid",
+                "example": "22222222-2222-2222-2222-222222222222",
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter attribute names fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterAttributeNamesResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "List available variation attribute names",
+          "tags": [
+            "Product Filter Configs"
+          ]
+        }
+      },
+      "/product-filter-configs/listing-preview": {
+        "get": {
+          "description": "Returns variation attributes and values from products. Pass `categoryId` or `brandId` to limit the preview to that scope.",
+          "operationId": "ProductFilterConfigController_listListingPreview",
+          "parameters": [
+            {
+              "name": "categoryId",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "format": "uuid",
+                "example": "11111111-1111-1111-1111-111111111111",
+                "type": "string"
+              }
+            },
+            {
+              "name": "brandId",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "format": "uuid",
+                "example": "22222222-2222-2222-2222-222222222222",
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product listing filter preview fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterListingPreviewResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Preview product listing filters",
+          "tags": [
+            "Product Filter Configs"
+          ]
+        }
+      },
+      "/product-filter-configs/{id}": {
+        "get": {
+          "operationId": "ProductFilterConfigController_findById",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configuration fetched successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Get a product filter configuration by id",
+          "tags": [
+            "Product Filter Configs"
+          ]
+        },
+        "put": {
+          "operationId": "ProductFilterConfigController_updatePut",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateProductFilterConfigDto"
+                },
+                "examples": {
+                  "replaceItems": {
+                    "summary": "Replace configured filters and order",
+                    "value": {
+                      "items": [
+                        {
+                          "attributeName": "Grade",
+                          "sortOrder": 0,
+                          "isActive": true
+                        },
+                        {
+                          "attributeName": "Diameter",
+                          "sortOrder": 1,
+                          "isActive": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configuration updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Replace a product filter configuration",
+          "tags": [
+            "Product Filter Configs"
+          ]
+        },
+        "patch": {
+          "operationId": "ProductFilterConfigController_updatePatch",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateProductFilterConfigDto"
+                },
+                "examples": {
+                  "replaceItems": {
+                    "summary": "Replace configured filters and order",
+                    "value": {
+                      "items": [
+                        {
+                          "attributeName": "Grade",
+                          "sortOrder": 0,
+                          "isActive": true
+                        },
+                        {
+                          "attributeName": "Diameter",
+                          "sortOrder": 1,
+                          "isActive": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configuration updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Partially update a product filter configuration",
+          "tags": [
+            "Product Filter Configs"
+          ]
+        },
+        "delete": {
+          "operationId": "ProductFilterConfigController_remove",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configuration deleted successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Soft-delete a product filter configuration",
+          "tags": [
+            "Product Filter Configs"
+          ]
+        }
+      },
+      "/product-filter-configs/{id}/status": {
+        "put": {
+          "operationId": "ProductFilterConfigController_updateStatus",
+          "parameters": [
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Product filter configuration status updated successfully."
+                      },
+                      "data": {
+                        "$ref": "#/components/schemas/ProductFilterConfigResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Toggle product filter configuration active status",
+          "tags": [
+            "Product Filter Configs"
+          ]
+        }
+      },
+      "/search": {
+        "get": {
+          "description": "Requires `search`. Omit `type` for grouped suggestions: up to 3 categories, 3 brands, and 5 products, each with `items` and `total`. Use `type=products`, `type=categories`, or `type=brands` for See all results. Typed search accepts `page` and `limit` together. `type=products` also accepts `brandIds`, `categoryIds`, `customerBuyUnitIds`, `adSellUnitIds`, `variationFilters`, `sortBy`, and `sortOrder`. Page 1 of `type=products` includes `filters` in the GET /products/filters shape. For `X-Source: app`, only active categories, active brands, and active products in active categories are returned. Product `rate`, `mrp`, and `discountAmount` are null when no delivery pincode is resolved. `cached` is true when the response was served from cache.",
+          "operationId": "SearchController_search",
+          "parameters": [
+            {
+              "name": "page",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "example": 1,
+                "type": "number"
+              }
+            },
+            {
+              "name": "limit",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "minimum": 1,
+                "maximum": 100,
+                "example": 10,
+                "type": "number"
+              }
+            },
+            {
+              "name": "isActive",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sortOrder",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "DESC",
+                "type": "string",
+                "enum": [
+                  "ASC",
+                  "DESC"
+                ]
+              }
+            },
+            {
+              "name": "search",
+              "required": true,
+              "in": "query",
+              "description": "Required. Case-insensitive match. Every word must match. Categories and brands match name and description. Products match productName, shortDescription, description, brand name, category name, and active non-removed variant option values.",
+              "schema": {
+                "example": "TMT 8mm",
+                "type": "string"
+              }
+            },
+            {
+              "name": "type",
+              "required": false,
+              "in": "query",
+              "description": "Omit for grouped suggestions. Use products, categories, or brands for paginated See all results.",
+              "schema": {
+                "example": "products",
+                "type": "string",
+                "enum": [
+                  "products",
+                  "categories",
+                  "brands"
+                ]
+              }
+            },
+            {
+              "name": "sortBy",
+              "required": false,
+              "in": "query",
+              "schema": {
+                "example": "productName",
+                "type": "string",
+                "enum": [
+                  "productName",
+                  "categoryId",
+                  "isActive",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            },
+            {
+              "name": "brandIds",
+              "required": false,
+              "in": "query",
+              "description": "Used with type=products. Match products in any of these brands.",
+              "schema": {
+                "example": [
+                  "22222222-2222-4222-8222-222222222222"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "categoryIds",
+              "required": false,
+              "in": "query",
+              "description": "Used with type=products. Match products in any of these categories.",
+              "schema": {
+                "example": [
+                  "11111111-1111-4111-8111-111111111111"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "adSellUnitIds",
+              "required": false,
+              "in": "query",
+              "description": "Used with type=products. Match products with any of these AD sell units.",
+              "schema": {
+                "example": [
+                  "44444444-4444-4444-8444-444444444444"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "customerBuyUnitIds",
+              "required": false,
+              "in": "query",
+              "description": "Used with type=products. Match products with any of these customer buy units.",
+              "schema": {
+                "example": [
+                  "33333333-3333-4333-8333-333333333333"
+                ],
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "format": "uuid"
+                }
+              }
+            },
+            {
+              "name": "variationFilters",
+              "required": false,
+              "in": "query",
+              "description": "Used with type=products. JSON array of `{ name, values }` variation filters.",
+              "schema": {
+                "example": "[{\"name\":\"Diameter\",\"values\":[\"12mm\",\"16mm\"]}]",
+                "type": "string"
+              }
+            },
+            {
+              "name": "X-Source",
+              "in": "header",
+              "required": true,
+              "description": "Origin of the request such as admin, app, or website.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "app",
+                  "website"
+                ],
+                "example": "admin"
+              }
+            },
+            {
+              "name": "X-Version",
+              "in": "header",
+              "required": true,
+              "description": "Client app version such as 1.0.0.",
+              "schema": {
+                "type": "string",
+                "example": "1.0.0"
+              }
+            },
+            {
+              "name": "X-Platform",
+              "in": "header",
+              "required": true,
+              "description": "Client platform such as android, ios, or web.",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "web"
+                ],
+                "example": "android"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Grouped suggestions omit `type` and `meta`. Typed See all responses use `data.items` and include `meta` when `page` and `limit` are sent. Page 1 of `type=products` also includes `data.filters`.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "properties": {
+                      "statusCode": {
+                        "type": "number",
+                        "example": 200
+                      },
+                      "status": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Search results fetched successfully."
+                      },
+                      "cached": {
+                        "type": "boolean",
+                        "example": false
+                      },
+                      "data": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/SearchGroupedResponseDto"
+                          },
+                          {
+                            "$ref": "#/components/schemas/SearchTypedResponseDto"
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "$ref": "#/components/schemas/PaginationMetaDto"
+                      }
+                    }
+                  },
+                  "examples": {
+                    "grouped": {
+                      "summary": "Grouped suggestions while typing",
+                      "description": "Omit `type`. Returns up to 3 categories, 3 brands, and 5 products. No `meta`.",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "Search results fetched successfully.",
+                        "cached": false,
+                        "data": {
+                          "categories": {
+                            "items": [
+                              {
+                                "id": "11111111-1111-4111-8111-111111111111",
+                                "name": "TMT",
+                                "description": "TMT bars, sold by size",
+                                "isComingSoon": false,
+                                "sortOrder": 0,
+                                "images": [
+                                  {
+                                    "id": "c1111111-1111-4111-8111-111111111111",
+                                    "categoryId": "11111111-1111-4111-8111-111111111111",
+                                    "originalFileName": "tmt.jpg",
+                                    "fileName": "categoryImage-1719000000000.jpg",
+                                    "filePath": "https://cdn.example.com/category-images/categoryImage-1719000000000.jpg",
+                                    "isActive": true,
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "productsCount": 12,
+                                "isActive": true,
+                                "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "createdAt": "2026-12-20T10:00:00.000Z",
+                                "updatedAt": "2026-12-21T10:00:00.000Z"
+                              },
+                              {
+                                "id": "11111111-1111-4111-8111-111111111112",
+                                "name": "Cement",
+                                "description": "Cement bags and bulk cement",
+                                "isComingSoon": true,
+                                "sortOrder": 1,
+                                "images": [
+                                  {
+                                    "id": "c1111111-1111-4111-8111-111111111112",
+                                    "categoryId": "11111111-1111-4111-8111-111111111112",
+                                    "originalFileName": "cement.jpg",
+                                    "fileName": "categoryImage-1719000000001.jpg",
+                                    "filePath": "https://cdn.example.com/category-images/categoryImage-1719000000001.jpg",
+                                    "isActive": true,
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "productsCount": 4,
+                                "isActive": true,
+                                "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "createdAt": "2026-12-20T10:00:00.000Z",
+                                "updatedAt": "2026-12-21T10:00:00.000Z"
+                              }
+                            ],
+                            "total": 2
+                          },
+                          "brands": {
+                            "items": [
+                              {
+                                "id": "22222222-2222-4222-8222-222222222222",
+                                "name": "Jumbo TMT",
+                                "description": "Explore all products",
+                                "sortOrder": 0,
+                                "images": [
+                                  {
+                                    "id": "b2222222-2222-4222-8222-222222222222",
+                                    "brandId": "22222222-2222-4222-8222-222222222222",
+                                    "originalFileName": "logo.jpg",
+                                    "fileName": "brandImage-1719000000000.jpg",
+                                    "filePath": "https://cdn.example.com/brand-images/brandImage-1719000000000.jpg",
+                                    "isActive": true,
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "productsCount": 8,
+                                "isActive": true,
+                                "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "createdAt": "2026-12-20T10:00:00.000Z",
+                                "updatedAt": "2026-12-21T10:00:00.000Z"
+                              }
+                            ],
+                            "total": 1
+                          },
+                          "products": {
+                            "items": [
+                              {
+                                "id": "55555555-5555-4555-8555-555555555555",
+                                "productName": "TMT Bar 12mm",
+                                "categoryId": "11111111-1111-4111-8111-111111111111",
+                                "category": {
+                                  "id": "11111111-1111-4111-8111-111111111111",
+                                  "name": "TMT"
+                                },
+                                "brandId": "22222222-2222-4222-8222-222222222222",
+                                "brand": {
+                                  "id": "22222222-2222-4222-8222-222222222222",
+                                  "name": "Jumbo TMT"
+                                },
+                                "customerBuyUnitId": "33333333-3333-4333-8333-333333333333",
+                                "customerBuyUnit": {
+                                  "id": "33333333-3333-4333-8333-333333333333",
+                                  "name": "Kg"
+                                },
+                                "adSellUnitId": "44444444-4444-4444-8444-444444444444",
+                                "adSellUnit": {
+                                  "id": "44444444-4444-4444-8444-444444444444",
+                                  "name": "Ton"
+                                },
+                                "conversionRate": 1000,
+                                "rate": 55000,
+                                "mrp": 62000,
+                                "discountAmount": 7000,
+                                "description": "Full product description for catalog detail pages.",
+                                "shortDescription": "High-grade TMT for construction.",
+                                "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+                                "images": [
+                                  {
+                                    "id": "d5555555-5555-4555-8555-555555555555",
+                                    "productId": "55555555-5555-4555-8555-555555555555",
+                                    "originalFileName": "tmt.jpg",
+                                    "fileName": "productImage-1719000000000.jpg",
+                                    "filePath": "https://cdn.example.com/product-images/productImage-1719000000000.jpg",
+                                    "isActive": true,
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "featureHighlights": [
+                                  {
+                                    "id": "f5555555-5555-4555-8555-555555555555",
+                                    "productId": "55555555-5555-4555-8555-555555555555",
+                                    "icon": "https://cdn.example.com/product-feature-highlight-icons/featureHighlightIcon-1719000000000-0.png",
+                                    "shortTitle": "Strong",
+                                    "shortDescription": "High tensile strength",
+                                    "sortOrder": 0,
+                                    "isActive": true,
+                                    "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                    "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "specHighlights": [
+                                  {
+                                    "id": "e5555555-5555-4555-8555-555555555555",
+                                    "productId": "55555555-5555-4555-8555-555555555555",
+                                    "label": "Brand",
+                                    "value": "Jumbo TMT",
+                                    "sortOrder": 0,
+                                    "isActive": true,
+                                    "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                    "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "optionsCount": 6,
+                                "isActive": true,
+                                "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "createdAt": "2026-12-20T10:00:00.000Z",
+                                "updatedAt": "2026-12-21T10:00:00.000Z"
+                              }
+                            ],
+                            "total": 12
+                          }
+                        }
+                      }
+                    },
+                    "groupedWithoutPrices": {
+                      "summary": "Grouped suggestions with prices hidden",
+                      "description": "Same grouped payload when no delivery pincode is resolved. Product `rate`, `mrp`, and `discountAmount` are null.",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "Search results fetched successfully.",
+                        "cached": false,
+                        "data": {
+                          "categories": {
+                            "items": [
+                              {
+                                "id": "11111111-1111-4111-8111-111111111111",
+                                "name": "TMT",
+                                "description": "TMT bars, sold by size",
+                                "isComingSoon": false,
+                                "sortOrder": 0,
+                                "images": [
+                                  {
+                                    "id": "c1111111-1111-4111-8111-111111111111",
+                                    "categoryId": "11111111-1111-4111-8111-111111111111",
+                                    "originalFileName": "tmt.jpg",
+                                    "fileName": "categoryImage-1719000000000.jpg",
+                                    "filePath": "https://cdn.example.com/category-images/categoryImage-1719000000000.jpg",
+                                    "isActive": true,
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "productsCount": 12,
+                                "isActive": true,
+                                "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "createdAt": "2026-12-20T10:00:00.000Z",
+                                "updatedAt": "2026-12-21T10:00:00.000Z"
+                              }
+                            ],
+                            "total": 1
+                          },
+                          "brands": {
+                            "items": [
+                              {
+                                "id": "22222222-2222-4222-8222-222222222222",
+                                "name": "Jumbo TMT",
+                                "description": "Explore all products",
+                                "sortOrder": 0,
+                                "images": [
+                                  {
+                                    "id": "b2222222-2222-4222-8222-222222222222",
+                                    "brandId": "22222222-2222-4222-8222-222222222222",
+                                    "originalFileName": "logo.jpg",
+                                    "fileName": "brandImage-1719000000000.jpg",
+                                    "filePath": "https://cdn.example.com/brand-images/brandImage-1719000000000.jpg",
+                                    "isActive": true,
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "productsCount": 8,
+                                "isActive": true,
+                                "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "createdAt": "2026-12-20T10:00:00.000Z",
+                                "updatedAt": "2026-12-21T10:00:00.000Z"
+                              }
+                            ],
+                            "total": 1
+                          },
+                          "products": {
+                            "items": [
+                              {
+                                "id": "55555555-5555-4555-8555-555555555555",
+                                "productName": "TMT Bar 12mm",
+                                "categoryId": "11111111-1111-4111-8111-111111111111",
+                                "category": {
+                                  "id": "11111111-1111-4111-8111-111111111111",
+                                  "name": "TMT"
+                                },
+                                "brandId": "22222222-2222-4222-8222-222222222222",
+                                "brand": {
+                                  "id": "22222222-2222-4222-8222-222222222222",
+                                  "name": "Jumbo TMT"
+                                },
+                                "customerBuyUnitId": "33333333-3333-4333-8333-333333333333",
+                                "customerBuyUnit": {
+                                  "id": "33333333-3333-4333-8333-333333333333",
+                                  "name": "Kg"
+                                },
+                                "adSellUnitId": "44444444-4444-4444-8444-444444444444",
+                                "adSellUnit": {
+                                  "id": "44444444-4444-4444-8444-444444444444",
+                                  "name": "Ton"
+                                },
+                                "conversionRate": 1000,
+                                "rate": null,
+                                "mrp": null,
+                                "discountAmount": null,
+                                "description": "Full product description for catalog detail pages.",
+                                "shortDescription": "High-grade TMT for construction.",
+                                "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+                                "images": [
+                                  {
+                                    "id": "d5555555-5555-4555-8555-555555555555",
+                                    "productId": "55555555-5555-4555-8555-555555555555",
+                                    "originalFileName": "tmt.jpg",
+                                    "fileName": "productImage-1719000000000.jpg",
+                                    "filePath": "https://cdn.example.com/product-images/productImage-1719000000000.jpg",
+                                    "isActive": true,
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "featureHighlights": [
+                                  {
+                                    "id": "f5555555-5555-4555-8555-555555555555",
+                                    "productId": "55555555-5555-4555-8555-555555555555",
+                                    "icon": "https://cdn.example.com/product-feature-highlight-icons/featureHighlightIcon-1719000000000-0.png",
+                                    "shortTitle": "Strong",
+                                    "shortDescription": "High tensile strength",
+                                    "sortOrder": 0,
+                                    "isActive": true,
+                                    "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                    "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "specHighlights": [
+                                  {
+                                    "id": "e5555555-5555-4555-8555-555555555555",
+                                    "productId": "55555555-5555-4555-8555-555555555555",
+                                    "label": "Brand",
+                                    "value": "Jumbo TMT",
+                                    "sortOrder": 0,
+                                    "isActive": true,
+                                    "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                    "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                    "createdAt": "2026-12-20T10:00:00.000Z",
+                                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                                  }
+                                ],
+                                "optionsCount": 6,
+                                "isActive": true,
+                                "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                "createdAt": "2026-12-20T10:00:00.000Z",
+                                "updatedAt": "2026-12-21T10:00:00.000Z"
+                              }
+                            ],
+                            "total": 12
+                          }
+                        }
+                      }
+                    },
+                    "productsPage1": {
+                      "summary": "See all products, page 1 with filters",
+                      "description": "`type=products&page=1&limit=10`. Includes `meta` and `filters` in the GET /products/filters shape.",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "Search results fetched successfully.",
+                        "cached": false,
+                        "data": {
+                          "items": [
+                            {
+                              "id": "55555555-5555-4555-8555-555555555555",
+                              "productName": "TMT Bar 12mm",
+                              "categoryId": "11111111-1111-4111-8111-111111111111",
+                              "category": {
+                                "id": "11111111-1111-4111-8111-111111111111",
+                                "name": "TMT"
+                              },
+                              "brandId": "22222222-2222-4222-8222-222222222222",
+                              "brand": {
+                                "id": "22222222-2222-4222-8222-222222222222",
+                                "name": "Jumbo TMT"
+                              },
+                              "customerBuyUnitId": "33333333-3333-4333-8333-333333333333",
+                              "customerBuyUnit": {
+                                "id": "33333333-3333-4333-8333-333333333333",
+                                "name": "Kg"
+                              },
+                              "adSellUnitId": "44444444-4444-4444-8444-444444444444",
+                              "adSellUnit": {
+                                "id": "44444444-4444-4444-8444-444444444444",
+                                "name": "Ton"
+                              },
+                              "conversionRate": 1000,
+                              "rate": 55000,
+                              "mrp": 62000,
+                              "discountAmount": 7000,
+                              "description": "Full product description for catalog detail pages.",
+                              "shortDescription": "High-grade TMT for construction.",
+                              "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+                              "images": [
+                                {
+                                  "id": "d5555555-5555-4555-8555-555555555555",
+                                  "productId": "55555555-5555-4555-8555-555555555555",
+                                  "originalFileName": "tmt.jpg",
+                                  "fileName": "productImage-1719000000000.jpg",
+                                  "filePath": "https://cdn.example.com/product-images/productImage-1719000000000.jpg",
+                                  "isActive": true,
+                                  "createdAt": "2026-12-20T10:00:00.000Z",
+                                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                                }
+                              ],
+                              "featureHighlights": [
+                                {
+                                  "id": "f5555555-5555-4555-8555-555555555555",
+                                  "productId": "55555555-5555-4555-8555-555555555555",
+                                  "icon": "https://cdn.example.com/product-feature-highlight-icons/featureHighlightIcon-1719000000000-0.png",
+                                  "shortTitle": "Strong",
+                                  "shortDescription": "High tensile strength",
+                                  "sortOrder": 0,
+                                  "isActive": true,
+                                  "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                  "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                  "createdAt": "2026-12-20T10:00:00.000Z",
+                                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                                }
+                              ],
+                              "specHighlights": [
+                                {
+                                  "id": "e5555555-5555-4555-8555-555555555555",
+                                  "productId": "55555555-5555-4555-8555-555555555555",
+                                  "label": "Brand",
+                                  "value": "Jumbo TMT",
+                                  "sortOrder": 0,
+                                  "isActive": true,
+                                  "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                  "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                  "createdAt": "2026-12-20T10:00:00.000Z",
+                                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                                }
+                              ],
+                              "optionsCount": 6,
+                              "isActive": true,
+                              "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "createdAt": "2026-12-20T10:00:00.000Z",
+                              "updatedAt": "2026-12-21T10:00:00.000Z"
+                            }
+                          ],
+                          "filters": {
+                            "categories": [
+                              {
+                                "id": "11111111-1111-4111-8111-111111111111",
+                                "name": "TMT"
+                              }
+                            ],
+                            "brands": [
+                              {
+                                "id": "22222222-2222-4222-8222-222222222222",
+                                "name": "Jumbo TMT"
+                              }
+                            ],
+                            "products": [
+                              {
+                                "id": "55555555-5555-4555-8555-555555555555",
+                                "name": "TMT Bar 12mm"
+                              }
+                            ],
+                            "customerBuyUnits": [
+                              {
+                                "id": "33333333-3333-4333-8333-333333333333",
+                                "name": "Kg"
+                              }
+                            ],
+                            "adSellUnits": [
+                              {
+                                "id": "44444444-4444-4444-8444-444444444444",
+                                "name": "Ton"
+                              }
+                            ],
+                            "attributes": [
+                              {
+                                "name": "Diameter",
+                                "values": [
+                                  "8mm",
+                                  "10mm",
+                                  "12mm"
+                                ]
+                              }
+                            ],
+                            "appliedScope": "category"
+                          }
+                        },
+                        "meta": {
+                          "page": 1,
+                          "limit": 10,
+                          "total": 12,
+                          "totalPages": 2
+                        }
+                      }
+                    },
+                    "productsPage2": {
+                      "summary": "See all products, later page from cache",
+                      "description": "`type=products&page=2&limit=10`. `filters` is omitted after page 1. `cached` is true.",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "Search results fetched successfully.",
+                        "cached": true,
+                        "data": {
+                          "items": [
+                            {
+                              "id": "55555555-5555-4555-8555-555555555556",
+                              "productName": "TMT Bar 16mm",
+                              "categoryId": "11111111-1111-4111-8111-111111111111",
+                              "category": {
+                                "id": "11111111-1111-4111-8111-111111111111",
+                                "name": "TMT"
+                              },
+                              "brandId": "22222222-2222-4222-8222-222222222222",
+                              "brand": {
+                                "id": "22222222-2222-4222-8222-222222222222",
+                                "name": "Jumbo TMT"
+                              },
+                              "customerBuyUnitId": "33333333-3333-4333-8333-333333333333",
+                              "customerBuyUnit": {
+                                "id": "33333333-3333-4333-8333-333333333333",
+                                "name": "Kg"
+                              },
+                              "adSellUnitId": "44444444-4444-4444-8444-444444444444",
+                              "adSellUnit": {
+                                "id": "44444444-4444-4444-8444-444444444444",
+                                "name": "Ton"
+                              },
+                              "conversionRate": 1000,
+                              "rate": 55000,
+                              "mrp": 62000,
+                              "discountAmount": 7000,
+                              "description": "Full product description for catalog detail pages.",
+                              "shortDescription": "High-grade TMT for construction.",
+                              "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+                              "images": [
+                                {
+                                  "id": "d5555555-5555-4555-8555-555555555555",
+                                  "productId": "55555555-5555-4555-8555-555555555555",
+                                  "originalFileName": "tmt.jpg",
+                                  "fileName": "productImage-1719000000000.jpg",
+                                  "filePath": "https://cdn.example.com/product-images/productImage-1719000000000.jpg",
+                                  "isActive": true,
+                                  "createdAt": "2026-12-20T10:00:00.000Z",
+                                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                                }
+                              ],
+                              "featureHighlights": [
+                                {
+                                  "id": "f5555555-5555-4555-8555-555555555555",
+                                  "productId": "55555555-5555-4555-8555-555555555555",
+                                  "icon": "https://cdn.example.com/product-feature-highlight-icons/featureHighlightIcon-1719000000000-0.png",
+                                  "shortTitle": "Strong",
+                                  "shortDescription": "High tensile strength",
+                                  "sortOrder": 0,
+                                  "isActive": true,
+                                  "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                  "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                  "createdAt": "2026-12-20T10:00:00.000Z",
+                                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                                }
+                              ],
+                              "specHighlights": [
+                                {
+                                  "id": "e5555555-5555-4555-8555-555555555555",
+                                  "productId": "55555555-5555-4555-8555-555555555555",
+                                  "label": "Brand",
+                                  "value": "Jumbo TMT",
+                                  "sortOrder": 0,
+                                  "isActive": true,
+                                  "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                  "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                                  "createdAt": "2026-12-20T10:00:00.000Z",
+                                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                                }
+                              ],
+                              "optionsCount": 6,
+                              "isActive": true,
+                              "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "createdAt": "2026-12-20T10:00:00.000Z",
+                              "updatedAt": "2026-12-21T10:00:00.000Z"
+                            }
+                          ]
+                        },
+                        "meta": {
+                          "page": 2,
+                          "limit": 10,
+                          "total": 12,
+                          "totalPages": 2
+                        }
+                      }
+                    },
+                    "categories": {
+                      "summary": "See all matching categories",
+                      "description": "`type=categories&page=1&limit=10`. Includes coming-soon categories.",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "Search results fetched successfully.",
+                        "cached": false,
+                        "data": {
+                          "items": [
+                            {
+                              "id": "11111111-1111-4111-8111-111111111111",
+                              "name": "TMT",
+                              "description": "TMT bars, sold by size",
+                              "isComingSoon": false,
+                              "sortOrder": 0,
+                              "images": [
+                                {
+                                  "id": "c1111111-1111-4111-8111-111111111111",
+                                  "categoryId": "11111111-1111-4111-8111-111111111111",
+                                  "originalFileName": "tmt.jpg",
+                                  "fileName": "categoryImage-1719000000000.jpg",
+                                  "filePath": "https://cdn.example.com/category-images/categoryImage-1719000000000.jpg",
+                                  "isActive": true,
+                                  "createdAt": "2026-12-20T10:00:00.000Z",
+                                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                                }
+                              ],
+                              "productsCount": 12,
+                              "isActive": true,
+                              "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "createdAt": "2026-12-20T10:00:00.000Z",
+                              "updatedAt": "2026-12-21T10:00:00.000Z"
+                            },
+                            {
+                              "id": "11111111-1111-4111-8111-111111111112",
+                              "name": "Cement",
+                              "description": "Cement bags and bulk cement",
+                              "isComingSoon": true,
+                              "sortOrder": 1,
+                              "images": [
+                                {
+                                  "id": "c1111111-1111-4111-8111-111111111112",
+                                  "categoryId": "11111111-1111-4111-8111-111111111112",
+                                  "originalFileName": "cement.jpg",
+                                  "fileName": "categoryImage-1719000000001.jpg",
+                                  "filePath": "https://cdn.example.com/category-images/categoryImage-1719000000001.jpg",
+                                  "isActive": true,
+                                  "createdAt": "2026-12-20T10:00:00.000Z",
+                                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                                }
+                              ],
+                              "productsCount": 4,
+                              "isActive": true,
+                              "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "createdAt": "2026-12-20T10:00:00.000Z",
+                              "updatedAt": "2026-12-21T10:00:00.000Z"
+                            }
+                          ]
+                        },
+                        "meta": {
+                          "page": 1,
+                          "limit": 10,
+                          "total": 2,
+                          "totalPages": 1
+                        }
+                      }
+                    },
+                    "brands": {
+                      "summary": "See all matching brands",
+                      "description": "`type=brands&page=1&limit=10`.",
+                      "value": {
+                        "statusCode": 200,
+                        "status": true,
+                        "message": "Search results fetched successfully.",
+                        "cached": false,
+                        "data": {
+                          "items": [
+                            {
+                              "id": "22222222-2222-4222-8222-222222222222",
+                              "name": "Jumbo TMT",
+                              "description": "Explore all products",
+                              "sortOrder": 0,
+                              "images": [
+                                {
+                                  "id": "b2222222-2222-4222-8222-222222222222",
+                                  "brandId": "22222222-2222-4222-8222-222222222222",
+                                  "originalFileName": "logo.jpg",
+                                  "fileName": "brandImage-1719000000000.jpg",
+                                  "filePath": "https://cdn.example.com/brand-images/brandImage-1719000000000.jpg",
+                                  "isActive": true,
+                                  "createdAt": "2026-12-20T10:00:00.000Z",
+                                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                                }
+                              ],
+                              "productsCount": 8,
+                              "isActive": true,
+                              "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                              "createdAt": "2026-12-20T10:00:00.000Z",
+                              "updatedAt": "2026-12-21T10:00:00.000Z"
+                            }
+                          ]
+                        },
+                        "meta": {
+                          "page": 1,
+                          "limit": 10,
+                          "total": 1,
+                          "totalPages": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "bearer": []
+            }
+          ],
+          "summary": "Global search",
+          "tags": [
+            "Search"
+          ]
+        }
       }
     },
     "info": {
@@ -14463,8 +17155,8 @@ window.onload = function() {
             },
             "actorId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "action": {
               "type": "string",
@@ -14482,8 +17174,8 @@ window.onload = function() {
             },
             "resourceId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "source": {
               "type": "string",
@@ -14624,6 +17316,27 @@ window.onload = function() {
               "example": "400001",
               "nullable": true
             },
+            "gstNo": {
+              "type": "string",
+              "example": "27AAPFU0939F1ZV",
+              "nullable": true
+            },
+            "gstBusinessName": {
+              "type": "string",
+              "example": "Jumbo Steel Traders",
+              "nullable": true
+            },
+            "gstRegisteredAddress": {
+              "type": "string",
+              "example": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093",
+              "nullable": true
+            },
+            "profileImage": {
+              "type": "string",
+              "example": "https://cdn.example.com/user-profile-images/userProfile-1719000000000-0.jpg",
+              "description": "Public URL of the uploaded profile image, or null when none is set.",
+              "nullable": true
+            },
             "isProfileComplete": {
               "type": "boolean",
               "example": false,
@@ -14658,6 +17371,10 @@ window.onload = function() {
             "email",
             "roleId",
             "locationPincode",
+            "gstNo",
+            "gstBusinessName",
+            "gstRegisteredAddress",
+            "profileImage",
             "isProfileComplete",
             "isActive",
             "createdBy",
@@ -14665,126 +17382,6 @@ window.onload = function() {
             "createdAt",
             "updatedAt"
           ]
-        },
-        "CreateUserDto": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "example": "Platform Admin"
-            },
-            "contactNo": {
-              "type": "string",
-              "example": "9876543210"
-            },
-            "email": {
-              "type": "object",
-              "example": "admin@example.com",
-              "nullable": true
-            },
-            "roleId": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true,
-              "example": "11111111-1111-1111-1111-111111111111"
-            },
-            "locationPincode": {
-              "type": "object",
-              "example": "400001",
-              "nullable": true,
-              "description": "Optional location pincode. Null when omitted. Must be a 6-digit Indian pincode when set."
-            },
-            "password": {
-              "type": "string",
-              "example": "Password@123",
-              "description": "Optional. Send it when the client uses password login. Stored as a hash.",
-              "minLength": 8,
-              "maxLength": 20
-            },
-            "mpin": {
-              "type": "string",
-              "example": "1234",
-              "description": "Optional. Send it when the client uses MPIN login. Stored encrypted."
-            }
-          },
-          "required": [
-            "name",
-            "contactNo"
-          ]
-        },
-        "UpdateUserDto": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "example": "Platform Admin"
-            },
-            "contactNo": {
-              "type": "string",
-              "example": "9876543210"
-            },
-            "email": {
-              "type": "object",
-              "example": "admin@example.com",
-              "nullable": true
-            },
-            "roleId": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true,
-              "example": "11111111-1111-1111-1111-111111111111"
-            },
-            "locationPincode": {
-              "type": "object",
-              "example": "400001",
-              "nullable": true,
-              "description": "Optional location pincode. Null when omitted. Must be a 6-digit Indian pincode when set."
-            },
-            "mpin": {
-              "type": "string",
-              "example": "1234",
-              "description": "Optional. Send it when the client uses MPIN login. Stored encrypted."
-            }
-          },
-          "required": [
-            "name",
-            "contactNo"
-          ]
-        },
-        "PatchUserDto": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "example": "Platform Admin"
-            },
-            "contactNo": {
-              "type": "string",
-              "example": "9876543210"
-            },
-            "email": {
-              "type": "object",
-              "example": "admin@example.com",
-              "nullable": true
-            },
-            "roleId": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true,
-              "example": "11111111-1111-1111-1111-111111111111"
-            },
-            "locationPincode": {
-              "type": "object",
-              "example": "400001",
-              "nullable": true,
-              "description": "Optional location pincode. Null when omitted. Must be a 6-digit Indian pincode when set."
-            },
-            "mpin": {
-              "type": "string",
-              "example": "1234",
-              "description": "Optional. Send it when the client uses MPIN login. Stored encrypted."
-            }
-          }
         },
         "AuthTokenResponseDto": {
           "type": "object",
@@ -14988,6 +17585,27 @@ window.onload = function() {
               "example": "400001",
               "nullable": true
             },
+            "gstNo": {
+              "type": "string",
+              "example": "27AAPFU0939F1ZV",
+              "nullable": true
+            },
+            "gstBusinessName": {
+              "type": "string",
+              "example": "Jumbo Steel Traders",
+              "nullable": true
+            },
+            "gstRegisteredAddress": {
+              "type": "string",
+              "example": "12 MIDC Industrial Area, Andheri East, Mumbai, Maharashtra 400093",
+              "nullable": true
+            },
+            "profileImage": {
+              "type": "string",
+              "example": "https://cdn.example.com/user-profile-images/userProfile-1719000000000-0.jpg",
+              "description": "Public URL of the uploaded profile image, or null when none is set.",
+              "nullable": true
+            },
             "defaultAddress": {
               "nullable": true,
               "description": "The user address marked as default, or null when none is set.",
@@ -15036,6 +17654,10 @@ window.onload = function() {
             "contactNo",
             "role",
             "locationPincode",
+            "gstNo",
+            "gstBusinessName",
+            "gstRegisteredAddress",
+            "profileImage",
             "defaultAddress",
             "isProfileComplete",
             "cartItemCount",
@@ -15203,119 +17825,6 @@ window.onload = function() {
             "mpin"
           ]
         },
-        "CreateProductFilterConfigDto": {
-          "type": "object",
-          "properties": {
-            "scopeType": {
-              "type": "string",
-              "enum": ["category", "brand"],
-              "example": "category"
-            },
-            "categoryId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "brandId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "items": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ProductFilterConfigItemDto"
-              }
-            }
-          },
-          "required": ["scopeType", "items"]
-        },
-        "UpdateProductFilterConfigDto": {
-          "type": "object",
-          "properties": {
-            "items": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ProductFilterConfigItemDto"
-              }
-            }
-          }
-        },
-        "ProductFilterConfigItemDto": {
-          "type": "object",
-          "properties": {
-            "attributeName": { "type": "string", "example": "Diameter" },
-            "sortOrder": { "type": "number", "example": 0 },
-            "isActive": { "type": "boolean", "example": true }
-          },
-          "required": ["attributeName"]
-        },
-        "ProductFilterConfigItemResponseDto": {
-          "type": "object",
-          "properties": {
-            "id": { "type": "string", "format": "uuid" },
-            "attributeName": { "type": "string", "example": "Diameter" },
-            "sortOrder": { "type": "number", "example": 0 },
-            "isActive": { "type": "boolean", "example": true }
-          },
-          "required": ["id", "attributeName", "sortOrder", "isActive"]
-        },
-        "ProductFilterConfigResponseDto": {
-          "type": "object",
-          "properties": {
-            "id": { "type": "string", "format": "uuid" },
-            "scopeType": {
-              "type": "string",
-              "enum": ["category", "brand"]
-            },
-            "categoryId": { "type": "string", "format": "uuid", "nullable": true },
-            "category": { "$ref": "#/components/schemas/RelatedNameDto" },
-            "brandId": { "type": "string", "format": "uuid", "nullable": true },
-            "brand": { "$ref": "#/components/schemas/RelatedNameDto" },
-            "scopeName": { "type": "string", "example": "TMT" },
-            "items": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ProductFilterConfigItemResponseDto"
-              }
-            },
-            "isActive": { "type": "boolean" }
-          },
-          "required": ["id", "scopeType", "scopeName", "items", "isActive"]
-        },
-        "ProductFilterAttributeNamesResponseDto": {
-          "type": "object",
-          "properties": {
-            "attributeNames": {
-              "type": "array",
-              "items": { "type": "string" },
-              "example": ["Diameter", "Grade"]
-            }
-          },
-          "required": ["attributeNames"]
-        },
-        "ProductFilterListingPreviewAttributeResponseDto": {
-          "type": "object",
-          "properties": {
-            "name": { "type": "string", "example": "Diameter" },
-            "values": {
-              "type": "array",
-              "items": { "type": "string" },
-              "example": ["8mm", "10mm", "12mm"]
-            }
-          },
-          "required": ["name", "values"]
-        },
-        "ProductFilterListingPreviewResponseDto": {
-          "type": "object",
-          "properties": {
-            "attributes": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ProductFilterListingPreviewAttributeResponseDto"
-              }
-            }
-          },
-          "required": ["attributes"]
-        },
         "RelatedNameDto": {
           "type": "object",
           "properties": {
@@ -15355,8 +17864,8 @@ window.onload = function() {
             },
             "roleId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "role": {
               "nullable": true,
@@ -15396,13 +17905,13 @@ window.onload = function() {
             },
             "orderId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "parentLeadOrderId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "status": {
               "type": "string",
@@ -15975,8 +18484,8 @@ window.onload = function() {
             },
             "variantId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "variant": {
               "nullable": true,
@@ -15989,8 +18498,8 @@ window.onload = function() {
             },
             "unitId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "unit": {
               "nullable": true,
@@ -16003,8 +18512,8 @@ window.onload = function() {
             },
             "customerBuyUnitId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "customerBuyUnit": {
               "nullable": true,
@@ -16017,8 +18526,8 @@ window.onload = function() {
             },
             "adSellUnitId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "adSellUnit": {
               "nullable": true,
@@ -16031,8 +18540,8 @@ window.onload = function() {
             },
             "categoryId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "category": {
               "nullable": true,
@@ -16172,8 +18681,8 @@ window.onload = function() {
           "properties": {
             "categoryId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "category": {
               "nullable": true,
@@ -16272,8 +18781,8 @@ window.onload = function() {
             },
             "deliveryAddressId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "deliveryAddress": {
               "nullable": true,
@@ -16414,13 +18923,13 @@ window.onload = function() {
             },
             "cartItemId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             },
             "productId": {
               "type": "string",
-              "nullable": true,
-              "format": "uuid"
+              "format": "uuid",
+              "nullable": true
             }
           },
           "required": [
@@ -16623,6 +19132,10 @@ window.onload = function() {
               "example": false,
               "description": "When true, the category is shown as coming soon."
             },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
             "images": {
               "type": "array",
               "items": {
@@ -16661,6 +19174,7 @@ window.onload = function() {
             "name",
             "description",
             "isComingSoon",
+            "sortOrder",
             "images",
             "productsCount",
             "isActive",
@@ -16712,6 +19226,12 @@ window.onload = function() {
               "type": "boolean",
               "example": false,
               "description": "Optional. When true, the category is shown as coming soon. Defaults to false."
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0,
+              "description": "Optional display order. Lower values appear first. When omitted on create, appends after the current max."
             }
           },
           "required": [
@@ -16735,6 +19255,12 @@ window.onload = function() {
               "type": "boolean",
               "example": false,
               "description": "Optional. When true, the category is shown as coming soon. Defaults to false."
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0,
+              "description": "Optional display order. Lower values appear first. When omitted on create, appends after the current max."
             }
           }
         },
@@ -16839,6 +19365,10 @@ window.onload = function() {
               "example": "Explore all products",
               "nullable": true
             },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
             "images": {
               "type": "array",
               "items": {
@@ -16876,6 +19406,7 @@ window.onload = function() {
             "id",
             "name",
             "description",
+            "sortOrder",
             "images",
             "productsCount",
             "isActive",
@@ -16922,6 +19453,12 @@ window.onload = function() {
               "type": "object",
               "example": "Explore all products",
               "nullable": true
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0,
+              "description": "Optional display order. Lower values appear first. When omitted on create, appends after the current max."
             }
           },
           "required": [
@@ -16940,6 +19477,12 @@ window.onload = function() {
               "type": "object",
               "example": "Explore all products",
               "nullable": true
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0,
+              "description": "Optional display order. Lower values appear first. When omitted on create, appends after the current max."
             }
           }
         },
@@ -17357,6 +19900,426 @@ window.onload = function() {
             "updatedAt"
           ]
         },
+        "ProductVariationAttributeValueImageResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "attributeValueId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "originalFileName": {
+              "type": "string",
+              "example": "bend.jpg"
+            },
+            "fileName": {
+              "type": "string",
+              "example": "productVariationAttributeValueImage-1719000000000-0.jpg"
+            },
+            "filePath": {
+              "type": "string",
+              "example": "https://cdn.example.com/product-variation-attribute-value-images/productVariationAttributeValueImage-1719000000000-0.jpg"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "updatedBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "attributeValueId",
+            "originalFileName",
+            "fileName",
+            "filePath",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductVariationAttributeValueResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "attributeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "value": {
+              "type": "string",
+              "example": "550D"
+            },
+            "hintText": {
+              "type": "object",
+              "example": "High tensile strength for heavy structures.",
+              "nullable": true
+            },
+            "adjustmentType": {
+              "type": "string",
+              "enum": [
+                "extra",
+                "lower"
+              ],
+              "example": "extra"
+            },
+            "adjustmentAmount": {
+              "type": "number",
+              "example": 1500
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "image": {
+              "nullable": true,
+              "description": "Optional image for this value. Null when no image is uploaded.",
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProductVariationAttributeValueImageResponseDto"
+                }
+              ]
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "updatedBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "attributeId",
+            "value",
+            "hintText",
+            "adjustmentType",
+            "adjustmentAmount",
+            "sortOrder",
+            "image",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductVariationAttributeResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "Grade"
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "updatedBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductVariationAttributeValueResponseDto"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "name",
+            "sortOrder",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt",
+            "values"
+          ]
+        },
+        "ProductVariantOptionResponseDto": {
+          "type": "object",
+          "properties": {
+            "attributeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "attributeName": {
+              "type": "string",
+              "example": "Grade"
+            },
+            "attributeValueId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "value": {
+              "type": "string",
+              "example": "550D"
+            },
+            "hintText": {
+              "type": "object",
+              "example": "High tensile strength for heavy structures.",
+              "nullable": true
+            },
+            "adjustmentType": {
+              "type": "string",
+              "enum": [
+                "extra",
+                "lower"
+              ],
+              "example": "extra"
+            },
+            "adjustmentAmount": {
+              "type": "number",
+              "example": 1500
+            }
+          },
+          "required": [
+            "attributeId",
+            "attributeName",
+            "attributeValueId",
+            "value",
+            "hintText",
+            "adjustmentType",
+            "adjustmentAmount"
+          ]
+        },
+        "ProductVariantImageResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "variantId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "originalFileName": {
+              "type": "string",
+              "example": "tmt-550d.jpg"
+            },
+            "fileName": {
+              "type": "string",
+              "example": "productVariantImage-1719000000000-0.jpg"
+            },
+            "filePath": {
+              "type": "string",
+              "example": "https://cdn.example.com/product-variant-images/productVariantImage-1719000000000-0.jpg"
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "updatedBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "variantId",
+            "originalFileName",
+            "fileName",
+            "filePath",
+            "sortOrder",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductVariantResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "productId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "example": "TMT 8mm · 550D"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductVariantOptionResponseDto"
+              }
+            },
+            "sku": {
+              "type": "string",
+              "example": "TMT-8-550D"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "isNew": {
+              "type": "boolean"
+            },
+            "isRemoved": {
+              "type": "boolean"
+            },
+            "orderCount": {
+              "type": "number",
+              "example": 0
+            },
+            "computedPriceAdjustment": {
+              "type": "number",
+              "example": 1500,
+              "description": "Signed net of attribute adjustments. Positive adds to the base price. Negative subtracts."
+            },
+            "priceAdjustmentOverride": {
+              "type": "object",
+              "example": null,
+              "nullable": true,
+              "description": "Signed override. When set, it replaces computedPriceAdjustment."
+            },
+            "imageCount": {
+              "type": "number",
+              "example": 1
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductVariantImageResponseDto"
+              }
+            },
+            "createdBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "updatedBy": {
+              "type": "object",
+              "format": "uuid",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "productId",
+            "name",
+            "options",
+            "sku",
+            "isActive",
+            "isNew",
+            "isRemoved",
+            "orderCount",
+            "computedPriceAdjustment",
+            "priceAdjustmentOverride",
+            "imageCount",
+            "images",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
         "ProductResponseDto": {
           "type": "object",
           "properties": {
@@ -17484,6 +20447,20 @@ window.onload = function() {
                 "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
               }
             },
+            "variationAttributes": {
+              "description": "Same payload as GET /products/:productId/variation-attributes. Empty when none are saved.",
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductVariationAttributeResponseDto"
+              }
+            },
+            "variants": {
+              "description": "Same payload as GET /products/:productId/variants. Empty when none are generated.",
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductVariantResponseDto"
+              }
+            },
             "isActive": {
               "type": "boolean"
             },
@@ -17527,6 +20504,8 @@ window.onload = function() {
             "images",
             "featureHighlights",
             "specHighlights",
+            "variationAttributes",
+            "variants",
             "isActive",
             "createdBy",
             "updatedBy",
@@ -17661,6 +20640,11 @@ window.onload = function() {
                 "$ref": "#/components/schemas/ProductSpecHighlightResponseDto"
               }
             },
+            "optionsCount": {
+              "type": "number",
+              "example": 6,
+              "description": "Number of live variants that are not removed. Includes inactive variants. Shown as Options on the app listing."
+            },
             "isActive": {
               "type": "boolean"
             },
@@ -17704,11 +20688,96 @@ window.onload = function() {
             "images",
             "featureHighlights",
             "specHighlights",
+            "optionsCount",
             "isActive",
             "createdBy",
             "updatedBy",
             "createdAt",
             "updatedAt"
+          ]
+        },
+        "ProductFilterAttributeResponseDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Diameter"
+            },
+            "values": {
+              "example": [
+                "8mm",
+                "10mm",
+                "12mm"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "name",
+            "values"
+          ]
+        },
+        "ProductFiltersResponseDto": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RelatedNameDto"
+              }
+            },
+            "brands": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RelatedNameDto"
+              }
+            },
+            "products": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RelatedNameDto"
+              }
+            },
+            "customerBuyUnits": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RelatedNameDto"
+              }
+            },
+            "adSellUnits": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RelatedNameDto"
+              }
+            },
+            "attributes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFilterAttributeResponseDto"
+              }
+            },
+            "appliedScope": {
+              "type": "string",
+              "enum": [
+                "brand",
+                "category",
+                "none"
+              ],
+              "example": "category",
+              "description": "Brand configurations win when any selected brand has an active config. Otherwise category configurations apply. `none` means no extra variation filters are configured for the current selection."
+            }
+          },
+          "required": [
+            "categories",
+            "brands",
+            "products",
+            "customerBuyUnits",
+            "adSellUnits",
+            "attributes",
+            "appliedScope"
           ]
         },
         "CreateProductFeatureHighlightDto": {
@@ -18120,133 +21189,6 @@ window.onload = function() {
             }
           }
         },
-        "ProductVariationAttributeValueResponseDto": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "attributeId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "value": {
-              "type": "string",
-              "example": "550D"
-            },
-            "adjustmentType": {
-              "type": "string",
-              "enum": [
-                "extra",
-                "lower"
-              ],
-              "example": "extra"
-            },
-            "adjustmentAmount": {
-              "type": "number",
-              "example": 1500
-            },
-            "sortOrder": {
-              "type": "number",
-              "example": 0
-            },
-            "isActive": {
-              "type": "boolean"
-            },
-            "createdBy": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true
-            },
-            "updatedBy": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "updatedAt": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "id",
-            "attributeId",
-            "value",
-            "adjustmentType",
-            "adjustmentAmount",
-            "sortOrder",
-            "isActive",
-            "createdBy",
-            "updatedBy",
-            "createdAt",
-            "updatedAt"
-          ]
-        },
-        "ProductVariationAttributeResponseDto": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "productId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "name": {
-              "type": "string",
-              "example": "Grade"
-            },
-            "sortOrder": {
-              "type": "number",
-              "example": 0
-            },
-            "isActive": {
-              "type": "boolean"
-            },
-            "createdBy": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true
-            },
-            "updatedBy": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "updatedAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "values": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ProductVariationAttributeValueResponseDto"
-              }
-            }
-          },
-          "required": [
-            "id",
-            "productId",
-            "name",
-            "sortOrder",
-            "isActive",
-            "createdBy",
-            "updatedBy",
-            "createdAt",
-            "updatedAt",
-            "values"
-          ]
-        },
         "CreateProductVariationAttributeValueDto": {
           "type": "object",
           "properties": {
@@ -18254,6 +21196,13 @@ window.onload = function() {
               "type": "string",
               "example": "550D",
               "maxLength": 100
+            },
+            "hintText": {
+              "type": "object",
+              "example": "High tensile strength for heavy structures.",
+              "maxLength": 255,
+              "nullable": true,
+              "description": "Optional hint shown with this value. Send null or omit to clear."
             },
             "adjustmentType": {
               "type": "string",
@@ -18300,6 +21249,7 @@ window.onload = function() {
           "type": "object",
           "properties": {
             "attributes": {
+              "description": "Live attribute set. Send an empty array to clear every variation attribute.",
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/CreateProductVariationAttributeDto"
@@ -18310,143 +21260,43 @@ window.onload = function() {
             "attributes"
           ]
         },
-        "ProductVariantOptionResponseDto": {
+        "ProductVariationAttributeValueImageBulkDeleteResponseDto": {
           "type": "object",
           "properties": {
-            "attributeId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "attributeName": {
-              "type": "string",
-              "example": "Grade"
-            },
-            "attributeValueId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "value": {
-              "type": "string",
-              "example": "550D"
-            },
-            "adjustmentType": {
-              "type": "string",
-              "enum": [
-                "extra",
-                "lower"
+            "imageIds": {
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
               ],
-              "example": "extra"
-            },
-            "adjustmentAmount": {
-              "type": "number",
-              "example": 1500
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           },
           "required": [
-            "attributeId",
-            "attributeName",
-            "attributeValueId",
-            "value",
-            "adjustmentType",
-            "adjustmentAmount"
+            "imageIds"
           ]
         },
-        "ProductVariantResponseDto": {
+        "BulkDeleteProductVariationAttributeValueImagesDto": {
           "type": "object",
           "properties": {
-            "id": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "productId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "name": {
-              "type": "string",
-              "example": "TMT 8mm · 550D"
-            },
-            "options": {
+            "imageIds": {
+              "description": "IDs of attribute-value images to soft-delete. They may belong to different values of this product.",
+              "example": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+              ],
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/ProductVariantOptionResponseDto"
+                "type": "string",
+                "format": "uuid"
               }
-            },
-            "sku": {
-              "type": "string",
-              "example": "TMT-8-550D"
-            },
-            "isActive": {
-              "type": "boolean"
-            },
-            "isNew": {
-              "type": "boolean"
-            },
-            "isRemoved": {
-              "type": "boolean"
-            },
-            "orderCount": {
-              "type": "number",
-              "example": 0
-            },
-            "computedPriceAdjustment": {
-              "type": "number",
-              "example": 1500,
-              "description": "Signed net of attribute adjustments. Positive adds to the base price. Negative subtracts."
-            },
-            "priceAdjustmentOverride": {
-              "type": "object",
-              "example": null,
-              "nullable": true,
-              "description": "Signed override. When set, it replaces computedPriceAdjustment."
-            },
-            "imageCount": {
-              "type": "number",
-              "example": 1
-            },
-            "images": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ProductVariantImageResponseDto"
-              }
-            },
-            "createdBy": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true
-            },
-            "updatedBy": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "updatedAt": {
-              "type": "string",
-              "format": "date-time"
             }
           },
           "required": [
-            "id",
-            "productId",
-            "name",
-            "options",
-            "sku",
-            "isActive",
-            "isNew",
-            "isRemoved",
-            "orderCount",
-            "computedPriceAdjustment",
-            "priceAdjustmentOverride",
-            "imageCount",
-            "images",
-            "createdBy",
-            "updatedBy",
-            "createdAt",
-            "updatedAt"
+            "imageIds"
           ]
         },
         "ProductVariantGenerateResponseDto": {
@@ -18477,74 +21327,6 @@ window.onload = function() {
             "created",
             "kept",
             "keptInactive"
-          ]
-        },
-        "ProductVariantImageResponseDto": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "productId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "variantId": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "originalFileName": {
-              "type": "string",
-              "example": "tmt-550d.jpg"
-            },
-            "fileName": {
-              "type": "string",
-              "example": "productVariantImage-1719000000000-0.jpg"
-            },
-            "filePath": {
-              "type": "string",
-              "example": "https://cdn.example.com/product-variant-images/productVariantImage-1719000000000-0.jpg"
-            },
-            "sortOrder": {
-              "type": "number",
-              "example": 0
-            },
-            "isActive": {
-              "type": "boolean"
-            },
-            "createdBy": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true
-            },
-            "updatedBy": {
-              "type": "object",
-              "format": "uuid",
-              "nullable": true
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "updatedAt": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "id",
-            "productId",
-            "variantId",
-            "originalFileName",
-            "fileName",
-            "filePath",
-            "sortOrder",
-            "isActive",
-            "createdBy",
-            "updatedBy",
-            "createdAt",
-            "updatedAt"
           ]
         },
         "ProductVariantImageBulkDeleteResponseDto": {
@@ -18584,6 +21366,595 @@ window.onload = function() {
           },
           "required": [
             "imageIds"
+          ]
+        },
+        "ProductFilterConfigItemResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "attributeName": {
+              "type": "string",
+              "example": "Diameter"
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0
+            },
+            "isActive": {
+              "type": "boolean",
+              "example": true
+            }
+          },
+          "required": [
+            "id",
+            "attributeName",
+            "sortOrder",
+            "isActive"
+          ]
+        },
+        "ProductFilterConfigResponseDto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "scopeType": {
+              "type": "string",
+              "enum": [
+                "category",
+                "brand"
+              ],
+              "example": "category"
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "category": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "brandId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "brand": {
+              "nullable": true,
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RelatedNameDto"
+                }
+              ]
+            },
+            "scopeName": {
+              "type": "string",
+              "example": "TMT"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFilterConfigItemResponseDto"
+              }
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "updatedBy": {
+              "type": "string",
+              "nullable": true,
+              "format": "uuid"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "scopeType",
+            "categoryId",
+            "category",
+            "brandId",
+            "brand",
+            "scopeName",
+            "items",
+            "isActive",
+            "createdBy",
+            "updatedBy",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "ProductFilterAttributeNamesResponseDto": {
+          "type": "object",
+          "properties": {
+            "attributeNames": {
+              "example": [
+                "Diameter",
+                "Grade"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "attributeNames"
+          ]
+        },
+        "ProductFilterListingPreviewAttributeResponseDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Diameter"
+            },
+            "values": {
+              "example": [
+                "8mm",
+                "10mm",
+                "12mm"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "name",
+            "values"
+          ]
+        },
+        "ProductFilterListingPreviewResponseDto": {
+          "type": "object",
+          "properties": {
+            "attributes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFilterListingPreviewAttributeResponseDto"
+              }
+            }
+          },
+          "required": [
+            "attributes"
+          ]
+        },
+        "ProductFilterConfigItemDto": {
+          "type": "object",
+          "properties": {
+            "attributeName": {
+              "type": "string",
+              "example": "Diameter",
+              "maxLength": 100
+            },
+            "sortOrder": {
+              "type": "number",
+              "example": 0,
+              "minimum": 0
+            },
+            "isActive": {
+              "type": "boolean",
+              "example": true
+            }
+          },
+          "required": [
+            "attributeName"
+          ]
+        },
+        "CreateProductFilterConfigDto": {
+          "type": "object",
+          "properties": {
+            "scopeType": {
+              "type": "string",
+              "enum": [
+                "category",
+                "brand"
+              ],
+              "example": "category"
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid",
+              "example": "11111111-1111-1111-1111-111111111111"
+            },
+            "brandId": {
+              "type": "string",
+              "format": "uuid",
+              "example": "22222222-2222-2222-2222-222222222222"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFilterConfigItemDto"
+              }
+            }
+          },
+          "required": [
+            "scopeType",
+            "items"
+          ]
+        },
+        "UpdateProductFilterConfigDto": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProductFilterConfigItemDto"
+              }
+            }
+          }
+        },
+        "SearchGroupResponseDto": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "description": "Matching rows for this group. Suggestion responses return a short preview.",
+              "example": [
+                {
+                  "id": "11111111-1111-4111-8111-111111111111",
+                  "name": "TMT"
+                }
+              ],
+              "type": "array",
+              "items": {
+                "type": "array"
+              }
+            },
+            "total": {
+              "type": "number",
+              "example": 12,
+              "description": "Total matches in this group, including rows not returned in `items`."
+            }
+          },
+          "required": [
+            "items",
+            "total"
+          ]
+        },
+        "SearchGroupedResponseDto": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "description": "Up to 3 matching categories, plus the full category match count.",
+              "example": {
+                "items": [
+                  {
+                    "id": "11111111-1111-4111-8111-111111111111",
+                    "name": "TMT",
+                    "description": "TMT bars, sold by size",
+                    "isComingSoon": false,
+                    "sortOrder": 0,
+                    "images": [
+                      {
+                        "id": "c1111111-1111-4111-8111-111111111111",
+                        "categoryId": "11111111-1111-4111-8111-111111111111",
+                        "originalFileName": "tmt.jpg",
+                        "fileName": "categoryImage-1719000000000.jpg",
+                        "filePath": "https://cdn.example.com/category-images/categoryImage-1719000000000.jpg",
+                        "isActive": true,
+                        "createdAt": "2026-12-20T10:00:00.000Z",
+                        "updatedAt": "2026-12-21T10:00:00.000Z"
+                      }
+                    ],
+                    "productsCount": 12,
+                    "isActive": true,
+                    "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                    "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                    "createdAt": "2026-12-20T10:00:00.000Z",
+                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                  }
+                ],
+                "total": 2
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SearchGroupResponseDto"
+                }
+              ]
+            },
+            "brands": {
+              "description": "Up to 3 matching brands, plus the full brand match count.",
+              "example": {
+                "items": [
+                  {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "name": "Jumbo TMT",
+                    "description": "Explore all products",
+                    "sortOrder": 0,
+                    "images": [
+                      {
+                        "id": "b2222222-2222-4222-8222-222222222222",
+                        "brandId": "22222222-2222-4222-8222-222222222222",
+                        "originalFileName": "logo.jpg",
+                        "fileName": "brandImage-1719000000000.jpg",
+                        "filePath": "https://cdn.example.com/brand-images/brandImage-1719000000000.jpg",
+                        "isActive": true,
+                        "createdAt": "2026-12-20T10:00:00.000Z",
+                        "updatedAt": "2026-12-21T10:00:00.000Z"
+                      }
+                    ],
+                    "productsCount": 8,
+                    "isActive": true,
+                    "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                    "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                    "createdAt": "2026-12-20T10:00:00.000Z",
+                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                  }
+                ],
+                "total": 1
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SearchGroupResponseDto"
+                }
+              ]
+            },
+            "products": {
+              "description": "Up to 5 matching products, plus the full product match count.",
+              "example": {
+                "items": [
+                  {
+                    "id": "55555555-5555-4555-8555-555555555555",
+                    "productName": "TMT Bar 12mm",
+                    "categoryId": "11111111-1111-4111-8111-111111111111",
+                    "category": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "TMT"
+                    },
+                    "brandId": "22222222-2222-4222-8222-222222222222",
+                    "brand": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Jumbo TMT"
+                    },
+                    "customerBuyUnitId": "33333333-3333-4333-8333-333333333333",
+                    "customerBuyUnit": {
+                      "id": "33333333-3333-4333-8333-333333333333",
+                      "name": "Kg"
+                    },
+                    "adSellUnitId": "44444444-4444-4444-8444-444444444444",
+                    "adSellUnit": {
+                      "id": "44444444-4444-4444-8444-444444444444",
+                      "name": "Ton"
+                    },
+                    "conversionRate": 1000,
+                    "rate": 55000,
+                    "mrp": 62000,
+                    "discountAmount": 7000,
+                    "description": "Full product description for catalog detail pages.",
+                    "shortDescription": "High-grade TMT for construction.",
+                    "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+                    "images": [
+                      {
+                        "id": "d5555555-5555-4555-8555-555555555555",
+                        "productId": "55555555-5555-4555-8555-555555555555",
+                        "originalFileName": "tmt.jpg",
+                        "fileName": "productImage-1719000000000.jpg",
+                        "filePath": "https://cdn.example.com/product-images/productImage-1719000000000.jpg",
+                        "isActive": true,
+                        "createdAt": "2026-12-20T10:00:00.000Z",
+                        "updatedAt": "2026-12-21T10:00:00.000Z"
+                      }
+                    ],
+                    "featureHighlights": [
+                      {
+                        "id": "f5555555-5555-4555-8555-555555555555",
+                        "productId": "55555555-5555-4555-8555-555555555555",
+                        "icon": "https://cdn.example.com/product-feature-highlight-icons/featureHighlightIcon-1719000000000-0.png",
+                        "shortTitle": "Strong",
+                        "shortDescription": "High tensile strength",
+                        "sortOrder": 0,
+                        "isActive": true,
+                        "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                        "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                        "createdAt": "2026-12-20T10:00:00.000Z",
+                        "updatedAt": "2026-12-21T10:00:00.000Z"
+                      }
+                    ],
+                    "specHighlights": [
+                      {
+                        "id": "e5555555-5555-4555-8555-555555555555",
+                        "productId": "55555555-5555-4555-8555-555555555555",
+                        "label": "Brand",
+                        "value": "Jumbo TMT",
+                        "sortOrder": 0,
+                        "isActive": true,
+                        "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                        "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                        "createdAt": "2026-12-20T10:00:00.000Z",
+                        "updatedAt": "2026-12-21T10:00:00.000Z"
+                      }
+                    ],
+                    "optionsCount": 6,
+                    "isActive": true,
+                    "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                    "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                    "createdAt": "2026-12-20T10:00:00.000Z",
+                    "updatedAt": "2026-12-21T10:00:00.000Z"
+                  }
+                ],
+                "total": 12
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SearchGroupResponseDto"
+                }
+              ]
+            }
+          },
+          "required": [
+            "categories",
+            "brands",
+            "products"
+          ]
+        },
+        "SearchTypedResponseDto": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "description": "See all rows for `type=products`, `type=categories`, or `type=brands`.",
+              "example": [
+                {
+                  "id": "55555555-5555-4555-8555-555555555555",
+                  "productName": "TMT Bar 12mm",
+                  "categoryId": "11111111-1111-4111-8111-111111111111",
+                  "category": {
+                    "id": "11111111-1111-4111-8111-111111111111",
+                    "name": "TMT"
+                  },
+                  "brandId": "22222222-2222-4222-8222-222222222222",
+                  "brand": {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "name": "Jumbo TMT"
+                  },
+                  "customerBuyUnitId": "33333333-3333-4333-8333-333333333333",
+                  "customerBuyUnit": {
+                    "id": "33333333-3333-4333-8333-333333333333",
+                    "name": "Kg"
+                  },
+                  "adSellUnitId": "44444444-4444-4444-8444-444444444444",
+                  "adSellUnit": {
+                    "id": "44444444-4444-4444-8444-444444444444",
+                    "name": "Ton"
+                  },
+                  "conversionRate": 1000,
+                  "rate": 55000,
+                  "mrp": 62000,
+                  "discountAmount": 7000,
+                  "description": "Full product description for catalog detail pages.",
+                  "shortDescription": "High-grade TMT for construction.",
+                  "returnRefundPolicy": "Inspect and report damaged items at delivery.\nEligible replacements within 72 hours.",
+                  "images": [
+                    {
+                      "id": "d5555555-5555-4555-8555-555555555555",
+                      "productId": "55555555-5555-4555-8555-555555555555",
+                      "originalFileName": "tmt.jpg",
+                      "fileName": "productImage-1719000000000.jpg",
+                      "filePath": "https://cdn.example.com/product-images/productImage-1719000000000.jpg",
+                      "isActive": true,
+                      "createdAt": "2026-12-20T10:00:00.000Z",
+                      "updatedAt": "2026-12-21T10:00:00.000Z"
+                    }
+                  ],
+                  "featureHighlights": [
+                    {
+                      "id": "f5555555-5555-4555-8555-555555555555",
+                      "productId": "55555555-5555-4555-8555-555555555555",
+                      "icon": "https://cdn.example.com/product-feature-highlight-icons/featureHighlightIcon-1719000000000-0.png",
+                      "shortTitle": "Strong",
+                      "shortDescription": "High tensile strength",
+                      "sortOrder": 0,
+                      "isActive": true,
+                      "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                      "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                      "createdAt": "2026-12-20T10:00:00.000Z",
+                      "updatedAt": "2026-12-21T10:00:00.000Z"
+                    }
+                  ],
+                  "specHighlights": [
+                    {
+                      "id": "e5555555-5555-4555-8555-555555555555",
+                      "productId": "55555555-5555-4555-8555-555555555555",
+                      "label": "Brand",
+                      "value": "Jumbo TMT",
+                      "sortOrder": 0,
+                      "isActive": true,
+                      "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                      "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                      "createdAt": "2026-12-20T10:00:00.000Z",
+                      "updatedAt": "2026-12-21T10:00:00.000Z"
+                    }
+                  ],
+                  "optionsCount": 6,
+                  "isActive": true,
+                  "createdBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                  "updatedBy": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                  "createdAt": "2026-12-20T10:00:00.000Z",
+                  "updatedAt": "2026-12-21T10:00:00.000Z"
+                }
+              ],
+              "type": "array",
+              "items": {
+                "type": "array"
+              }
+            },
+            "filters": {
+              "description": "Present on page 1 of type=products. Same shape as GET /products/filters.",
+              "example": {
+                "categories": [
+                  {
+                    "id": "11111111-1111-4111-8111-111111111111",
+                    "name": "TMT"
+                  }
+                ],
+                "brands": [
+                  {
+                    "id": "22222222-2222-4222-8222-222222222222",
+                    "name": "Jumbo TMT"
+                  }
+                ],
+                "products": [
+                  {
+                    "id": "55555555-5555-4555-8555-555555555555",
+                    "name": "TMT Bar 12mm"
+                  }
+                ],
+                "customerBuyUnits": [
+                  {
+                    "id": "33333333-3333-4333-8333-333333333333",
+                    "name": "Kg"
+                  }
+                ],
+                "adSellUnits": [
+                  {
+                    "id": "44444444-4444-4444-8444-444444444444",
+                    "name": "Ton"
+                  }
+                ],
+                "attributes": [
+                  {
+                    "name": "Diameter",
+                    "values": [
+                      "8mm",
+                      "10mm",
+                      "12mm"
+                    ]
+                  }
+                ],
+                "appliedScope": "category"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProductFiltersResponseDto"
+                }
+              ]
+            }
+          },
+          "required": [
+            "items"
           ]
         }
       }
