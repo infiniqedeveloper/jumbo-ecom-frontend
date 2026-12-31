@@ -2,6 +2,8 @@ import {
   Images,
   LayoutDashboard,
   Package,
+  Shield,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -68,6 +70,10 @@ export const menuItems: MenuItem[] = [
         title: "Option Groups",
         href: "/catalog/option-groups",
       },
+      {
+        title: "Product Filters",
+        href: "/catalog/product-filters",
+      },
     ],
   },
   {
@@ -76,12 +82,18 @@ export const menuItems: MenuItem[] = [
     href: "/banners",
     icon: Images,
   },
-  // {
-  //   type: "link",
-  //   title: "Users",
-  //   href: "/users",
-  //   icon: Users,
-  // },
+  {
+    type: "link",
+    title: "Users",
+    href: "/users",
+    icon: Users,
+  },
+  {
+    type: "link",
+    title: "Roles",
+    href: "/roles",
+    icon: Shield,
+  },
 ];
 
 export const isHrefActive = (href: string, pathname: string) => {
