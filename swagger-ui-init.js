@@ -17129,7 +17129,7 @@ window.onload = function() {
       },
       "/app-versions/check": {
         "get": {
-          "description": "Public. Evaluates `X-Platform` and `X-Version` with precedence MAINTENANCE > FORCE_UPDATE > OPTIONAL_UPDATE > OK. `X-Platform: web` always returns OK. Other endpoints called with `X-Source: app` return 503 with `data.reasonCode = APP_MAINTENANCE` or 426 with `data.reasonCode = APP_FORCE_UPDATE`, carrying these same fields in `data` (see `AppVersionBlockResponseDto`).",
+          "description": "Public. Evaluates `X-Platform` and `X-Version` with precedence MAINTENANCE > FORCE_UPDATE > OPTIONAL_UPDATE > OK. `X-Platform: web` always returns OK. Responds with `Cache-Control: no-cache`, `Vary: X-Platform, X-Version`, and an ETag built from decision fields excluding `serverTime`. Revalidate with `If-None-Match`; a match returns 304. Rate limited per client; excess requests return 429 with `Retry-After`. Other endpoints called with `X-Source: app` return 503 with `data.reasonCode = APP_MAINTENANCE` or 426 with `data.reasonCode = APP_FORCE_UPDATE`, carrying these same fields in `data` (see `AppVersionBlockResponseDto`).",
           "operationId": "AppVersionCheckController_check",
           "parameters": [
             {
@@ -17175,6 +17175,28 @@ window.onload = function() {
           ],
           "responses": {
             "200": {
+              "headers": {
+                "Cache-Control": {
+                  "description": "Always `no-cache` so the app revalidates on every call.",
+                  "schema": {
+                    "type": "string",
+                    "example": "no-cache"
+                  }
+                },
+                "Vary": {
+                  "description": "Decision depends on `X-Platform` and `X-Version`.",
+                  "schema": {
+                    "type": "string",
+                    "example": "X-Platform, X-Version"
+                  }
+                },
+                "ETag": {
+                  "description": "Hash of the decision fields. `serverTime` is excluded so the tag stays stable.",
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              },
               "content": {
                 "application/json": {
                   "schema": {
@@ -17354,6 +17376,12 @@ window.onload = function() {
                 }
               },
               "description": ""
+            },
+            "304": {
+              "description": "Decision fields are unchanged. Use the standard `Date` header to correct the device clock."
+            },
+            "429": {
+              "description": "Per-client rate limit exceeded. Includes `Retry-After` and `data.retryAfterSeconds`."
             }
           },
           "summary": "Check app version and maintenance status",
@@ -18833,7 +18861,7 @@ window.onload = function() {
     },
     "info": {
       "title": "Jumbo Ecom Backend API",
-      "description": "Jumbo Ecom Backend API. A successful login, verify-otp, or verify-mpin response authorizes this page with the access token. Logout removes it. Requests with X-Source: app may receive 503 (data.reasonCode APP_MAINTENANCE) or 426 (data.reasonCode APP_FORCE_UPDATE); data follows AppVersionBlockResponseDto.",
+      "description": "Jumbo Ecom Backend API. A successful login, verify-otp, or verify-mpin response authorizes this page with the access token. Logout removes it. GET /app-versions/check is public, revalidates with Cache-Control: no-cache and a stable ETag, and is rate limited (429 + Retry-After). Requests with X-Source: app may receive 503 (data.reasonCode APP_MAINTENANCE, with Retry-After) or 426 (data.reasonCode APP_FORCE_UPDATE); data follows AppVersionBlockResponseDto.",
       "version": "1.0",
       "contact": {}
     },
