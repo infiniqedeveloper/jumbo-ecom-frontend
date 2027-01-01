@@ -1,5 +1,6 @@
 import { BadgeX } from "lucide-react";
 
+import CoolImage from "@/components/common/cool-image";
 import EmptyValue from "@/components/common/empty-value";
 import IconTooltip from "@/components/common/icon-tooltip";
 import type { User } from "@/types/users";
@@ -13,6 +14,16 @@ export default function UserNameCell({ user }: IProps) {
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className="relative size-8 shrink-0 overflow-hidden rounded-full">
+        <CoolImage
+          src={user.profileImage}
+          alt={user.name || "User"}
+          fill
+          sizes="32px"
+          fallback="user"
+          className="rounded-full object-cover"
+        />
+      </div>
       <div className="min-w-0">
         {gstBusinessName ? (
           <>

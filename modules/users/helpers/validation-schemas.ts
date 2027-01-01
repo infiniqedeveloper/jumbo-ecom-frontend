@@ -3,6 +3,7 @@ import * as yup from "yup";
 import { contactNoSchema, optionalTrimmedString } from "@/lib/yup";
 
 import { GSTIN_PATTERN, formatGstin } from "./gstin";
+import { getProfileImageFileError } from "./profile-image-file";
 
 const pincodeSchema = optionalTrimmedString
   .required("Pincode is required.")
@@ -34,6 +35,21 @@ export const userSchema = yup.object({
     .defined(),
   gstBusinessName: optionalTrimmedString.defined(),
   gstRegisteredAddress: optionalTrimmedString.defined(),
+  profileImage: yup
+    .mixed<File>()
+    .nullable()
+    .defined()
+    .test("profile-image", function validateProfileImage(file) {
+      if (!(file instanceof File)) return true;
+
+      const message = getProfileImageFileError(file);
+
+      if (!message) return true;
+
+      return this.createError({ message });
+    }),
+  profileImageUrl: optionalTrimmedString.defined(),
+  profileImageRemoved: yup.boolean().defined(),
 });
 
 export interface UserFormValues {
@@ -44,6 +60,9 @@ export interface UserFormValues {
   gstNo: string;
   gstBusinessName: string;
   gstRegisteredAddress: string;
+  profileImage: File | null;
+  profileImageUrl: string;
+  profileImageRemoved: boolean;
 }
 
 export const userAddressSchema = yup.object({

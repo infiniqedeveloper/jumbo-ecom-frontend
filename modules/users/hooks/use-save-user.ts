@@ -5,20 +5,32 @@ import { toast } from "sonner";
 
 import { getErrorMessage } from "@/lib/error";
 import {
+  getSelectedProfileImage,
   toCreateUserPayload,
   toUpdateUserPayload,
+  toUserFormData,
 } from "@/modules/users/helpers/user-payload";
 import type { UserFormValues } from "@/modules/users/helpers/validation-schemas";
-import { createUser, updateUser } from "@/services/users";
+import { createUser, patchUser, updateUser } from "@/services/users";
 
 interface SaveUserInput {
   userId?: string;
+  existingProfileImage?: string | null;
   values: UserFormValues;
 }
 
-async function saveUser({ userId, values }: SaveUserInput) {
+async function saveUser({
+  userId,
+  existingProfileImage,
+  values,
+}: SaveUserInput) {
+  const profileImage = getSelectedProfileImage(values);
+
   if (!userId) {
-    const created = await createUser(toCreateUserPayload(values));
+    const payload = toCreateUserPayload(values);
+    const created = await createUser(
+      profileImage ? toUserFormData(payload, profileImage) : payload,
+    );
 
     if (!created.status) {
       throw new Error(created.message || "Failed to create the user.");
@@ -27,13 +39,32 @@ async function saveUser({ userId, values }: SaveUserInput) {
     return created;
   }
 
-  const updated = await updateUser(userId, toUpdateUserPayload(values));
+  const payload = toUpdateUserPayload(values);
+  const updated = await updateUser(
+    userId,
+    profileImage ? toUserFormData(payload, profileImage) : payload,
+  );
 
   if (!updated.status) {
     throw new Error(updated.message || "Failed to update the user.");
   }
 
-  return updated;
+  const shouldRemoveImage =
+    Boolean(existingProfileImage) &&
+    values.profileImageRemoved &&
+    !profileImage;
+
+  if (!shouldRemoveImage) {
+    return updated;
+  }
+
+  const patched = await patchUser(userId, { profileImage: null });
+
+  if (!patched.status) {
+    throw new Error(patched.message || "Failed to remove the profile image.");
+  }
+
+  return patched;
 }
 
 export function useSaveUser(onSuccess?: () => void) {

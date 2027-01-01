@@ -24,3 +24,39 @@ export function toCreateUserPayload(values: UserFormValues): CreateUserRequest {
 export function toUpdateUserPayload(values: UserFormValues): UpdateUserRequest {
   return toCreateUserPayload(values);
 }
+
+function appendFormValue(
+  formData: FormData,
+  key: string,
+  value: string | null | undefined,
+) {
+  if (value === undefined || value === null) return;
+
+  formData.append(key, value);
+}
+
+export function toUserFormData(
+  payload: CreateUserRequest | UpdateUserRequest,
+  profileImage: File,
+): FormData {
+  const formData = new FormData();
+
+  formData.append("name", payload.name);
+  formData.append("contactNo", payload.contactNo);
+  appendFormValue(formData, "email", payload.email);
+  appendFormValue(formData, "roleId", payload.roleId);
+  appendFormValue(formData, "gstNo", payload.gstNo);
+  appendFormValue(formData, "gstBusinessName", payload.gstBusinessName);
+  appendFormValue(
+    formData,
+    "gstRegisteredAddress",
+    payload.gstRegisteredAddress,
+  );
+  formData.append("profileImage", profileImage);
+
+  return formData;
+}
+
+export function getSelectedProfileImage(values: UserFormValues): File | null {
+  return values.profileImage instanceof File ? values.profileImage : null;
+}

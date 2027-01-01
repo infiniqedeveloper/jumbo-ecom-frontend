@@ -8,9 +8,10 @@ import {
   type MouseEvent,
 } from "react";
 import {
-  LoaderCircle, Upload, X,
+  LoaderCircle, Plus, Upload, X,
 } from "lucide-react";
 
+import CoolImage from "@/components/common/cool-image";
 import DocumentItem from "@/components/common/document-item";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -196,6 +197,8 @@ interface IProps {
   className?: string;
   listClassName?: string;
   itemClassName?: string;
+  variant?: "default" | "avatar";
+  alt?: string;
 }
 
 const fileActionClassName =
@@ -221,13 +224,42 @@ export default function FileUpload({
   className,
   listClassName,
   itemClassName,
+  variant = "default",
+  alt = "Profile image",
 }: IProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState("");
+  const [filePreview, setFilePreview] = useState("");
   const hasFile = multiple ? files.length > 0 : hasUploadValue(value);
   const isDisabled = disabled || isUploading;
   const displayError = error || (onError ? "" : fileError);
   const acceptedFormats = formatLabel ?? getAcceptedFormats(accept);
+  const isAvatar = variant === "avatar";
+  const avatarSrc =
+    value instanceof File
+      ? filePreview
+      : typeof value === "string"
+        ? value.trim()
+        : "";
+
+  useEffect(() => {
+    if (!isAvatar || !(value instanceof File)) return;
+
+    const reader = new FileReader();
+    let isCancelled = false;
+
+    reader.onload = () => {
+      if (!isCancelled && typeof reader.result === "string") {
+        setFilePreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(value);
+
+    return () => {
+      isCancelled = true;
+      if (reader.readyState === FileReader.LOADING) reader.abort();
+    };
+  }, [isAvatar, value]);
 
   const openFilePicker = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -311,6 +343,84 @@ export default function FileUpload({
     reportFileError("");
     onChange?.(null);
   };
+
+  if (isAvatar) {
+    return (
+      <div className={cn("flex min-w-0 flex-col items-start gap-1", className)}>
+        <input
+          ref={inputRef}
+          type="file"
+          name={name}
+          accept={accept}
+          disabled={isDisabled}
+          form="detached-file-upload"
+          tabIndex={-1}
+          className="sr-only"
+          onChange={handleFileChange}
+        />
+
+        <div className="relative size-24">
+          <button
+            type="button"
+            disabled={isDisabled}
+            className={cn(
+              "relative size-24 overflow-hidden rounded-full",
+              isDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+            )}
+            onClick={openFilePicker}
+            aria-label={hasFile ? "Replace profile image" : "Upload profile image"}
+            aria-busy={isUploading}
+          >
+            <CoolImage
+              src={avatarSrc || null}
+              alt={alt}
+              fill
+              sizes="96px"
+              fallback="user"
+              className="rounded-full object-cover"
+            />
+            {isUploading ? (
+              <span className="absolute inset-0 flex items-center justify-center rounded-full bg-background/60">
+                <LoaderCircle className="size-5 animate-spin" aria-hidden />
+              </span>
+            ) : null}
+          </button>
+
+          {hasFile ? (
+            <button
+              type="button"
+              disabled={isDisabled}
+              className={cn(
+                "absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full bg-brand-primary text-white shadow-sm",
+                isDisabled
+                  ? "cursor-not-allowed opacity-60"
+                  : "cursor-pointer hover:bg-brand-primary-hover",
+              )}
+              onClick={handleReset}
+              aria-label="Remove profile image"
+            >
+              <X className="size-3.5" aria-hidden />
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isDisabled}
+              className={cn(
+                "absolute -right-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full bg-brand-primary text-white shadow-sm",
+                isDisabled
+                  ? "cursor-not-allowed opacity-60"
+                  : "cursor-pointer hover:bg-brand-primary-hover",
+              )}
+              onClick={openFilePicker}
+              aria-label="Upload profile image"
+            >
+              <Plus className="size-4" aria-hidden />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-1", className)}>
