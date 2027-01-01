@@ -1,5 +1,8 @@
 import type { QueryKey } from "@tanstack/react-query";
 
+import type { AppPlatform } from "@/types/app-platform-configs";
+import type { GetAppVersionsParams } from "@/types/app-versions";
+import type { GetAuditLogsParams } from "@/types/audit-logs";
 import type { GetBannersParams } from "@/types/banners";
 import type { GetBrandsParams } from "@/types/brands";
 import type { GetCategoriesParams } from "@/types/categories";
@@ -75,5 +78,24 @@ export const queryKeys = Object.freeze({
     all: [["units"]] as QueryKey[],
     list: (params: GetUnitsParams) => ["units", "list", params] as const,
     statistics: () => ["units", "statistics"] as const,
+  },
+  appPlatformConfigs: {
+    all: [["app-platform-configs"]] as QueryKey[],
+    detail: (platform: AppPlatform) =>
+      ["app-platform-configs", "detail", platform] as const,
+  },
+  appVersions: {
+    all: [["app-versions"]] as QueryKey[],
+    list: (params: GetAppVersionsParams) =>
+      ["app-versions", "list", params] as const,
+    detail: (appVersionId: string) =>
+      ["app-versions", "detail", appVersionId] as const,
+  },
+  auditLogs: {
+    all: [["audit-logs"]] as QueryKey[],
+    list: (params: GetAuditLogsParams) =>
+      ["audit-logs", "list", params] as const,
+    detail: (auditLogId: string) =>
+      ["audit-logs", "detail", auditLogId] as const,
   },
 });

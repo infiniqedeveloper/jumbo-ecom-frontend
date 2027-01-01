@@ -5,8 +5,13 @@ import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/providers/auth-provider";
 
-import { isMenuItemActive, menuItems } from "../helpers/menu-items";
+import {
+  isMenuItemActive,
+  isMenuItemAllowed,
+  menuItems,
+} from "../helpers/menu-items";
 import NavGroup from "./nav-group";
 import NavItem from "./nav-item";
 import SidebarCollapseButton from "./sidebar-collapse-button";
@@ -25,6 +30,11 @@ export default function Sidebar({
   onMobileClose,
 }: IProps) {
   const pathname = usePathname();
+  const { user, userRole } = useAuth();
+  const roleSlug = userRole?.slug ?? user?.role?.slug ?? null;
+  const visibleMenuItems = menuItems.filter((item) =>
+    isMenuItemAllowed(item, roleSlug),
+  );
 
   useEffect(() => {
     onMobileClose();
@@ -49,7 +59,7 @@ export default function Sidebar({
     onNavigate?: () => void;
   }) => (
     <ul className="space-y-0.5">
-      {menuItems.map((item) => (
+      {visibleMenuItems.map((item) => (
         <li key={item.title}>
           {item.type === "link" ? (
             <NavItem

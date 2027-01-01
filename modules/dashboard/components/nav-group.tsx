@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { ChevronDown, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/providers/auth-provider";
 
 import {
   isHrefActive,
+  isMenuItemAllowed,
   type MenuGroupItem,
   type MenuSubItem,
 } from "../helpers/menu-items";
@@ -50,8 +52,11 @@ export default function NavGroup({
   activeTone,
   defaultOpen = false,
 }: IProps) {
+  const { user, userRole } = useAuth();
+  const roleSlug = userRole?.slug ?? user?.role?.slug ?? null;
+  const visibleItems = items.filter((item) => isMenuItemAllowed(item, roleSlug));
   const hasActiveChild =
-    items.some((item) => isHrefActive(item.href, pathname)) ||
+    visibleItems.some((item) => isHrefActive(item.href, pathname)) ||
     (activePrefix ? isHrefActive(activePrefix, pathname) : false);
   const activeGroupClassName =
     activeTone === "brand" ? "text-brand-primary" : "text-foreground";
@@ -73,8 +78,8 @@ export default function NavGroup({
 
   const renderItems = () => (
     <ul className="mt-0.5 ml-[19px]">
-      {items.map((item, index) => {
-        const isLast = index === items.length - 1;
+      {visibleItems.map((item, index) => {
+        const isLast = index === visibleItems.length - 1;
 
         return (
           <li key={item.href} className="relative pl-5">

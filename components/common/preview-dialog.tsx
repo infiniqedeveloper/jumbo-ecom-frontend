@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { FileText } from "lucide-react";
 
 import CoolImage from "@/components/common/cool-image";
@@ -10,6 +11,7 @@ interface IProps {
   src?: string | null;
   title?: string;
   fileName?: string;
+  children?: ReactNode;
 }
 
 function getFileKind(fileName?: string, src?: string | null) {
@@ -25,6 +27,7 @@ export default function PreviewDialog({
   src,
   title = "Preview",
   fileName,
+  children,
 }: IProps) {
   const kind = getFileKind(fileName, src);
 
@@ -36,7 +39,9 @@ export default function PreviewDialog({
       className="sm:max-w-3xl"
       bodyClassName="p-0"
     >
-      {!src ? (
+      {children ? (
+        <div className="max-h-[75vh] overflow-y-auto p-4">{children}</div>
+      ) : !src ? (
         <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
           <FileText className="size-8 text-muted-foreground" aria-hidden />
           <p className="text-sm text-muted-foreground">No file to preview.</p>

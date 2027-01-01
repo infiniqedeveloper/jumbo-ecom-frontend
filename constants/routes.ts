@@ -4,4 +4,5 @@ export const ROUTES = {
     VERIFY_OTP: "/verify-otp",
   },
   DASHBOARD: "/",
+  APP_VERSIONS: "/app-versions",
 } as const;
