@@ -22,7 +22,7 @@ export default function UnderlinedTabs({
   return (
     <div
       className={cn(
-        "h-full min-w-0 max-w-full self-stretch overflow-x-auto bg-background",
+        "min-w-0 max-w-full overflow-x-auto bg-background",
         "[scrollbar-width:thin] [&::-webkit-scrollbar]:block [&::-webkit-scrollbar]:h-1.5",
         "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border",
         className,
@@ -31,10 +31,8 @@ export default function UnderlinedTabs({
       <div
         role="tablist"
         className={cn(
-          "inline-flex h-full w-max items-center",
-          size === "sm"
-            ? "min-h-7 sm:min-h-8 md:min-h-9"
-            : "min-h-8 sm:min-h-10",
+          "inline-flex w-max items-center",
+          size === "sm" ? "h-7 sm:h-8 md:h-9" : "h-8 sm:h-10",
         )}
       >
         {tabs.map((tab) => {
