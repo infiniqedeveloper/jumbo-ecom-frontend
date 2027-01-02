@@ -67,7 +67,7 @@ export default function AppVersionsHistoryPanel({ enabled }: IProps) {
   }, [updateListing]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <AppVersionHistoryToolbar
         platform={platform}
         action={action}

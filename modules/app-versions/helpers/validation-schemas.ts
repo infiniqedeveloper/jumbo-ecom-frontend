@@ -1,9 +1,9 @@
 import * as yup from "yup";
 
 import { getStoreUrlHostError } from "@/modules/app-versions/helpers/store-url";
+import { APP_VERSION_PATTERN } from "@/modules/app-versions/helpers/version";
 import type { AppVersionPlatform } from "@/types/app-versions";
 
-const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const BUILD_NUMBER_MAX = 2147483647;
 
 export function createAppVersionSchema(platform: AppVersionPlatform) {
@@ -13,8 +13,8 @@ export function createAppVersionSchema(platform: AppVersionPlatform) {
       .trim()
       .required("Version is required.")
       .matches(
-        VERSION_PATTERN,
-        "Version must be x.y.z with no leading zeros, for example 1.2.0.",
+        APP_VERSION_PATTERN,
+        "Version must be x.y.z with no leading zeros, for example 1.0.1.",
       ),
     buildNumber: yup
       .string()

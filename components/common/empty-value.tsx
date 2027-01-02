@@ -7,7 +7,7 @@ interface IProps {
 }
 
 export default function EmptyValue({ value, emptyLabel, className }: IProps) {
-  const text = value?.trim();
+  const text = typeof value === "string" ? value.trim() : "";
 
   return (
     <span

@@ -11,7 +11,7 @@ const IST_DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-GB", {
 });
 
 export function formatIstDateTime(value: string | null | undefined) {
-  if (!value) return "";
+  if (typeof value !== "string" || !value) return "";
 
   const date = parseISO(value);
 

@@ -14,6 +14,11 @@ import {
   createAppVersionSchema,
   type AppVersionFormValues,
 } from "@/modules/app-versions/helpers/validation-schemas";
+import {
+  bumpAppVersion,
+  sanitizeAppVersionInput,
+  type AppVersionBump,
+} from "@/modules/app-versions/helpers/version";
 import { useLatestAppVersion } from "@/modules/app-versions/hooks/use-latest-app-version";
 import { useSaveAppVersion } from "@/modules/app-versions/hooks/use-save-app-version";
 import type { AppVersion, AppVersionPlatform } from "@/types/app-versions";
@@ -27,12 +32,14 @@ interface IProps {
   setOpen: (open: boolean) => void;
   platform: AppVersionPlatform;
   appVersion?: AppVersion | null;
+  bump?: AppVersionBump | null;
 }
 
 export default function AppVersionSheet({
   setOpen,
   platform,
   appVersion,
+  bump,
 }: IProps) {
   const isEditing = Boolean(appVersion?.id);
   const title = isEditing ? "Edit Release" : "Add Release";
@@ -43,12 +50,14 @@ export default function AppVersionSheet({
     !isEditing,
   );
   const hasPrefilledStoreUrl = useRef(false);
+  const selectedBump = bump ?? "patch";
   const {
     register,
     control,
     handleSubmit,
     setError,
     setValue,
+    clearErrors,
     formState: { errors },
   } = useForm<AppVersionFormValues>({
     resolver: yupResolver(schema) as unknown as Resolver<AppVersionFormValues>,
@@ -69,6 +78,20 @@ export default function AppVersionSheet({
     hasPrefilledStoreUrl.current = true;
     setValue("storeUrl", latestAppVersion?.storeUrl?.trim() ?? "");
   }, [isEditing, isLatestLoading, latestAppVersion?.storeUrl, setValue]);
+
+  useEffect(() => {
+    if (isEditing || isLatestLoading) return;
+
+    setValue("version", bumpAppVersion(latestAppVersion?.version, selectedBump));
+    clearErrors("version");
+  }, [
+    clearErrors,
+    isEditing,
+    isLatestLoading,
+    latestAppVersion?.version,
+    selectedBump,
+    setValue,
+  ]);
 
   const onSubmit = async (values: AppVersionFormValues) => {
     try {
@@ -120,9 +143,17 @@ export default function AppVersionSheet({
         <InputWrapper label="Version *" error={errors.version?.message}>
           <Input
             size="sm"
-            placeholder="e.g., 1.2.0"
+            inputMode="decimal"
+            placeholder="e.g., 1.0.1"
             className="h-7 min-h-7 px-2 text-xs sm:h-8 sm:min-h-8 sm:px-3 sm:text-sm"
-            {...register("version")}
+            {...register("version", {
+              onChange: (event) => {
+                const next = sanitizeAppVersionInput(event.target.value);
+                event.target.value = next;
+                setValue("version", next);
+                clearErrors("version");
+              },
+            })}
           />
         </InputWrapper>
 

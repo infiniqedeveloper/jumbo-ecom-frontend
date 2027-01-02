@@ -9,6 +9,7 @@ import EmptyValue from "@/components/common/empty-value";
 import ListingEmptyState from "@/components/common/listing-empty-state";
 import TablePagination from "@/components/common/table-pagination";
 import { formatIstDateTime } from "@/modules/app-versions/helpers/format-ist-datetime";
+import type { AppVersionBump } from "@/modules/app-versions/helpers/version";
 import type { AppVersion, AppVersionPlatform } from "@/types/app-versions";
 
 import AddReleaseButton from "./add-release-button";
@@ -30,7 +31,7 @@ interface IProps {
   onPageSizeChange: (pageSize: number) => void;
   onEditAppVersion: (appVersion: AppVersion) => void;
   onDeleteAppVersion: (appVersion: AppVersion) => void;
-  onAddRelease: () => void;
+  onAddRelease: (bump: AppVersionBump) => void;
 }
 
 export default function AppVersionsTable({
@@ -88,7 +89,7 @@ export default function AppVersionsTable({
         columnHelper.accessor("isActive", {
           header: "Status",
           enableSorting: false,
-          meta: { align: "center", width: "160px" },
+          meta: { align: "center", width: "120px" },
           cell: ({ row }) => (
             <AppVersionStatusCell appVersion={row.original} />
           ),
@@ -134,7 +135,9 @@ export default function AppVersionsTable({
             emptyTitle={`No ${platform === "android" ? "Android" : "iOS"} releases yet`}
             filteredTitle="No releases match"
             filteredDescription="Try a different filter."
-            action={<AddReleaseButton isLabelVisible onClick={onAddRelease} />}
+            action={
+              <AddReleaseButton isLabelVisible onSelectBump={onAddRelease} />
+            }
           />
         }
       />

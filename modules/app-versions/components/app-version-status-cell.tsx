@@ -59,7 +59,7 @@ export default function AppVersionStatusCell({ appVersion }: IProps) {
   return (
     <div
       data-stop-row-click
-      className="flex items-center justify-center gap-2"
+      className="flex justify-center"
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
     >
@@ -73,9 +73,6 @@ export default function AppVersionStatusCell({ appVersion }: IProps) {
         aria-label={`${isActive ? "Deactivate" : "Activate"} ${appVersion.version}`}
         className={isLoading ? "cursor-not-allowed" : "cursor-pointer"}
       />
-      <span className="text-sm text-foreground">
-        {isActive ? "Active" : "Inactive"}
-      </span>
     </div>
   );
 }

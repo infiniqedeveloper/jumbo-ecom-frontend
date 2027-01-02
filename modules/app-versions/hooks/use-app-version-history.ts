@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
+import { toAppVersionHistoryRows } from "@/modules/app-versions/helpers/history-display";
 import { getAppVersionHistory } from "@/services/app-versions";
 import type { GetAppVersionHistoryParams } from "@/types/app-versions";
 
@@ -18,7 +19,7 @@ export function useAppVersionHistory(
 
   return {
     isLoading: enabled ? isFetching || isPending : false,
-    history: data?.data ?? [],
+    history: toAppVersionHistoryRows(data?.data),
     total: data?.meta?.total ?? 0,
   };
 }

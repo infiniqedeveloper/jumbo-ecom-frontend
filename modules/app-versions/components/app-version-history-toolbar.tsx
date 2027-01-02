@@ -18,7 +18,7 @@ const ACTION_OPTIONS = [
   { label: "Created", value: "CREATE" },
   { label: "Edited", value: "UPDATE" },
   { label: "Deleted", value: "DELETE" },
-  { label: "Status changes", value: "STATUS" },
+  { label: "Status Changes", value: "STATUS" },
 ];
 
 interface IProps {
@@ -38,7 +38,7 @@ export default function AppVersionHistoryToolbar({
     <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
       <div className="w-full min-w-0 sm:w-[180px]">
         <CustomSelect
-          size="sm"
+          size="xs"
           isSearchable={false}
           options={PLATFORM_OPTIONS}
           value={platform}
@@ -52,7 +52,7 @@ export default function AppVersionHistoryToolbar({
       </div>
       <div className="w-full min-w-0 sm:w-[200px]">
         <CustomSelect
-          size="sm"
+          size="xs"
           isSearchable={false}
           options={ACTION_OPTIONS}
           value={action}

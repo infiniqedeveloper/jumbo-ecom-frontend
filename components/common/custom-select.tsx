@@ -31,7 +31,7 @@ export interface SelectOption {
 interface IProps {
   options: SelectOption[];
   isClearable?: boolean;
-  size?: "default" | "sm";
+  size?: "default" | "sm" | "xs";
   value?: string | null;
   defaultValue?: string | null;
   onValueChange?: (value: string | null) => void;
@@ -96,6 +96,16 @@ const triggerClassName = {
     "sm:min-h-8 sm:px-2 sm:py-0 sm:text-sm",
     "md:text-sm",
     "lg:px-2",
+    "focus:border-brand-primary focus:outline-none focus:ring-0",
+    "focus-visible:border-brand-primary focus-visible:ring-0",
+    "data-placeholder:text-muted-foreground",
+    "data-popup-open:border-brand-primary",
+    "disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100",
+  ),
+  xs: cn(
+    "relative h-7 min-h-7 w-full min-w-0 max-w-full cursor-pointer justify-between overflow-hidden rounded-[10px] border-border bg-background px-2 py-0 text-xs text-foreground shadow-sm outline-none transition-all [&_[data-slot=select-value]]:line-clamp-none [&_svg:not([class*='size-'])]:size-3.5",
+    "data-[size=xs]:h-7",
+    "sm:min-h-7 sm:px-2 sm:py-0 sm:text-xs",
     "focus:border-brand-primary focus:outline-none focus:ring-0",
     "focus-visible:border-brand-primary focus-visible:ring-0",
     "data-placeholder:text-muted-foreground",
@@ -335,7 +345,7 @@ export default function CustomSelect({
         onClick={handleClear}
         className={cn(
           "top-1/2 z-10 -translate-y-1/2",
-          size === "sm" ? "right-1 size-6" : "right-2 size-7",
+          size === "default" ? "right-2 size-7" : "right-1 size-6",
         )}
         aria-label="Clear selection"
       />

@@ -38,13 +38,26 @@ function formatChangeValue(
   return String(value);
 }
 
+function toTrimmedText(value: unknown) {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+
+  return "";
+}
+
 function readSnapshotValue(
   snapshot: AppVersionHistorySnapshot | null | undefined,
   key: (typeof CHANGE_FIELDS)[number]["key"],
 ) {
-  if (!snapshot) return undefined;
+  if (!snapshot || typeof snapshot !== "object") return undefined;
 
   return snapshot[key];
+}
+
+export function toAppVersionHistoryRows(
+  data: unknown,
+): AppVersionHistoryItem[] {
+  return Array.isArray(data) ? data : [];
 }
 
 export function formatHistoryPlatform(platform: string) {
@@ -86,7 +99,7 @@ export function formatHistoryAction(item: AppVersionHistoryItem) {
     return "Status changed";
   }
 
-  return item.action || "Unknown";
+  return toTrimmedText(item.action) || "Unknown";
 }
 
 export function formatHistoryVersionBuild(item: AppVersionHistoryItem) {
@@ -95,7 +108,7 @@ export function formatHistoryVersionBuild(item: AppVersionHistoryItem) {
   }
 
   const snapshot = item.after ?? item.before;
-  const version = snapshot?.version?.trim();
+  const version = toTrimmedText(snapshot?.version);
 
   if (!version) return "";
 
@@ -107,7 +120,7 @@ export function formatHistoryVersionBuild(item: AppVersionHistoryItem) {
 }
 
 export function formatHistoryActor(item: AppVersionHistoryItem) {
-  return item.actorName?.trim() || item.actorId?.trim() || "";
+  return toTrimmedText(item.actorName) || toTrimmedText(item.actorId);
 }
 
 export function formatHistoryChanges(item: AppVersionHistoryItem) {

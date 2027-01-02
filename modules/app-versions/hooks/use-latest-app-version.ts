@@ -16,7 +16,7 @@ export function useLatestAppVersion(
       getAppVersions(
         {
           platform,
-          sortBy: "createdAt",
+          sortBy: "version",
           sortOrder: "DESC",
           page: 1,
           limit: 1,
