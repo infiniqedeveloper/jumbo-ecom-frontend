@@ -2,6 +2,7 @@ import {
   Images,
   LayoutDashboard,
   Package,
+  Smartphone,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -10,6 +11,7 @@ export type MenuSubItem = {
   title: string;
   href: string;
   icon?: LucideIcon;
+  allowedRoleSlugs?: string[];
 };
 
 export type MenuLinkItem = {
@@ -17,6 +19,7 @@ export type MenuLinkItem = {
   title: string;
   href: string;
   icon: LucideIcon;
+  allowedRoleSlugs?: string[];
 };
 
 export type MenuGroupItem = {
@@ -30,6 +33,7 @@ export type MenuGroupItem = {
   activeTone?: "brand";
   /** Opens the group when the sidebar first renders. */
   defaultOpen?: boolean;
+  allowedRoleSlugs?: string[];
 };
 
 export type MenuItem = MenuLinkItem | MenuGroupItem;
@@ -83,6 +87,13 @@ export const menuItems: MenuItem[] = [
   },
   {
     type: "link",
+    title: "App Versions",
+    href: "/app-versions",
+    icon: Smartphone,
+    allowedRoleSlugs: ["super-admin"],
+  },
+  {
+    type: "link",
     title: "Users",
     href: "/users",
     icon: Users,
@@ -95,6 +106,15 @@ export const isHrefActive = (href: string, pathname: string) => {
   }
 
   return pathname === href || pathname.startsWith(`${href}/`);
+};
+
+export const isMenuItemAllowed = (
+  allowedRoleSlugs: string[] | undefined,
+  roleSlug: string | null | undefined,
+) => {
+  if (!allowedRoleSlugs?.length) return true;
+
+  return Boolean(roleSlug && allowedRoleSlugs.includes(roleSlug));
 };
 
 export const isMenuItemActive = (item: MenuItem, pathname: string) => {

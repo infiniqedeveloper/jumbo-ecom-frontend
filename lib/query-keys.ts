@@ -1,5 +1,9 @@
 import type { QueryKey } from "@tanstack/react-query";
 
+import type {
+  GetAppVersionHistoryParams,
+  GetAppVersionsParams,
+} from "@/types/app-versions";
 import type { GetBannersParams } from "@/types/banners";
 import type { GetBrandsParams } from "@/types/brands";
 import type { GetCategoriesParams } from "@/types/categories";
@@ -33,6 +37,22 @@ export const queryKeys = Object.freeze({
     all: [["banners"]] as QueryKey[],
     list: (params: GetBannersParams) => ["banners", "list", params] as const,
     detail: (bannerId: string) => ["banners", "detail", bannerId] as const,
+  },
+  appVersions: {
+    all: [["app-versions"]] as QueryKey[],
+    list: (params: GetAppVersionsParams) =>
+      ["app-versions", "list", params] as const,
+    latest: (platform: string) => ["app-versions", "latest", platform] as const,
+    detail: (id: string) => ["app-versions", "detail", id] as const,
+  },
+  appMaintenance: {
+    all: [["app-maintenance"]] as QueryKey[],
+    detail: () => ["app-maintenance", "detail"] as const,
+  },
+  appVersionHistory: {
+    all: [["app-version-history"]] as QueryKey[],
+    list: (params: GetAppVersionHistoryParams) =>
+      ["app-version-history", "list", params] as const,
   },
   productFilterConfigs: {
     all: [["product-filter-configs"]] as QueryKey[],
